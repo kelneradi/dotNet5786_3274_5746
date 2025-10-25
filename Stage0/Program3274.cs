@@ -11,6 +11,7 @@ namespace Stage0
         static partial void Welcome3274()
         {
             Console.WriteLine("I am also here!");
+        }
     }
 }
-}
+
