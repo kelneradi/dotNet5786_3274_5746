@@ -1,13 +1,15 @@
 ﻿namespace Dal;
 using DalApi;
 using DO;
+using System;
+
 public class CourierImplementation : ICourier
 {
     public void Create(Courier item)
     {
-        if ((item) == null)
+        if (Read(item.Id) != null)
         {
-            throw new NotImplementedException();
+            throw new Exception($"Courier with ID={item.Id} already exists");
         }
         else
         {
@@ -18,21 +20,22 @@ public class CourierImplementation : ICourier
 
     public void Delete(int id)
     {
-        if (id == 0)
+        if (DataSource.Couriers.Find(c => c.Id == id) == null)
         {
-            throw new NotImplementedException();
+            throw new NotImplementedException($"Courier with ID={id} not found");
         }
         DataSource.Couriers.RemoveAll(c => c.Id == id);
     }
+
     public void DeleteAll()
     {
         DataSource.Couriers.Clear();
     }
     public Courier? Read(int id)
     {
-        if (id == 0)
+        if (DataSource.Couriers.Find(c => c.Id == id) == null)
         {
-            throw new NotImplementedException();
+            throw new Exception($"Courier with ID={id} not found");
         }
         return DataSource.Couriers.Find(c => c.Id == id);
     }
@@ -42,20 +45,14 @@ public class CourierImplementation : ICourier
     }
     public void Update(Courier item)
     {
-        if (item == null)
-        {
-            throw new NotImplementedException();
-        }
-        else
-        {
             int index = DataSource.Couriers.FindIndex(c => c.Id == item.Id);
             if (index == -1)
             {
-                throw new NotImplementedException();
+                throw new Exception($"Courier with ID={item.Id} not found");
             }
             DataSource.Couriers[index] = item;
         }
     }
-}
+    
 
 
