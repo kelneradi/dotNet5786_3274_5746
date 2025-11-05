@@ -1,12 +1,4 @@
 ﻿namespace DO;
-
-public enum ShippingType
-{
-    Car,
-    Bike,
-    Foot,
-    Bicycle,
-}
 public record Courier
  (
   int Id,
@@ -16,6 +8,6 @@ public record Courier
   string Mail,
   bool Active,
   ShippingType Type,
-  double? DistanceDelivery = null,
+  double? MaximumPersonalDistanceForDelivery = null,
   DateTime? StartWork = null
  );

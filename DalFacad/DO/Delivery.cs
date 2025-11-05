@@ -1,20 +1,4 @@
 ﻿namespace DO;
-
-public enum DeliveryShippingType
-{
-    Car,
-    Bike,
-    Foot,
-    Bicycle,
-}
- public enum DeliveryStatus
-{
-    Completed,
-    Canceled,
-    Failed,
-    OrdererWasNotFound,
-    OrdererRefusedToAccept
-}
 public record Delivery
 (
     int Id,
