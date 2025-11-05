@@ -1,6 +1,5 @@
 ﻿namespace DalApi;
 using DO;
-public interface IOrder : ICrud<Order> { }
 /// <summary>
 /// Interface for the entity variable Order
 /// </summary>

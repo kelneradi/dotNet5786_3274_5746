@@ -32,7 +32,7 @@ internal static class Config
     /// </summary>
     internal static DateTime Clock { get; set; } = DateTime.Now;
     internal static int ManagerID { get; set; }
-    internal static string ManagerPassword { get; set; }
+    internal static string? ManagerPassword { get; set; }
     internal static string? ConpanyAddress { get; set; }
 
     internal static double? Latitude { get; set; }
