@@ -21,3 +21,10 @@ public enum ShippingType
     Foot,
     Bicycle,
 }
+
+   public enum OrderType
+{
+    Standard,
+    Express,
+    Priority 
+}
