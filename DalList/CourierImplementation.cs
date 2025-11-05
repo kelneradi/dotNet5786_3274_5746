@@ -7,7 +7,7 @@ public class CourierImplementation : ICourier
 {
     public void Create(Courier item)
     {
-        if (Read(item.Id) != null)
+        if (DataSource.Deliveries.Find(d => d.Id == item.Id) != null)
         {
             throw new Exception($"Courier with ID={item.Id} already exists");
         }
@@ -54,5 +54,6 @@ public class CourierImplementation : ICourier
         }
     }
     
+
 
 
