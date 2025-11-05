@@ -1,17 +1,15 @@
 ﻿// DalList/DataSource.cs
 namespace Dal;
-using DO;
 
+/// <summary>
+/// The DataSource class provides static lists for all data entities in the project,
+/// including Couriers, Orders, and Deliveries.
+/// Each list is initialized as empty, and the items in the lists can be nullable.
+/// </summary>
 internal static class DataSource
 {
-    /// <summary>
-    /// The in-memory list that stores Order records.
-    /// </summary>
-    internal static List<Order> Orders { get; } = new();
-
-    /// <summary>
-    /// Utility for tests: clears all in-memory data.
-    /// Not part of any public interface; call from test code when needed.
-    /// </summary>
-    internal static void ClearAll() => Orders.Clear();
+    internal static List<DO.Courier> Couriers { get; } = new();
+    internal static List<DO.Order> Orders { get; } = new();
+    internal static List<DO.Delivery> Deliveries { get; } = new();
 }
+

@@ -9,7 +9,37 @@ namespace DalApi;
 /// </summary>
 public interface IConfig
 {
-    System.DateTime Clock { get; set; }
+    int NextOrderId { get; }
+
+    int NextDeliveryId { get; }
+
+    DateTime Clock { get; set; }
+
+    int ManagerId { get; set; }
+
+    string ManagerPassword { get; set; }
+
+    string? CompanyAddress { get; set; }
+
+    double? Latitude { get; set; }
+
+    double? Longitude { get; set; }
+
+    double MaxCompanyDeliveryDistance { get; set; }
+
+    double AvgSpeedCar { get; set; }
+
+    double AvgSpeedMoto { get; set; }
+
+    double AvgSpeedBike { get; set; }
+
+    double AvgSpeedWalk { get; set; }
+
+    TimeSpan MaxDeliveryTime { get; set; }
+
+    TimeSpan RiskTime { get; set; }
+
+    TimeSpan InactiveTime { get; set; }
 
     /// <summary>
     /// Resets configuration to defaults.
@@ -17,3 +47,4 @@ public interface IConfig
     /// </summary>
     void Reset();
 }
+

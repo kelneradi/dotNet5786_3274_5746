@@ -30,7 +30,20 @@ internal static class Config
     /// <summary>
     /// DAL "system clock" (used by later stages for time-related features).
     /// </summary>
-    internal static System.DateTime Clock { get; set; } = System.DateTime.Now;
+    internal static DateTime Clock { get; set; } = DateTime.Now;
+    internal static int ManagerID { get; set; }
+    internal static string ManagerPassword { get; set; }
+    internal static string? ConpanyAddress { get; set; }
+
+    internal static double? Latitude { get; set; }
+    internal static double? Longitude { get; set; }
+    internal static double MaxCompanyDeliveryDistance { get; set; }
+    internal static double AvgSpeedCar { get; set; }
+    internal static double AvgSpeedBike { get; set; }
+    internal static double AvgSpeedWalk { get; set; }
+
+    internal static TimeSpan RiskTime { get; set; }
+    internal static TimeSpan InactiveTime { get; set; }
 
     // --- Reset to defaults ---
     /// <summary>
@@ -41,6 +54,6 @@ internal static class Config
     {
         s_nextOrderId = startOrderId;
         s_nextDeliveryId = startDeliveryId;
-        Clock = System.DateTime.Now;
+        Clock = DateTime.Now;
     }
 }
