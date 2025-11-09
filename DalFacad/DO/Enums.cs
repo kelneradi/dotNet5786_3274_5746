@@ -8,6 +8,7 @@ public enum ShippingType
     Car,
     Motorcycle,
     Bike,
+    Foot,
     Foot
 }
 
@@ -32,6 +33,9 @@ public enum OrderType
     Drinks,
     Salads,
     Sandwiches,
+    Pastries,
+    Desserts,
+    Salads,
     Desserts
 }
 
