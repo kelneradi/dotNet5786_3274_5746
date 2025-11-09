@@ -1,27 +1,35 @@
-﻿// DalFacade/DalApi/ICrud.cs
+﻿using System.Collections.Generic;
+
 namespace DalApi;
 public interface ICrud<T>
 {
     /// <summary>
-    /// Inserts a new entity and returns its identifier.
-    /// In Stage 1, if the entity's Id is 0, the DAL allocates a running Id.
-    int Create(T item);
+    /// Inserts a new entity.
+    /// </summary>
+    void Create(T item);
 
     /// <summary>
     /// Retrieves an entity by its identifier.
-    /// Implementations may return null (or throw) when not found in later stages.
+    /// </summary>
     T? Read(int id);
 
     /// <summary>
-    /// Retrieves entities. When <paramref name="predicate"/> is null,
-    /// returns a copy of all entities; otherwise returns only matches.
-    IEnumerable<T> ReadAll(System.Func<T, bool>? predicate = null);
+    /// Retrieves all entities.
+    /// </summary>
+    List<T> ReadAll();
 
     /// <summary>
     /// Replaces the stored entity having the same identifier as <paramref name="item"/>.
+    /// </summary>
     void Update(T item);
 
     /// <summary>
     /// Deletes the entity with the specified identifier.
+    /// </summary>
     void Delete(int id);
+
+    /// <summary>
+    /// Deletes all entities of the type.
+    /// </summary>
+    void DeleteAll();
 }

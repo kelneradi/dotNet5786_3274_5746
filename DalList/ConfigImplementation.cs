@@ -1,17 +1,18 @@
 ﻿// DalList/ConfigImplementation.cs
-namespace Dal;
-using DalApi;
-using Do;
 using System;
+using DalApi;
 
+namespace Dal;
+
+/// <summary>
+/// Concrete DAL implementation that exposes configuration values via <see cref="IConfig"/>.
+/// </summary>
 public class ConfigImplementation : IConfig
 {
+    public int NextOrderId => Config.NextOrderId;
 
-    public int NextOrder => Config.NextOrderdId:  
+    public int NextDeliveryId => Config.NextDeliveryId;
 
-public int NextDeliveryId => Config.NextDeliveryId:  
-
-{
     public DateTime Clock
     {
         get => Config.Clock;
@@ -27,7 +28,7 @@ public int NextDeliveryId => Config.NextDeliveryId:
     public string ManagerPassword
     {
         get => Config.ManagerPassword;
-        set => Config.ManagerPassword = value;
+        set => Config.ManagerPassword = value ?? string.Empty;
     }
 
     public string? CompanyAddress
@@ -47,17 +48,6 @@ public int NextDeliveryId => Config.NextDeliveryId:
         get => Config.Longitude;
         set => Config.Longitude = value;
     }
-    public TimeSpan MaxDeliveryTime
-    {
-        get => Config.MaxDeliveryTime;
-        set => Config.MaxDeliveryTime = value;
-    }
-
-    public TimeSpan RiskTime
-    {
-        get => Config.RiskTime;
-        set => Config.RiskTime = value;
-    }
 
     public double MaxCompanyDeliveryDistance
     {
@@ -70,6 +60,7 @@ public int NextDeliveryId => Config.NextDeliveryId:
         get => Config.AvgSpeedCar;
         set => Config.AvgSpeedCar = value;
     }
+
     public double AvgSpeedMoto
     {
         get => Config.AvgSpeedMoto;
@@ -88,10 +79,23 @@ public int NextDeliveryId => Config.NextDeliveryId:
         set => Config.AvgSpeedWalk = value;
     }
 
-
-    public void Reset()
+    public TimeSpan MaxDeliveryTime
     {
-        Config.Reset();
+        get => Config.MaxDeliveryTime;
+        set => Config.MaxDeliveryTime = value;
     }
 
+    public TimeSpan RiskTime
+    {
+        get => Config.RiskTime;
+        set => Config.RiskTime = value;
+    }
+
+    public TimeSpan InactiveTime
+    {
+        get => Config.InactiveTime;
+        set => Config.InactiveTime = value;
+    }
+
+    public void Reset() => Config.Reset();
 }
