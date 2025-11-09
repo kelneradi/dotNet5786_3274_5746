@@ -8,7 +8,8 @@ public enum ShippingType
     Car,
     Motorcycle,
     Bike,
-    Foot
+    Foot,
+    Motorcycle,
 }
 
 /// <summary>
@@ -23,14 +24,10 @@ public enum DeliveryCompletionType
     Failed
 }
 
-/// <summary>
-/// Supported categories for customer orders.
-/// </summary>
 public enum OrderType
 {
-    Pastries,
     Drinks,
-    Salads,
     Sandwiches,
+    Pastries,
     Desserts
 }
