@@ -32,9 +32,10 @@ public enum OrderType
 {
     Drinks,
     Sandwiches,
-    Pastries,
     Desserts,
     Salads,
+    Desserts
+    Desserts
 }
 
 
