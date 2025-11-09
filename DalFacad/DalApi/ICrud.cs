@@ -1,0 +1,35 @@
+﻿using System.Collections.Generic;
+
+namespace DalApi;
+public interface ICrud<T>
+{
+    /// <summary>
+    /// Inserts a new entity.
+    /// </summary>
+    void Create(T item);
+
+    /// <summary>
+    /// Retrieves an entity by its identifier.
+    /// </summary>
+    T? Read(int id);
+
+    /// <summary>
+    /// Retrieves all entities.
+    /// </summary>
+    List<T> ReadAll();
+
+    /// <summary>
+    /// Replaces the stored entity having the same identifier as <paramref name="item"/>.
+    /// </summary>
+    void Update(T item);
+
+    /// <summary>
+    /// Deletes the entity with the specified identifier.
+    /// </summary>
+    void Delete(int id);
+
+    /// <summary>
+    /// Deletes all entities of the type.
+    /// </summary>
+    void DeleteAll();
+}
