@@ -19,6 +19,9 @@ public static class Initialization
     private static IConfig? s_configDal;
 
     private record CourierSeed(string FullName, string Email);
+    private record Client(string FullName, string PhoneNumber);
+    private record Address(string FullAddress, double Latitude, double Longitude);
+
     private static readonly CourierSeed[] s_courierProfiles =
         {
         new("Amiad Cohen", "amiadcohen1@gmail.com"),
@@ -43,10 +46,7 @@ public static class Initialization
         new("Zeev Kaduri", "zeevkadu20@gmail.com")
     };
 
-    private record Client(string FullName, string PhoneNumber);
-    private record Address(string FullAddress, double Latitude, double Longitude);
-
-    private static readonly Client[] s_customerDirectory =
+      private static readonly Client[] s_customerDirectory =
         {
         new("אורי לנדאו", "0523412785"),
         new("נועה הרשקוביץ", "0542189034"),
@@ -220,9 +220,8 @@ public static class Initialization
     {
         AttachDalObjects(courierDal, orderDal, deliveryDal, configDal);
         ResetStorage();
-        PopulateCouriers();
-      
         ConfigureCompanyProfile();
+        PopulateCouriers();
         PopulateOrders();
     }
 
@@ -242,7 +241,24 @@ public static class Initialization
         s_deliveryDal!.DeleteAll();
     }
 
-    
+    private static void ConfigureCompanyProfile()
+    {
+        var company = s_knownAddresses[0];
+        s_configDal!.Clock = DateTime.Today;
+        s_configDal.ManagerId = 312548967;
+        s_configDal.ManagerPassword = "987654321";
+        s_configDal.CompanyAddress = company.FullAddress;
+        s_configDal.Latitude = company.Latitude;
+        s_configDal.Longitude = company.Longitude;
+        s_configDal.MaxCompanyDeliveryDistance = 50;
+        s_configDal.AvgSpeedCar = 35;
+        s_configDal.AvgSpeedMoto = 32;
+        s_configDal.AvgSpeedBike = 15;
+        s_configDal.AvgSpeedWalk = 4;
+        s_configDal.MaxDeliveryTime = TimeSpan.FromHours(1);
+        s_configDal.RiskTime = TimeSpan.FromMinutes(45);
+        s_configDal.InactiveTime = TimeSpan.FromHours(36);
+    } 
     /// <summary>
     /// Creates seeded couriers with varied distance limits, credentials, and start dates.
     /// </summary>
@@ -271,25 +287,6 @@ public static class Initialization
             string phone = $"05{s_random.Next(0, 100000000):00000000}";
             string password = s_random.Next(10000000, 99999999).ToString();
             bool active = s_random.NextDouble() > 0.2;
-    private static void ConfigureCompanyProfile()
-    {
-        var company = s_knownAddresses[0];
-        s_configDal!.Clock = DateTime.Today;
-        s_configDal.ManagerId = 312548967;
-        s_configDal.ManagerPassword = "987654321";
-        s_configDal.CompanyAddress = company.FullAddress;
-        s_configDal.Latitude = company.Latitude;
-        s_configDal.Longitude = company.Longitude;
-        s_configDal.MaxCompanyDeliveryDistance = 50;
-        s_configDal.AvgSpeedCar = 35;
-        s_configDal.AvgSpeedMoto = 32;
-        s_configDal.AvgSpeedBike = 15;
-        s_configDal.AvgSpeedWalk = 4;
-        s_configDal.MaxDeliveryTime = TimeSpan.FromHours(1);
-        s_configDal.RiskTime = TimeSpan.FromMinutes(45);
-        s_configDal.InactiveTime = TimeSpan.FromHours(36);
-    }
-
 
             var courier = new Courier(
                 Id: id,
