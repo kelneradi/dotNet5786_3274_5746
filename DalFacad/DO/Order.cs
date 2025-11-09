@@ -9,11 +9,11 @@ namespace DO;
 /// The destination address (never stored as null; DAL normalizes null to empty string on insert/update).
 /// </param>
 public record Order
-{
+(
     int Id,
     OrderType Type,
     string? Description,
-    string Adress,
+    string Address,
     double Latitude,
     double Longitude,
     string CustomerName,
@@ -22,12 +22,6 @@ public record Order
     double Weight,
     bool IsFragile,
     DateTime CreatedAt
-}
+);
 
-{
-/// <summary>
-/// Default connstructor for advanced stagas
-/// <summary>
-
-public Order(): this( 0, default, null, "", 0.0, 0.0, "", "", 0.0, 0.0, false, DateTme.now) { }
-}
+     

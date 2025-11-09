@@ -1,9 +1,6 @@
 ﻿namespace DalApi;
 using DO;
-public interface IOrder : ICrud<Order> { }
-/// <summary>
-/// Interface for the entity variable Order
-/// </summary>
+// </summary>
 public interface IOrder
 {
     void Create(Order item);       //Creates new entity object in DAL

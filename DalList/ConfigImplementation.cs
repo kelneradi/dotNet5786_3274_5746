@@ -7,11 +7,11 @@ using System;
 public class ConfigImplementation : IConfig
 {
 
-    public int NextOrder => Config.NextOrderdId:  
+    public int NextOrder => Config.NextOrderId;
 
-public int NextDeliveryId => Config.NextDeliveryId:  
+    public int NextDeliveryId => Config.NextDeliveryId;  
 
-{
+
     public DateTime Clock
     {
         get => Config.Clock;
@@ -20,8 +20,8 @@ public int NextDeliveryId => Config.NextDeliveryId:
 
     public int ManagerId
     {
-        get => Config.ManagerId;
-        set => Config.ManagerId = value;
+        get => Config.ManagerID;
+        set => Config.ManagerID = value;
     }
 
     public string ManagerPassword
