@@ -17,7 +17,7 @@ public interface IConfig
 
     int ManagerId { get; set; }
 
-    internal static string? ManagerPassword { get; set; } = null;
+    string ManagerPassword { get; set; }
 
     string? CompanyAddress { get; set; }
 
