@@ -1,8 +1,36 @@
 ﻿namespace DO;
 
-   public enum OrderType
+/// <summary>
+/// Available transportation methods couriers can use when handling deliveries.
+/// </summary>
+public enum ShippingType
 {
-    Standard,
-    Express,
-    Priority 
+    Car,
+    Motorcycle,
+    Bike,
+    Foot
+}
+
+/// <summary>
+/// Possible completion outcomes for a delivery attempt.
+/// </summary>
+public enum DeliveryCompletionType
+{
+    Provided,
+    Refused,
+    Cancelled,
+    RequesterNotFound,
+    Failed
+}
+
+/// <summary>
+/// Supported categories for customer orders.
+/// </summary>
+public enum OrderType
+{
+    Pastries,
+    Drinks,
+    Salads,
+    Sandwiches,
+    Desserts
 }
