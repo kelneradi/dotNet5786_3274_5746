@@ -17,7 +17,7 @@ public interface IConfig
 
     int ManagerId { get; set; }
 
-    string ManagerPassword { get; set; }
+    int ManagerPassword { get; set; }
 
     string? CompanyAddress { get; set; }
 
@@ -47,3 +47,4 @@ public interface IConfig
     /// </summary>
     void Reset();
 }
+

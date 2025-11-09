@@ -1,5 +1,11 @@
-﻿namespace DalApi;
+﻿using System.Collections.Generic;
 using DO;
+
+namespace DalApi;
+
+/// <summary>
+/// Interface for the entity variable Order
+/// </summary>
 // </summary>
 public interface IOrder
 {
@@ -13,7 +19,6 @@ public interface IOrder
 
     void Delete(int id);           //Deletes an object by its Id
 
-    void DeleteAll();              //Delete all entity objects
-
-} 
+    void DeleteAll();              //Delete all entity objects
+}
 
