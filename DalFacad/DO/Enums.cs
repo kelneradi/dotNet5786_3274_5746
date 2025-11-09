@@ -4,7 +4,7 @@ public enum DeliveryShippingType
     Car,
     Bike,
     Foot,
-    Bicycle,
+    Motorcycle,
 }
 public enum DeliveryStatus
 {
@@ -22,9 +22,10 @@ public enum ShippingType
     Bicycle,
 }
 
-   public enum OrderType
+public enum OrderType
 {
-    Standard,
-    Express,
-    Priority 
+    Drinks,
+    Sandwiches,
+    Pastries,
+    Desserts
 }
