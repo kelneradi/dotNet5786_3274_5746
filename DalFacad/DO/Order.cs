@@ -15,7 +15,7 @@ namespace DO;
 /// <param name="CustomerPhone">Contact phone number of the customer.</param>
 /// <param name="Volume">Package volume (cubic meters) or analogous measure.</param>
 /// <param name="Weight">Package weight (kilograms) or analogous measure.</param>
-/// <param name="IsFragile">Indicates whether the package must be handled carefully.</param>
+/// <param name="IsHot">Indicates whether the package must be handled carefully.</param>
 /// <param name="CreatedAt">Timestamp when the order was opened.</param>
 public record Order(
     int Id,
@@ -28,7 +28,7 @@ public record Order(
     string CustomerPhone,
     double Volume,
     double Weight,
-    bool IsFragile,
+    bool IsHot,
     DateTime CreatedAt
 );
 

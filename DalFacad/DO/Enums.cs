@@ -34,10 +34,6 @@ public enum OrderType
     Sandwiches,
     Desserts,
     Salads,
-    Desserts
-    Desserts
+    Pastries
 }
-
-
-
 

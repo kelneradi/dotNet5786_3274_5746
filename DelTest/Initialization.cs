@@ -227,10 +227,10 @@ public static class Initialization
 
     private static void AttachDalObjects(ICourier? courierDal, IOrder? orderDal, IDelivery? deliveryDal, IConfig? configDal)
     {
-        s_courierDal = courierDal ?? throw new NullReferenceException("DAL object can not be null!");
-        s_orderDal = orderDal ?? throw new NullReferenceException("DAL object can not be null!");
-        s_deliveryDal = deliveryDal ?? throw new NullReferenceException("DAL object can not be null!");
-        s_configDal = configDal ?? throw new NullReferenceException("DAL object can not be null!");
+        s_courierDal = courierDal ?? throw new NullReferenceException("DAL object cant be null!");
+        s_orderDal = orderDal ?? throw new NullReferenceException("DAL object cant be null!");
+        s_deliveryDal = deliveryDal ?? throw new NullReferenceException("DAL object cant be null!");
+        s_configDal = configDal ?? throw new NullReferenceException("DAL object canot be null!");
     }
 
     private static void ResetStorage()
@@ -251,10 +251,10 @@ public static class Initialization
         s_configDal.Latitude = company.Latitude;
         s_configDal.Longitude = company.Longitude;
         s_configDal.MaxCompanyDeliveryDistance = 50;
-        s_configDal.AvgSpeedCar = 35;
-        s_configDal.AvgSpeedMoto = 32;
-        s_configDal.AvgSpeedBike = 15;
-        s_configDal.AvgSpeedWalk = 4;
+        s_configDal.AverageSpeedCar = 35;
+        s_configDal.AverageSpeedMotorcycle = 32;
+        s_configDal.AverageSpeedBike = 15;
+        s_configDal.AveragSpeedFoot = 4;
         s_configDal.MaxDeliveryTime = TimeSpan.FromHours(1);
         s_configDal.RiskTime = TimeSpan.FromMinutes(45);
         s_configDal.InactiveTime = TimeSpan.FromHours(36);
@@ -349,7 +349,7 @@ public static class Initialization
                 CustomerPhone: client.PhoneNumber,
                 Volume: payload.Volume,
                 Weight: payload.Weight,
-                IsFragile: payload.IsHot,
+                IsHot: payload.IsHot,
                 CreatedAt: createdAt
             );
 
