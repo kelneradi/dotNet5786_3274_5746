@@ -13,10 +13,13 @@ namespace DalTest;
 internal class Program
 {
     // DAL interfaces for accessing data layer
-    private static ICourier? s_dalCourier = new CourierImplementation();
-    private static IOrder? s_dalOrder = new OrderImplementation();
-    private static IDelivery? s_dalDelivery = new DeliveryImplementation();
-    private static IConfig? s_dalConfig = new ConfigImplementation();
+    //private static ICourier? s_dalCourier = new CourierImplementation();
+    //private static IOrder? s_dalOrder = new OrderImplementation();
+    //private static IDelivery? s_dalDelivery = new DeliveryImplementation();
+    //private static IConfig? s_dalConfig = new ConfigImplementation();
+    static readonly IDal s_dal = new DalList(); //Stage 2
+
+
 
     /// <summary>
     /// Entry point of the program.
@@ -46,13 +49,255 @@ internal class Program
             ("2", "Orders", ShowOrderMenu),
             ("3", "Deliveries", ShowDeliveryMenu),
             ("4", "Config", ShowConfigMenu),
-            ("5", "Initialize Database", () => Initialization.Do(s_dalCourier, s_dalOrder, s_dalDelivery, s_dalConfig)),
+            ("5", "Initialize Database", () => Initialization.Do(s_dal)),
             ("6", "Reset Database", ResetDatabase)
         );
     }
 
-   
 
+    // *** Courier Menu Functions ***
+
+    private static void ShowCourierMenu()
+    {
+        NavigateMenu(
+            "Courier menu",
+            ("1", "Add Courier", AddCourier),
+            ("2", "View Courier", DisplayCourier),
+            ("3", "View All Couriers", DisplayAllCouriers),
+            ("4", "Edit Courier", ModifyCourier),
+            ("5", "Remove Courier", RemoveCourier),
+            ("6", "Remove All Couriers", ClearCouriers)
+        );
+    }
+    /// <summary>
+    /// Registers a new courier by prompting the operator for all mandatory details.
+    /// Validates input types and initializes the starting time with current system clock.
+    /// </summary>
+    /// <exception cref="FormatException">Throws exception if any input is invalid.</exception>
+    private static void AddCourier()
+    {
+        Console.Write("Enter Courier ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int id))
+            throw new FormatException("ID is invalid!");
+
+        Console.Write("Enter Full Name: ");
+        string fullName = Console.ReadLine() ?? string.Empty;
+
+        Console.Write("Enter Phone Number: ");
+        string phone = Console.ReadLine() ?? string.Empty;
+
+        Console.Write("Enter Email: ");
+        string email = Console.ReadLine() ?? string.Empty;
+
+        Console.Write("Enter Password: ");
+        string password = Console.ReadLine() ?? string.Empty;
+
+        Console.Write("Is Active? (y/n): ");
+        string activeInput = Console.ReadLine() ?? string.Empty;
+        if (!string.Equals(activeInput, "y", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(activeInput, "n", StringComparison.OrdinalIgnoreCase))
+            throw new FormatException("Active status must be 'y' or 'n'!");
+        bool active = string.Equals(activeInput, "y", StringComparison.OrdinalIgnoreCase);
+
+        Console.Write("Enter Max Distance (leave empty for unlimited): ");
+        string maxDistanceInput = Console.ReadLine() ?? string.Empty;
+        double? maxDistance = null;
+        if (!string.IsNullOrWhiteSpace(maxDistanceInput))
+        {
+            if (!double.TryParse(maxDistanceInput, out double parsedDistance))
+                throw new FormatException("Max Distance is invalid!");
+            maxDistance = parsedDistance;
+        }
+
+        string[] shippingOptions =
+        {
+            "Car",
+            "Motorcycle",
+            "Bike",
+            "Foot"
+        };
+        Console.WriteLine("Select Delivery Method:");
+        for (int i = 0; i < shippingOptions.Length; i++)
+        {
+            Console.WriteLine($"{i + 1}. {shippingOptions[i]}");
+        }
+        string shippingInput = Console.ReadLine() ?? string.Empty;
+        if (!int.TryParse(shippingInput, out int methodChoice) || methodChoice < 1 || methodChoice > shippingOptions.Length)
+            throw new FormatException("Delivery method selection is invalid!");
+        ShippingType shippingType = (ShippingType)(methodChoice - 1);
+
+        DateTime startWork = s_dal!.Config.Clock;
+
+        var courier = new Courier(
+            Id: id,
+            FullName: fullName,
+            Phone: phone,
+            Mail: email,
+            Password: password,
+            Active: active,
+            ShippingType: shippingType,
+            MaximumPersonalDistanceForDelivery: maxDistance,
+            StartWork: startWork
+        );
+
+        s_dal!.Courier.Create(courier);
+        Console.WriteLine("Courier created successfully.");
+    }
+
+    /// <summary>
+    /// Reads and displays a specific Courier by ID.
+    /// </summary>
+    /// <exception cref="FormatException">Throws exception if ID is invalid or courier does not exist.</exception>
+    private static void DisplayCourier()
+    {
+        Console.Write("Enter ID of Courier to Read: ");
+        if (!int.TryParse(Console.ReadLine(), out int id))
+            throw new FormatException("ID is invalid!");
+
+        Courier? courier = s_dal.Courier.Read(id);
+        if (courier is null)
+            throw new FormatException($"Courier with ID={id} does not exist");
+        Console.WriteLine(courier);
+    }
+    /// <summary>
+    /// Reads and displays all Couriers.
+    /// </summary>
+    /// <exception cref="FormatException">Throws exception if no couriers are found.</exception>
+    private static void DisplayAllCouriers()
+    {
+        List<Courier> couriers = s_dal!.Courier.ReadAll();
+        if (couriers.Count == 0)
+            throw new FormatException("No couriers found.");
+
+        Console.WriteLine("*** Couriers List ***");
+        foreach (var courier in couriers)
+        {
+            Console.WriteLine(courier);
+        }
+        Console.WriteLine("*** End Of Couriers List ***");
+    }
+
+
+
+    /// <summary>
+    /// Updates an existing courier’s details, keeping old values for any empty inputs.
+    /// </summary>
+    /// <exception cref="FormatException">Thrown if any input is invalid, or if the courier does not exist.</exception>
+    private static void ModifyCourier()
+    {
+        Console.Write("Enter ID of Courier to Update: ");
+        if (!int.TryParse(Console.ReadLine(), out int id))
+            throw new FormatException("ID is invalid!");
+
+        Courier? existing = s_dal!.Courier.Read(id);
+        if (existing is null)
+            throw new FormatException($"Courier with ID: {id} does not exist");
+        Console.WriteLine(existing);
+
+        Console.Write($"Enter Starting Time (dd/mm/yyyy hh:mm:ss, Leave Empty to Keep '{existing.StartWork}'): ");
+        string startingInput = Console.ReadLine() ?? string.Empty;
+        DateTime startWork = existing.StartWork;
+        if (!string.IsNullOrWhiteSpace(startingInput))
+        {
+            if (!DateTime.TryParse(startingInput, out startWork))
+                throw new FormatException("Starting time is invalid!");
+        }
+
+        Console.Write($"Enter Full Name (Leave Empty to Keep '{existing.FullName}'): ");
+        string fullNameInput = Console.ReadLine() ?? string.Empty;
+        string fullName = string.IsNullOrWhiteSpace(fullNameInput) ? existing.FullName : fullNameInput;
+
+        Console.Write($"Enter Phone Number (Leave Empty to Keep '{existing.Phone}'): ");
+        string phoneInput = Console.ReadLine() ?? string.Empty;
+        string phone = string.IsNullOrWhiteSpace(phoneInput) ? existing.Phone : phoneInput;
+
+        Console.Write($"Enter Email (Leave Empty to Keep '{existing.Mail}'): ");
+        string emailInput = Console.ReadLine() ?? string.Empty;
+        string email = string.IsNullOrWhiteSpace(emailInput) ? existing.Mail : emailInput;
+
+        Console.Write($"Enter Password (Leave Empty to Keep '{existing.Password}'): ");
+        string passwordInput = Console.ReadLine() ?? string.Empty;
+        string password = string.IsNullOrWhiteSpace(passwordInput) ? existing.Password : passwordInput;
+
+        Console.Write($"Is Active? (y/n, Leave Empty to Keep '{existing.Active}'): ");
+        string activeInput = Console.ReadLine() ?? string.Empty;
+        bool active = string.IsNullOrWhiteSpace(activeInput)
+            ? existing.Active
+            : activeInput.Equals("y", StringComparison.OrdinalIgnoreCase);
+
+        Console.Write($"Enter Max Distance (Leave Empty to Keep '{existing.MaximumPersonalDistanceForDelivery?.ToString() ?? "unlimited"}'): ");
+        string maxDistInput = Console.ReadLine() ?? string.Empty;
+        double? maxDistance = existing.MaximumPersonalDistanceForDelivery;
+        if (!string.IsNullOrWhiteSpace(maxDistInput))
+        {
+            if (!double.TryParse(maxDistInput, out double parsedDistance))
+                throw new FormatException("Max Distance is invalid!");
+            maxDistance = parsedDistance;
+        }
+
+        string[] shippingMethodLabels =
+        {
+            "Car",
+            "Motorcycle",
+            "Bike",
+            "Foot"
+        };
+        Console.WriteLine($"Select Delivery Method (Leave Empty to Keep '{existing.ShippingType}')");
+        for (int i = 0; i < shippingMethodLabels.Length; i++)
+        {
+            Console.WriteLine($"{i + 1}. {shippingMethodLabels[i]}");
+        }
+        string methodInput = Console.ReadLine() ?? string.Empty;
+        ShippingType shippingType = existing.ShippingType;
+        if (!string.IsNullOrWhiteSpace(methodInput))
+        {
+            if (!int.TryParse(methodInput, out int methodChoice) || methodChoice < 1 || methodChoice > shippingMethodLabels.Length)
+                throw new FormatException("Delivery method selection is invalid!");
+            shippingType = (ShippingType)(methodChoice - 1);
+        }
+
+        var updated = existing with
+        {
+            StartWork = startWork,
+            FullName = fullName,
+            Phone = phone,
+            Mail = email,
+            Password = password,
+            Active = active,
+            MaximumPersonalDistanceForDelivery = maxDistance,
+            ShippingType = shippingType
+        };
+
+        s_dal!.Courier.Update(updated);
+
+        Console.WriteLine("Courier updated successfully!");
+    }
+
+
+    /// <summary>
+    /// Deletes a specific Courier by ID.
+    /// The DAL delete function handles exception if the courier does not exist.
+    /// </summary>
+    /// <exception cref="FormatException">Throws exception if ID is invalid.</exception>
+    private static void RemoveCourier()
+    {
+        Console.Write("Enter Courier ID to delete: ");
+        if (!int.TryParse(Console.ReadLine(), out int id))
+            throw new FormatException("ID is invalid!");
+
+        s_dal!.Courier.Delete(id);
+
+        Console.WriteLine("Courier deleted successfully!");
+    }
+
+    /// <summary>
+    /// Deletes all couriers.
+    /// </summary>
+    private static void ClearCouriers()
+    {
+        s_dal!.Courier.DeleteAll();
+        Console.WriteLine("All couriers were successfully deleted.");
+    }
     // *** Order Menu Functions ***
 
     private static void ShowOrderMenu()
@@ -112,14 +357,14 @@ internal class Program
         if (!double.TryParse(Console.ReadLine(), out double weight))
             throw new FormatException("Weight is invalid!");
 
-        Console.Write("Is Fragile? (y/n): ");
-        string fragileInput = Console.ReadLine() ?? string.Empty;
-        if (!fragileInput.Equals("y", StringComparison.OrdinalIgnoreCase) &&
-            !fragileInput.Equals("n", StringComparison.OrdinalIgnoreCase))
-            throw new FormatException("Fragile status must be 'y' or 'n'!");
-        bool isFragile = fragileInput.Equals("y", StringComparison.OrdinalIgnoreCase);
+        Console.Write("Is Hot? (y/n): ");
+        string HotInput = Console.ReadLine() ?? string.Empty;
+        if (!HotInput.Equals("y", StringComparison.OrdinalIgnoreCase) &&
+            !HotInput.Equals("n", StringComparison.OrdinalIgnoreCase))
+            throw new FormatException("Hot status must be 'y' or 'n'!");
+        bool isHot = HotInput.Equals("y", StringComparison.OrdinalIgnoreCase);
 
-        DateTime createdAt = s_dalConfig!.Clock;
+        DateTime createdAt = s_dal!.Config.Clock;
 
         var order = new Order(
             Id: 0,
@@ -132,11 +377,11 @@ internal class Program
             CustomerPhone: customerPhone,
             Volume: volume,
             Weight: weight,
-            IsFragile: isFragile,
+            IsHot: isHot,
             CreatedAt: createdAt
         );
 
-        s_dalOrder!.Create(order);
+        s_dal!.Order.Create(order);
         Console.WriteLine("Order created successfully.");
     }
 
@@ -150,7 +395,7 @@ internal class Program
         if (!int.TryParse(Console.ReadLine(), out int id))
             throw new FormatException("ID is invalid!");
 
-        Order? order = s_dalOrder!.Read(id);
+        Order? order = s_dal!.Order.Read(id);
         if (order is null)
             throw new FormatException($"Order with ID={id} does not exist");
         Console.WriteLine(order);
@@ -162,7 +407,7 @@ internal class Program
     /// <exception cref="FormatException">Throws exception if no orders are found.</exception>
     private static void DisplayAllOrders()
     {
-        List<Order> orders = s_dalOrder!.ReadAll();
+        List<Order> orders = s_dal!.Order.ReadAll();
         if (orders.Count == 0)
             throw new FormatException("No orders found.");
 
@@ -184,7 +429,7 @@ internal class Program
         if (!int.TryParse(Console.ReadLine(), out int id))
             throw new FormatException("ID is invalid!");
 
-        Order? existing = s_dalOrder!.Read(id);
+        Order? existing = s_dal.Order.Read(id);
         if (existing is null)
             throw new FormatException($"Order with ID: {id} does not exist.");
         Console.WriteLine(existing);
@@ -254,10 +499,10 @@ internal class Program
                 throw new FormatException("Weight is invalid!");
         }
 
-        Console.Write($"Is Fragile? (y/n, Leave Empty to Keep '{existing.IsFragile}'): ");
+        Console.Write($"Is Hot? (y/n, Leave Empty to Keep '{existing.IsHot}'): ");
         string fragileInput = Console.ReadLine() ?? string.Empty;
         bool isFragile = string.IsNullOrWhiteSpace(fragileInput)
-            ? existing.IsFragile
+            ? existing.IsHot
             : fragileInput.Equals("y", StringComparison.OrdinalIgnoreCase);
 
         Console.Write($"Enter CreatedAt (dd/mm/yyyy hh:mm:ss, Leave Empty to Keep '{existing.CreatedAt}'): ");
@@ -280,11 +525,11 @@ internal class Program
             CustomerPhone = customerPhone,
             Volume = volume,
             Weight = weight,
-            IsFragile = isFragile,
+            IsHot = isHot,
             CreatedAt = createdAt
         };
 
-        s_dalOrder.Update(updated);
+        s_dal.Order.Update(updated);
         Console.WriteLine("Order updated successfully!");
     }
 
@@ -299,7 +544,7 @@ internal class Program
         if (!int.TryParse(Console.ReadLine(), out int id))
             throw new FormatException("ID is invalid!");
 
-        s_dalOrder!.Delete(id);
+        s_dal!.Order.Delete(id);
 
         Console.WriteLine("Order deleted successfully!");
     }
@@ -309,11 +554,225 @@ internal class Program
     /// </summary>
     private static void ClearOrders()
     {
-        s_dalOrder!.DeleteAll();
+        s_dal!.Order.DeleteAll();
         Console.WriteLine("All orders were successfully deleted.");
     }
 
-   
+    ///*** Delivery Menu Functions ***
+    private static void ShowDeliveryMenu()
+    {
+        NavigateMenu(
+            "Delivery menu",
+            ("1", "Add Delivery", AddDelivery),
+            ("2", "View Delivery", DisplayDelivery),
+            ("3", "View All Deliveries", DisplayAllDeliveries),
+            ("4", "Edit Delivery", ModifyDelivery),
+            ("5", "Remove Delivery", RemoveDelivery),
+            ("6", "Remove All Deliveries", ClearDeliveries)
+        );
+    }
+
+    /// <summary>
+    /// Creates a new Delivery by Order ID input and finding a suitable courier.
+    /// Validates input types and initializes the starting time with current system clock.
+    /// </summary>
+    /// <exception cref="FormatException">Throws exception if any input is invalid.</exception>
+    private static void AddDelivery()
+    {
+        Console.WriteLine("Enter Order ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int orderId))
+            throw new FormatException("ID is invalid!");
+
+        Order? order = s_dal!.Order.Read(orderId);
+        if (order is null)
+            throw new FormatException($"Order with {orderId} id does not exist");
+
+        if (s_dal!.Config.Latitude is null || s_dal!.Config.Longitude is null)
+            throw new InvalidOperationException("Company coordinates are not configured.");
+
+        double distance = CalculateDistance(order.Latitude, order.Longitude, s_dal.Config.Latitude.Value, s_dal.Config.Longitude.Value);
+        var couriers = s_dal!.Courier.ReadAll();
+        DateTime start = s_dal!.Config.Clock;
+        DateTime predictedEnd = start + s_dal.Config.MaxDeliveryTime;
+
+        Courier? courier = couriers
+            .Where(c => c.Active &&
+                        (c.MaximumPersonalDistanceForDelivery is null ||
+                         distance <= c.MaximumPersonalDistanceForDelivery.Value))
+            .FirstOrDefault(c => IsCourierAvailable(c.Id, start, predictedEnd));
+
+        if (courier is null)
+            throw new FormatException("There is no available courier for this delivery");
+
+        var delivery = new Delivery(
+            Id: 0,
+            OrderId: orderId,
+            CourierId: courier.Id,
+            ShippingType: courier.ShippingType,
+            StartDelivery: start,
+            CurrentDistance: distance,
+            CompletionType: null,
+            EndDelivery: null
+        );
+
+        s_dal!.Delivery.Create(delivery);
+        Console.WriteLine("Delivery created successfully.");
+    }
+
+    private static void DisplayDelivery()
+    {
+        Console.Write("Enter ID of Delivery to Read: ");
+        if (!int.TryParse(Console.ReadLine(), out int id))
+            throw new FormatException("ID is invalid!");
+
+        Delivery? delivery = s_dal!.Delivery.Read(id);
+        if (delivery is null)
+            throw new FormatException($"Courier with ID={id} does not exist");
+        Console.WriteLine(delivery);
+    }
+
+    /// <summary>
+    /// Reads and displays all Deliveries.
+    /// </summary>
+    /// <exception cref="FormatException">Throws exception if no deliveries are found.</exception>
+    private static void DisplayAllDeliveries()
+    {
+        List<Delivery> deliveries = s_dal!.Delivery.ReadAll();
+        if (deliveries.Count == 0)
+            throw new FormatException("No deliveries found.");
+
+        Console.WriteLine("*** Deliveries List ***");
+        foreach (var delivery in deliveries)
+        {
+            Console.WriteLine(delivery);
+        }
+        Console.WriteLine("*** End Of Deliveries List ***");
+    }
+
+    private static void ModifyDelivery()
+    {
+        Console.Write("Enter ID of Delivery to Update: ");
+        if (!int.TryParse(Console.ReadLine(), out int id))
+            throw new FormatException("ID is invalid!");
+
+        Delivery? existing = s_dal!.Delivery.Read(id);
+        if (existing is null)
+            throw new Exception($"Delivery with ID: {id} does not exist");
+        Console.WriteLine(existing);
+
+        Console.Write($"Enter Order Id (Leave Empty to Keep '{existing.OrderId}'): ");
+        string orderIdStr = Console.ReadLine() ?? string.Empty;
+        int orderId = existing.OrderId;
+        if (!string.IsNullOrWhiteSpace(orderIdStr))
+        {
+            if (!int.TryParse(orderIdStr, out orderId))
+                throw new FormatException("Order ID is invalid!");
+        }
+
+        Console.Write($"Enter Courier Id (Leave Empty to Keep '{existing.CourierId}'): ");
+        string courierIdStr = Console.ReadLine() ?? string.Empty;
+        int courierId = existing.CourierId;
+        if (!string.IsNullOrWhiteSpace(courierIdStr))
+        {
+            if (!int.TryParse(courierIdStr, out courierId))
+                throw new FormatException("Courier ID is invalid!");
+        }
+
+        Console.WriteLine($"Select Delivery Method (Leave Empty to Keep '{existing.ShippingType}')");
+        Console.WriteLine("1. Car");
+        Console.WriteLine("2. Motorcycle");
+        Console.WriteLine("3. Bicycle");
+        Console.WriteLine("4. Walking");
+        string methodInput = Console.ReadLine() ?? string.Empty;
+        ShippingType shippingType = existing.ShippingType;
+        if (!string.IsNullOrWhiteSpace(methodInput))
+        {
+            if (!int.TryParse(methodInput, out int methodChoice) || methodChoice < 1 || methodChoice > 4)
+                throw new FormatException("Delivery method selection is invalid!");
+            shippingType = (ShippingType)(methodChoice - 1);
+        }
+
+        Console.Write($"Enter Starting Delivery Time (dd/mm/yyyy hh:mm:ss, Leave Empty to Keep '{existing.StartDelivery}'): ");
+        string startingInput = Console.ReadLine() ?? string.Empty;
+        DateTime startDelivery = existing.StartDelivery;
+        if (!string.IsNullOrWhiteSpace(startingInput))
+        {
+            if (!DateTime.TryParse(startingInput, out startDelivery))
+                throw new FormatException("Starting time is invalid!");
+        }
+
+        Console.Write($"Enter Actual Distance (Leave Empty to Keep '{existing.CurrentDistance}'): ");
+        string distanceInput = Console.ReadLine() ?? string.Empty;
+        double? currentDistance = existing.CurrentDistance;
+        if (!string.IsNullOrWhiteSpace(distanceInput))
+        {
+            if (!double.TryParse(distanceInput, out double parsedDistance))
+                throw new FormatException("Actual Distance is invalid!");
+            currentDistance = parsedDistance;
+        }
+
+        DeliveryCompletionType[] completionTypes = (DeliveryCompletionType[])Enum.GetValues(typeof(DeliveryCompletionType));
+        Console.WriteLine($"Select Delivery Ending Type (Leave Empty to Keep '{existing.CompletionType}')");
+        for (int i = 0; i < completionTypes.Length; i++)
+            Console.WriteLine($"{i + 1}. {completionTypes[i]}");
+        string completionInput = Console.ReadLine() ?? string.Empty;
+        DeliveryCompletionType? completionType = existing.CompletionType;
+        if (!string.IsNullOrWhiteSpace(completionInput))
+        {
+            if (!int.TryParse(completionInput, out int completionChoice) || completionChoice < 1 || completionChoice > completionTypes.Length)
+                throw new FormatException("Delivery ending type selection is invalid!");
+            completionType = completionTypes[completionChoice - 1];
+        }
+
+        Console.Write($"Enter Ending Delivery Time (dd/mm/yyyy hh:mm:ss, Leave Empty to Keep '{existing.EndDelivery}'): ");
+        string endingInput = Console.ReadLine() ?? string.Empty;
+        DateTime? endDelivery = existing.EndDelivery;
+        if (!string.IsNullOrWhiteSpace(endingInput))
+        {
+            if (!DateTime.TryParse(endingInput, out DateTime parsedEnd))
+                throw new FormatException("Ending time is invalid!");
+            endDelivery = parsedEnd;
+        }
+
+        var updated = existing with
+        {
+            OrderId = orderId,
+            CourierId = courierId,
+            ShippingType = shippingType,
+            StartDelivery = startDelivery,
+            CurrentDistance = currentDistance,
+            CompletionType = completionType,
+            EndDelivery = endDelivery
+        };
+
+        s_dal!.Delivery.Update(updated);
+        Console.WriteLine("Delivery updated successfully!");
+    }
+
+    /// <summary>
+    /// Deletes a specific Delivery by ID.
+    /// The DAL delete function handles exception if the delivery does not exist.
+    /// </summary>
+    /// <exception cref="FormatException">Throws exception if ID is invalid.</exception>
+    private static void RemoveDelivery()
+    {
+        Console.Write("Enter Delivery ID to delete: ");
+        if (!int.TryParse(Console.ReadLine(), out int id))
+            throw new FormatException("ID is invalid!");
+
+        s_dal!.Delivery.Delete(id);
+
+        Console.WriteLine("Delivery deleted successfully!");
+    }
+
+    /// <summary>
+    /// Deletes all Deliveries.
+    /// </summary>
+    private static void ClearDeliveries()
+    {
+        s_dal!.Delivery.DeleteAll();
+        Console.WriteLine("All deliveries were successfully deleted.");
+    }
 
     // === Config Menu Functions ===
 
@@ -337,7 +796,7 @@ internal class Program
         );
     }
 
-    private static void DisplayCurrentClock() => Console.WriteLine($"Current Clock: {s_dalConfig!.Clock}");
+    private static void DisplayCurrentClock() => Console.WriteLine($"Current Clock: {s_dal.Config.Clock}");
 
     private static void AdvanceClockByMinute() => AdjustClock(clock => clock.AddMinutes(1), "Clock advanced by 1 minute.");
 
@@ -351,13 +810,13 @@ internal class Program
 
     private static void AdjustClock(Func<DateTime, DateTime> adjustment, string confirmationMessage)
     {
-        s_dalConfig!.Clock = adjustment(s_dalConfig.Clock);
+        s_dal.Config.Clock = adjustment(s_dal!.Config.Clock);
         Console.WriteLine(confirmationMessage);
     }
 
     private static void ResetConfigSettings()
     {
-        s_dalConfig!.Reset();
+        s_dal!.Config.Reset();
         Console.WriteLine("Config reset to default values.");
     }
 
@@ -373,8 +832,8 @@ internal class Program
         if (!DateTime.TryParse(input, out DateTime newDateTime))
             throw new FormatException("DateTime format is invalid!");
 
-        s_dalConfig!.Clock = newDateTime;
-        Console.WriteLine($"Clock successfully set to: {s_dalConfig.Clock}");
+        s_dal!.Config.Clock = newDateTime;
+        Console.WriteLine($"Clock successfully set to: {s_dal.Config.Clock}");
     }
 
     /// <summary>
@@ -402,7 +861,7 @@ internal class Program
                 Console.Write("Enter current Manager Password: ");
                 string? currentPass = Console.ReadLine();
 
-                if (currentPass != s_dalConfig!.ManagerPassword)
+                if (currentPass != s_dal!.Config.ManagerPassword)
                     throw new UnauthorizedAccessException("Incorrect manager password!");
 
                 // If the password is correct, continue to request a new password.
@@ -411,7 +870,7 @@ internal class Program
 
                 if (!string.IsNullOrWhiteSpace(newPass))
                 {
-                    s_dalConfig.ManagerPassword = newPass;
+                    s_dal!.Config.ManagerPassword = newPass;
                     Console.WriteLine("Manager Password updated.");
                 }
                 else
@@ -422,7 +881,7 @@ internal class Program
                 Console.Write("Enter new Avg Speed (Car): ");
                 if (!double.TryParse(Console.ReadLine(), out double carSpeed))
                     throw new FormatException("Invalid speed value!");
-                s_dalConfig!.AvgSpeedCar = carSpeed;
+                s_dal!.Config.AvgSpeedCar = carSpeed;
                 Console.WriteLine("Avg Speed (Car) updated.");
                 break;
 
@@ -430,7 +889,7 @@ internal class Program
                 Console.Write("Enter new Avg Speed (Moto): ");
                 if (!double.TryParse(Console.ReadLine(), out double motoSpeed))
                     throw new FormatException("Invalid speed value!");
-                s_dalConfig!.AvgSpeedMoto = motoSpeed;
+                s_dal!.Config.AvgSpeedMoto = motoSpeed;
                 Console.WriteLine("Avg Speed (Moto) updated.");
                 break;
 
@@ -438,7 +897,7 @@ internal class Program
                 Console.Write("Enter new Avg Speed (Bike): ");
                 if (!double.TryParse(Console.ReadLine(), out double bikeSpeed))
                     throw new FormatException("Invalid speed value!");
-                s_dalConfig!.AvgSpeedBike = bikeSpeed;
+                s_dal!.Config.AvgSpeedBike = bikeSpeed;
                 Console.WriteLine("Avg Speed (Bike) updated.");
                 break;
 
@@ -446,7 +905,7 @@ internal class Program
                 Console.Write("Enter new Avg Speed (Walk): ");
                 if (!double.TryParse(Console.ReadLine(), out double walkSpeed))
                     throw new FormatException("Invalid speed value!");
-                s_dalConfig!.AvgSpeedWalk = walkSpeed;
+                s_dal!.Config.AvgSpeedWalk = walkSpeed;
                 Console.WriteLine("Avg Speed (Walk) updated.");
                 break;
 
@@ -483,43 +942,43 @@ internal class Program
         switch (choice)
         {
             case "1":
-                Console.WriteLine($"Manager ID: {s_dalConfig!.ManagerId}");
+                Console.WriteLine($"Manager ID: {s_dal!.Config.ManagerId}");
                 break;
             case "2":
-                Console.WriteLine($"Manager Password: {s_dalConfig!.ManagerPassword}");
+                Console.WriteLine($"Manager Password: {s_dal!.Config.ManagerPassword}");
                 break;
             case "3":
-                Console.WriteLine($"Max Company Delivery Distance: {s_dalConfig!.MaxCompanyDeliveryDistance}");
+                Console.WriteLine($"Max Company Delivery Distance: {s_dal!.Config.MaxCompanyDeliveryDistance}");
                 break;
             case "4":
-                Console.WriteLine($"Avg Speed Car: {s_dalConfig!.AvgSpeedCar}");
+                Console.WriteLine($"Avg Speed Car: {s_dal!.Config.AvgSpeedCar}");
                 break;
             case "5":
-                Console.WriteLine($"Avg Speed Moto: {s_dalConfig!.AvgSpeedMoto}");
+                Console.WriteLine($"Avg Speed Moto: {s_dal!.Config.AvgSpeedMoto}");
                 break;
             case "6":
-                Console.WriteLine($"Avg Speed Bike: {s_dalConfig!.AvgSpeedBike}");
+                Console.WriteLine($"Avg Speed Bike: {s_dal!.Config.AvgSpeedBike}");
                 break;
             case "7":
-                Console.WriteLine($"Avg Speed Walk: {s_dalConfig!.AvgSpeedWalk}");
+                Console.WriteLine($"Avg Speed Walk: {s_dal!.Config!.AvgSpeedWalk}");
                 break;
             case "8":
-                Console.WriteLine($"Max Delivery Time: {s_dalConfig!.MaxDeliveryTime}");
+                Console.WriteLine($"Max Delivery Time: {s_dal!.Config!.MaxDeliveryTime}");
                 break;
             case "9":
-                Console.WriteLine($"Risk Time: {s_dalConfig!.RiskTime}");
+                Console.WriteLine($"Risk Time: {s_dal!.Config.RiskTime}");
                 break;
             case "10":
-                Console.WriteLine($"Inactive Time: {s_dalConfig!.InactiveTime}");
+                Console.WriteLine($"Inactive Time: {s_dal!.Config.InactiveTime}");
                 break;
             case "11":
-                Console.WriteLine($"Company Address: {s_dalConfig!.CompanyAddress}");
+                Console.WriteLine($"Company Address: {s_dal!.Config.CompanyAddress}");
                 break;
             case "12":
-                Console.WriteLine($"Latitude: {s_dalConfig!.Latitude}");
+                Console.WriteLine($"Latitude: {s_dal.Config!.Latitude}");
                 break;
             case "13":
-                Console.WriteLine($"Longitude: {s_dalConfig!.Longitude}");
+                Console.WriteLine($"Longitude: {s_dal.Config!.Longitude}");
                 break;
             default:
                 throw new ArgumentException("Invalid option.");
@@ -534,12 +993,12 @@ internal class Program
         try
         {
             // Delete all data from all entities
-            s_dalCourier!.DeleteAll();
-            s_dalOrder!.DeleteAll();
-            s_dalDelivery!.DeleteAll();
+            s_dal!.Courier.DeleteAll();
+            s_dal!.Order.DeleteAll();
+            s_dal!.Delivery.DeleteAll();
 
             // Reset Config variables
-            s_dalConfig!.Reset();
+            s_dal!.Config.Reset();
 
             Console.WriteLine("Database and configuration have been reset successfully.");
         }
@@ -550,16 +1009,26 @@ internal class Program
         }
     }
 
-    
+    private static bool IsCourierAvailable(int courierId, DateTime windowStart, DateTime windowEnd)
+    {
+        return s_dal!.Delivery.ReadAll()
+            .Where(delivery => delivery.CourierId == courierId)
+            .Any(delivery =>
+            {
+                DateTime existingStart = delivery.StartDelivery;
+                DateTime existingEnd = delivery.EndDelivery ?? DateTime.MaxValue;
+                return windowStart < existingEnd && windowEnd > existingStart;
+            });
+    }
     private static double CalculateDistance(double latitude1, double longtitude1, double latitude2, double longtitude2)
     {
         const double earthRadius = 6371d;
-        double dLat = DegreesToRadians(latitude2 - latitude1);
-        double dLon = DegreesToRadians(longtitude2 - longtitude1);
+        double dLatitude = DegreesToRadians(latitude2 - latitude1);
+        double dLontitude = DegreesToRadians(longtitude2 - longtitude1);
 
-        double a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
+        double a = Math.Sin(dLatitude / 2) * Math.Sin(dLatitude / 2) +
                    Math.Cos(DegreesToRadians(latitude1)) * Math.Cos(DegreesToRadians(latitude2)) *
-                   Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+                   Math.Sin(dLontitude / 2) * Math.Sin(dLontitude / 2);
         double c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
         return earthRadius * c;
     }

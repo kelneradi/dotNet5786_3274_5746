@@ -7,7 +7,7 @@ namespace Dal;
 /// <summary>
 /// Concrete DAL implementation that exposes configuration values via <see cref="IConfig"/>.
 /// </summary>
-public class ConfigImplementation : IConfig
+internal class ConfigImplementation : IConfig
 {
     public int NextOrderId => Config.NextOrderId;
 

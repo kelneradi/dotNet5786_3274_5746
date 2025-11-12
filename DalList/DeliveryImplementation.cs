@@ -9,7 +9,7 @@ namespace Dal;
 /// <summary>
 /// DAL list-based implementation for <see cref="Delivery"/> entities.
 /// </summary>
-public class DeliveryImplementation : IDelivery
+internal class DeliveryImplementation : IDelivery
 {
     public void Create(Delivery item)
     {

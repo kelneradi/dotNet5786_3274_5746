@@ -8,7 +8,7 @@ namespace Dal;
 /// <summary>
 /// DAL list-based implementation for <see cref="Courier"/> entities.
 /// </summary>
-public class CourierImplementation : ICourier
+internal class CourierImplementation : ICourier
 {
     public void Create(Courier item)
     {

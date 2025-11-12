@@ -13,12 +13,16 @@ public static class Initialization
 {
     private static readonly Random s_random = new();
 
-    private static ICourier? s_courierDal;
-    private static IDelivery? s_deliveryDal;
-    private static IOrder? s_orderDal;
-    private static IConfig? s_configDal;
+   // private static ICourier? s_courierDal;
+   // private static IDelivery? s_deliveryDal;
+   // private static IOrder? s_orderDal;
+   // private static IConfig? s_configDal;
+   private static IDal? s_dal;//Stage2
 
     private record CourierSeed(string FullName, string Email);
+    private record Client(string FullName, string PhoneNumber);
+    private record Address(string FullAddress, double Latitude, double Longitude);
+
     private static readonly CourierSeed[] s_courierProfiles =
         {
         new("Amiad Cohen", "amiadcohen1@gmail.com"),
@@ -43,11 +47,8 @@ public static class Initialization
         new("Zeev Kaduri", "zeevkadu20@gmail.com")
     };
 
-    private record Client(string FullName, string PhoneNumber);
-    private record Address(string FullAddress, double Latitude, double Longitude);
-
     private static readonly Client[] s_customerDirectory =
-        {
+      {
         new("אורי לנדאו", "0523412785"),
         new("נועה הרשקוביץ", "0542189034"),
         new("דניאל גבע", "0509782316"),
@@ -216,33 +217,54 @@ public static class Initialization
     /// <summary>
     /// Seeds the data source with initial values.
     /// </summary>
-    public static void Do(ICourier? courierDal, IOrder? orderDal, IDelivery? deliveryDal, IConfig? configDal)
+    public static void Do(IDal dal)//Stage 2
     {
-        AttachDalObjects(courierDal, orderDal, deliveryDal, configDal);
+        AttachDalObjects(dal);
         ResetStorage();
-        PopulateCouriers();
-      
         ConfigureCompanyProfile();
+        PopulateCouriers();
         PopulateOrders();
     }
 
-    private static void AttachDalObjects(ICourier? courierDal, IOrder? orderDal, IDelivery? deliveryDal, IConfig? configDal)
-    {
-        s_courierDal = courierDal ?? throw new NullReferenceException("DAL object can not be null!");
-        s_orderDal = orderDal ?? throw new NullReferenceException("DAL object can not be null!");
-        s_deliveryDal = deliveryDal ?? throw new NullReferenceException("DAL object can not be null!");
-        s_configDal = configDal ?? throw new NullReferenceException("DAL object can not be null!");
+    private static void AttachDalObjects(IDal dal) {
+        //s_courierDal = courierDal ?? throw new NullReferenceException("DAL object can not be null!");
+        //s_orderDal = orderDal ?? throw new NullReferenceException("DAL object can not be null!");
+       // s_deliveryDal = deliveryDal ?? throw new NullReferenceException("DAL object can not be null!");
+       // s_configDal = configDal ?? throw new NullReferenceException("DAL object can not be null!");
+        s_dal = dal ?? throw new NullReferenceException("DAL object can not be null!");//Stage 2
     }
+
+
+
+
 
     private static void ResetStorage()
     {
-        s_configDal!.Reset();
-        s_courierDal!.DeleteAll();
-        s_orderDal!.DeleteAll();
-        s_deliveryDal!.DeleteAll();
+        //s_configDal!.Reset();
+        //s_courierDal!.DeleteAll();
+        //s_orderDal!.DeleteAll();
+        //s_deliveryDal!.DeleteAll();
+        s_dal!.ResetDB();//Stage 2
     }
 
-    
+    private static void ConfigureCompanyProfile()
+    {
+        var company = s_knownAddresses[0];
+        s_dal!.Config.Clock = DateTime.Today;
+        s_dal.Config.ManagerId = 312548967;
+        s_dal.Config.ManagerPassword = "987654321";
+        s_dal.Config.CompanyAddress = company.FullAddress;
+        s_dal.Config.Latitude = company.Latitude;
+        s_dal.Config.Longitude = company.Longitude;
+        s_dal.Config.MaxCompanyDeliveryDistance = 50;
+        s_dal.Config.AvgSpeedCar = 35;
+        s_dal.Config.AvgSpeedMoto = 32;
+        s_dal.Config.AvgSpeedBike = 15;
+        s_dal.Config.AvgSpeedWalk = 4;
+        s_dal.Config.MaxDeliveryTime = TimeSpan.FromHours(1);
+        s_dal.Config.RiskTime = TimeSpan.FromMinutes(45);
+        s_dal.Config.InactiveTime = TimeSpan.FromHours(36);
+    }
     /// <summary>
     /// Creates seeded couriers with varied distance limits, credentials, and start dates.
     /// </summary>
@@ -267,29 +289,10 @@ public static class Initialization
                 _ => null
             };
 
-            DateTime startWork = s_configDal!.Clock.AddDays(-s_random.Next(90, 720));
+            DateTime startWork = s_dal!.Config!.Clock.AddDays(-s_random.Next(90, 720));
             string phone = $"05{s_random.Next(0, 100000000):00000000}";
             string password = s_random.Next(10000000, 99999999).ToString();
             bool active = s_random.NextDouble() > 0.2;
-    private static void ConfigureCompanyProfile()
-    {
-        var company = s_knownAddresses[0];
-        s_configDal!.Clock = DateTime.Today;
-        s_configDal.ManagerId = 312548967;
-        s_configDal.ManagerPassword = "987654321";
-        s_configDal.CompanyAddress = company.FullAddress;
-        s_configDal.Latitude = company.Latitude;
-        s_configDal.Longitude = company.Longitude;
-        s_configDal.MaxCompanyDeliveryDistance = 50;
-        s_configDal.AvgSpeedCar = 35;
-        s_configDal.AvgSpeedMoto = 32;
-        s_configDal.AvgSpeedBike = 15;
-        s_configDal.AvgSpeedWalk = 4;
-        s_configDal.MaxDeliveryTime = TimeSpan.FromHours(1);
-        s_configDal.RiskTime = TimeSpan.FromMinutes(45);
-        s_configDal.InactiveTime = TimeSpan.FromHours(36);
-    }
-
 
             var courier = new Courier(
                 Id: id,
@@ -303,7 +306,7 @@ public static class Initialization
                 StartWork: startWork
             );
 
-            s_courierDal!.Create(courier);
+            s_dal!.Courier.Create(courier);
         }
     }
     /// <summary>
@@ -315,7 +318,7 @@ public static class Initialization
         do
         {
             id = s_random.Next(minInclusive, maxExclusive);
-        } while (s_courierDal!.Read(id) is not null);
+        } while (s_dal!.Courier.Read(id) is not null);
 
         return id;
     }
@@ -337,7 +340,7 @@ public static class Initialization
             string description = descriptions[s_random.Next(descriptions.Count)];
             var payload = GeneratePhysicalAttributes(type);
 
-            DateTime createdAt = s_configDal!.Clock
+            DateTime createdAt = s_dal!.Config!.Clock
                 .AddDays(-s_random.Next(0, 90))
                 .AddHours(-s_random.Next(0, 12));
 
@@ -352,15 +355,15 @@ public static class Initialization
                 CustomerPhone: client.PhoneNumber,
                 Volume: payload.Volume,
                 Weight: payload.Weight,
-                IsFragile: payload.IsHot,
+                IsHot: payload.IsHot,
                 CreatedAt: createdAt
             );
 
-            s_orderDal!.Create(seededOrder);
+            s_dal!.Order.Create(seededOrder);
         }
     }
 
-    
+
 
     private static (double Volume, double Weight, bool IsHot) GeneratePhysicalAttributes(OrderType type) => type switch
     {
