@@ -406,7 +406,7 @@ namespace DalTest;
         /// <exception cref="FormatException">Throws exception if no orders are found.</exception>
         private static void DisplayAllOrders()
         {
-            List<Order> orders = s_dalOrder!.ReadAll();
+            List<Order> orders = s_dal.Order.ReadAll();
             if (orders.Count == 0)
                 throw new FormatException("No orders found.");
 

@@ -1,8 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using DalApi;
+﻿using DalApi;
 using DO;
-
+using System;
+using System.Collections.Generic;
+using System.Linq;
 namespace Dal;
 
 /// <summary>
@@ -18,9 +18,12 @@ public class CourierImplementation : ICourier
         DataSource.Couriers.Add(item);
     }
 
-    public Courier? Read(int id) => DataSource.Couriers.Find(courier => courier.Id == id);
+    public Courier? Read(int id) => DataSource.Couriers.FirstOrDefault(courier => courier.Id == id);//Stage 2
 
-    public List<Courier> ReadAll() => new(DataSource.Couriers);
+    public Courier? Read(Func<Courier, bool>? filter = null) =>
+        filter is null
+            ? DataSource.Couriers.FirstOrDefault()
+            : DataSource.Couriers.FirstOrDefault(filter); public List<Courier> ReadAll() => new(DataSource.Couriers);
 
     public void Update(Courier item)
     {

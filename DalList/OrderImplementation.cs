@@ -25,9 +25,12 @@ public class OrderImplementation : IOrder
         DataSource.Orders.Add(copy);
     }
 
-    public Order? Read(int id) => DataSource.Orders.Find(order => order.Id == id);
+    public Order? Read(int id) => DataSource.Orders.FirstOrDefault(order => order.Id == id);//Stage 2
+    //Stage 2
+    public IEnumerable<Order> ReadAll(Func<Order, bool>? filter = null) =>
+    filter is null ? DataSource.Orders
+                   : DataSource.Orders.Where(filter);
 
-    public List<Order> ReadAll() => new(DataSource.Orders);
 
     public void Update(Order item)
     {
@@ -46,4 +49,11 @@ public class OrderImplementation : IOrder
     }
 
     public void DeleteAll() => DataSource.Orders.Clear();
+
+    //Stage 2
+    public Order? Read(Func<Order, bool>? filter = null) =>
+        filter is null
+        ? DataSource.Orders.FirstOrDefault()
+        : DataSource.Orders.FirstOrDefault(filter);
+        
 }

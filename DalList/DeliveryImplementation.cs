@@ -22,7 +22,13 @@ public class DeliveryImplementation : IDelivery
         DataSource.Deliveries.Add(copy);
     }
 
-    public Delivery? Read(int id) => DataSource.Deliveries.Find(delivery => delivery.Id == id);
+    public Delivery? Read(int id) => DataSource.Deliveries.FirstOrDefault(delivery => delivery.Id == id);//Stage 2
+    
+    
+    public Delivery? Read(Func<Delivery, bool>? filter = null) =>   //Stage 2
+        filter is null
+        ? DataSource.Deliveries.FirstOrDefault()
+        : DataSource.Deliveries.FirstOrDefault(filter);
 
     public List<Delivery> ReadAll() => new(DataSource.Deliveries);
 
