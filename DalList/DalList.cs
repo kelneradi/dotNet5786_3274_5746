@@ -1,12 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Dal
+﻿namespace Dal;
+using DalApi;
+public class DalList : IDal
 {
-    internal class DalList
+    public ICourier Courier { get; } = new CourierImplementation();
+    public  IDelivery Delivery { get; } = new DeliveryImplementation();
+    public IOrder Order { get; } = new OrderImplementation();
+    public IConfig Config { get; } = new ConfigImplementation();
+
+
+    public void ResetDB()
     {
+        Courier.DeleteAll();
+        Delivery.DeleteAll();
+        Order.DeleteAll();
+        Config.Reset();
     }
 }

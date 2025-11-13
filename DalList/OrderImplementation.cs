@@ -9,7 +9,7 @@ namespace Dal;
 /// <summary>
 /// DAL list-based implementation for <see cref="Order"/> entities.
 /// </summary>
-public class OrderImplementation : IOrder
+internal class OrderImplementation : IOrder
 {
     public void Create(Order item)
     {
