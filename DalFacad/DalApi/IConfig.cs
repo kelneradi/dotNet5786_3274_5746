@@ -27,13 +27,13 @@ public interface IConfig
 
     double MaxCompanyDeliveryDistance { get; set; }
 
-    double AverageSpeedCar { get; set; }
+    double AvgSpeedCar { get; set; }
 
-    double AverageSpeedMotorcycle { get; set; }
+    double AvgSpeedMoto { get; set; }
 
-    double AverageSpeedBike { get; set; }
+    double AvgSpeedBike { get; set; }
 
-    double AveragSpeedFoot { get; set; }
+    double AvgSpeedWalk { get; set; }
 
     TimeSpan MaxDeliveryTime { get; set; }
 

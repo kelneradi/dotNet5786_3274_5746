@@ -17,6 +17,7 @@ public interface ICrud<T>
 
     /// <summary>
     /// Retrieves all entities.
+    ////// Retrieves all entities with an optional filter.
     /// </summary>
     IEnumerable<T> ReadAll(Func<T, bool>? filter = null); //Stage 2
 
