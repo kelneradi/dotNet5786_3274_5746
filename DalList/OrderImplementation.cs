@@ -37,7 +37,7 @@ internal class OrderImplementation : IOrder
         DataSource.Orders.FirstOrDefault(filter);
 
     /// <summary>
-    /// Reads all orders, optionally filtered by a predicate.
+    /// Reads all orders, optionally filtered by a predicate
     /// Required for: IEnumerable&lt;T&gt; ReadAll(Func&lt;T, bool&gt;? filter = null)
     /// </summary>
     public IEnumerable<Order> ReadAll(Func<Order, bool>? filter = null) =>
