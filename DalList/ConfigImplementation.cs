@@ -55,25 +55,25 @@ internal class ConfigImplementation : IConfig
         set => Config.MaxCompanyDeliveryDistance = value;
     }
 
-    public double AverageSpeedCar
+    public double AvgSpeedCar
     {
         get => Config.AvgSpeedCar;
         set => Config.AvgSpeedCar = value;
     }
 
-    public double AverageSpeedMotorcycle
+    public double AvgSpeedMoto
     {
         get => Config.AvgSpeedMoto;
         set => Config.AvgSpeedMoto = value;
     }
 
-    public double AverageSpeedBike
+    public double AvgSpeedBike
     {
         get => Config.AvgSpeedBike;
         set => Config.AvgSpeedBike = value;
     }
 
-    public double AveragSpeedFoot
+    public double AvgSpeedWalk
     {
         get => Config.AvgSpeedWalk;
         set => Config.AvgSpeedWalk = value;
