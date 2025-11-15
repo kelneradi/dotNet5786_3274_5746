@@ -16,6 +16,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DalList", "DalList\DalList.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DelTest", "DelTest\DelTest.csproj", "{F9A9CD1C-AEAE-4E47-A05F-90A4B212717A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DalXml", "DalXml\DalXml.csproj", "{C7CDFA5A-7CBA-469F-8FD6-15AD08769183}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "xml", "xml", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -38,6 +42,10 @@ Global
 		{F9A9CD1C-AEAE-4E47-A05F-90A4B212717A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F9A9CD1C-AEAE-4E47-A05F-90A4B212717A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F9A9CD1C-AEAE-4E47-A05F-90A4B212717A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C7CDFA5A-7CBA-469F-8FD6-15AD08769183}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C7CDFA5A-7CBA-469F-8FD6-15AD08769183}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C7CDFA5A-7CBA-469F-8FD6-15AD08769183}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C7CDFA5A-7CBA-469F-8FD6-15AD08769183}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
