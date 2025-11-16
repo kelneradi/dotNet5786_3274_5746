@@ -1,9 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Dal;
+﻿using Dal;
 using DalApi;
 using DO;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices.JavaScript;
 
 namespace DalTest;
 /// <summary>
@@ -165,7 +166,7 @@ internal class Program
     /// <exception cref="FormatException">Throws exception if no couriers are found.</exception>
     private static void DisplayAllCouriers()
     {
-        List<Courier> couriers = s_dal!.Courier.ReadAll();
+        List<Courier> couriers = s_dal!.Courier.ReadAll().ToList();
         if (couriers.Count == 0)
             throw new FormatException("No couriers found.");
 
@@ -407,7 +408,7 @@ internal class Program
     /// <exception cref="FormatException">Throws exception if no orders are found.</exception>
     private static void DisplayAllOrders()
     {
-        List<Order> orders = s_dal!.Order.ReadAll();
+        List<Order> orders = s_dal!.Order.ReadAll().ToList();
         if (orders.Count == 0)
             throw new FormatException("No orders found.");
 
@@ -500,10 +501,10 @@ internal class Program
         }
 
         Console.Write($"Is Hot? (y/n, Leave Empty to Keep '{existing.IsHot}'): ");
-        string fragileInput = Console.ReadLine() ?? string.Empty;
-        bool isFragile = string.IsNullOrWhiteSpace(fragileInput)
+        string isHotInput = Console.ReadLine() ?? string.Empty;
+        bool isHot = string.IsNullOrWhiteSpace(isHotInput)
             ? existing.IsHot
-            : fragileInput.Equals("y", StringComparison.OrdinalIgnoreCase);
+            : isHotInput.Equals("y", StringComparison.OrdinalIgnoreCase);
 
         Console.Write($"Enter CreatedAt (dd/mm/yyyy hh:mm:ss, Leave Empty to Keep '{existing.CreatedAt}'): ");
         string createdInput = Console.ReadLine() ?? string.Empty;
@@ -637,7 +638,7 @@ internal class Program
     /// <exception cref="FormatException">Throws exception if no deliveries are found.</exception>
     private static void DisplayAllDeliveries()
     {
-        List<Delivery> deliveries = s_dal!.Delivery.ReadAll();
+        List<Delivery> deliveries = s_dal!.Delivery.ReadAll().ToList();
         if (deliveries.Count == 0)
             throw new FormatException("No deliveries found.");
 

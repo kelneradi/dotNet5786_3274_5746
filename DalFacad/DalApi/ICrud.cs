@@ -13,10 +13,14 @@ public interface ICrud<T>
     /// </summary>
     T? Read(int id);
 
+    T? Read(Func<T, bool> filter); //Stage 2
+
     /// <summary>
     /// Retrieves all entities.
+    ////// Retrieves all entities with an optional filter.
     /// </summary>
-    List<T> ReadAll();
+    IEnumerable<T> ReadAll(Func<T, bool>? filter = null); //Stage 2
+
 
     /// <summary>
     /// Replaces the stored entity having the same identifier as <paramref name="item"/>.

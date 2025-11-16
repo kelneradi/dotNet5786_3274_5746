@@ -7,8 +7,7 @@ namespace DalApi;
 /// Interface for the entity variable Order
 /// </summary>
 // </summary>
-public interface IOrder :ICrud<Order>
-{
-         
-}
+public interface IOrder : ICrud<Order> { }
+
+
 

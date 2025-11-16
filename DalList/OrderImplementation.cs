@@ -1,8 +1,8 @@
-﻿// DalList/OrderImplementation.cs
+﻿using DalApi;
+using DO;
 using System;
 using System.Collections.Generic;
-using DalApi;
-using DO;
+using System.Linq;
 
 namespace Dal;
 
@@ -11,39 +11,68 @@ namespace Dal;
 /// </summary>
 internal class OrderImplementation : IOrder
 {
+    /// <summary>
+    /// Creates a new order. Throws if the order ID already exists.
+    /// </summary>
     public void Create(Order item)
     {
-        if (item.Id != 0 && DataSource.Orders.Exists(order => order.Id == item.Id))
-            throw new Exception($"Order with ID={item.Id} already exists");
+        // Check for duplicate ID before inserting (Stage 2)
+        if (DataSource.Orders.Exists(order => order.Id == item.Id))
+            throw new DalAlreadyExistsException($"Order with ID={item.Id} already exists");
 
-        int id = item.Id != 0 ? item.Id : Config.NextOrderId;
-
-        if (DataSource.Orders.Exists(order => order.Id == id))
-            throw new Exception($"Order with ID={id} already exists");
-
-        Order copy = item with { Id = id };
-        DataSource.Orders.Add(copy);
+        DataSource.Orders.Add(item);
     }
 
-    public Order? Read(int id) => DataSource.Orders.Find(order => order.Id == id);
+    /// <summary>
+    /// Reads an order by its unique ID. Returns null if not found.
+    /// </summary>
+    public Order? Read(int id) =>
+        DataSource.Orders.FirstOrDefault(order => order.Id == id);
 
-    public List<Order> ReadAll() => new(DataSource.Orders);
+    /// <summary>
+    /// Reads the first order that matches the given predicate.
+    /// Required for: T? Read(Func&lt;T, bool&gt; filter)
+    /// </summary>
+    public Order? Read(Func<Order, bool> filter) =>
+        DataSource.Orders.FirstOrDefault(filter);
 
+    /// <summary>
+    /// Reads all orders, optionally filtered by a predicate
+    /// Required for: IEnumerable&lt;T&gt; ReadAll(Func&lt;T, bool&gt;? filter = null)
+    /// </summary>
+    public IEnumerable<Order> ReadAll(Func<Order, bool>? filter = null) =>
+        filter is null
+            ? DataSource.Orders.Select(order => order)     // Return all orders
+            : DataSource.Orders.Where(filter);             // Return filtered results
+
+    /// <summary>
+    /// Updates an existing order. Throws if the order does not exist.
+    /// </summary>
     public void Update(Order item)
     {
+        // Locate the order by ID
         int index = DataSource.Orders.FindIndex(order => order.Id == item.Id);
+
         if (index < 0)
             throw new Exception($"Order with ID={item.Id} not found");
 
+        // Replace the existing order
         DataSource.Orders[index] = item;
     }
 
+    /// <summary>
+    /// Deletes an order by its ID. Throws if no order was removed.
+    /// </summary>
     public void Delete(int id)
     {
         bool removed = DataSource.Orders.RemoveAll(order => order.Id == id) > 0;
+
         if (!removed)
             throw new Exception($"Order with ID={id} not found");
     }
 
+    /// <summary>
+    /// Deletes all orders from the data source.
+    /// </summary>
     public void DeleteAll() => DataSource.Orders.Clear();
 }

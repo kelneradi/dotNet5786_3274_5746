@@ -1,4 +1,6 @@
-﻿namespace DO;
+﻿using DalApi;
+
+namespace DO;
 
 /// <summary>
 /// Available transportation methods couriers can use when handling deliveries.
@@ -8,8 +10,7 @@ public enum ShippingType
     Car,
     Motorcycle,
     Bike,
-    Foot,
-    
+    Foot
 }
 
 /// <summary>
@@ -29,10 +30,10 @@ public enum DeliveryCompletionType
 /// </summary>
 public enum OrderType
 {
-    Pastries,
     Drinks,
-    Salads,
     Sandwiches,
     Desserts,
+    Salads,
+    Pastries
 }
 

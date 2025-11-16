@@ -1,8 +1,8 @@
-﻿
+﻿using DalApi;
+using DO;
 using System;
 using System.Collections.Generic;
-using DalApi;
-using DO;
+using System.Linq;
 
 namespace Dal;
 
@@ -11,37 +11,68 @@ namespace Dal;
 /// </summary>
 internal class DeliveryImplementation : IDelivery
 {
+    /// <summary>
+    /// Creates a new delivery. Throws if the delivery ID already exists.
+    /// </summary>
     public void Create(Delivery item)
     {
-        int id = item.Id != 0 ? item.Id : Config.NextDeliveryId;
+        // Check for duplicate ID before inserting (Stage 2)
+        if (DataSource.Deliveries.Exists(delivery => delivery.Id == item.Id))
+            throw new DalAlreadyExistsException($"Delivery with ID={item.Id} already exists");
 
-        if (DataSource.Deliveries.Exists(delivery => delivery.Id == id))
-            throw new Exception($"Delivery with ID={id} already exists");
-
-        Delivery copy = item with { Id = id };
-        DataSource.Deliveries.Add(copy);
+        DataSource.Deliveries.Add(item);
     }
 
-    public Delivery? Read(int id) => DataSource.Deliveries.Find(delivery => delivery.Id == id);
+    /// <summary>
+    /// Reads a delivery by its unique ID. Returns null if not found.
+    /// </summary>
+    public Delivery? Read(int id) =>
+        DataSource.Deliveries.FirstOrDefault(delivery => delivery.Id == id);
 
-    public List<Delivery> ReadAll() => new(DataSource.Deliveries);
+    /// <summary>
+    /// Reads the first delivery that matches the given predicate.
+    /// Required for: T? Read(Func&lt;T, bool&gt; filter)
+    /// </summary>
+    public Delivery? Read(Func<Delivery, bool> filter) =>
+        DataSource.Deliveries.FirstOrDefault(filter);
 
+    /// <summary>
+    /// Reads all deliveries, optionally filtered by a predicate.
+    /// Required for: IEnumerable&lt;T&gt; ReadAll(Func&lt;T, bool&gt;? filter = null)
+    /// </summary>
+    public IEnumerable<Delivery> ReadAll(Func<Delivery, bool>? filter = null) =>
+        filter is null
+            ? DataSource.Deliveries.Select(delivery => delivery)   // Return all deliveries
+            : DataSource.Deliveries.Where(filter);                 // Return filtered results
+
+    /// <summary>
+    /// Updates an existing delivery. Throws if the delivery does not exist.
+    /// </summary>
     public void Update(Delivery item)
     {
+        // Locate the delivery by ID
         int index = DataSource.Deliveries.FindIndex(delivery => delivery.Id == item.Id);
+
         if (index < 0)
             throw new Exception($"Delivery with ID={item.Id} not found");
 
+        // Replace the existing delivery
         DataSource.Deliveries[index] = item;
     }
 
+    /// <summary>
+    /// Deletes a delivery by its ID. Throws if no delivery was removed.
+    /// </summary>
     public void Delete(int id)
     {
         bool removed = DataSource.Deliveries.RemoveAll(delivery => delivery.Id == id) > 0;
+
         if (!removed)
             throw new Exception($"Delivery with ID={id} not found");
     }
 
+    /// <summary>
+    /// Deletes all deliveries from the data source.
+    /// </summary>
     public void DeleteAll() => DataSource.Deliveries.Clear();
 }
-
