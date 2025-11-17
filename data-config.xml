@@ -1,3 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <config>
+	<NextCourierId>1008</NextCourierId>
+	<NextDeliveryId>41</NextDeliveryId>
+	<Clock>41</Clock>
+	<NextOrderId>41</NextOrderId>
 </config>

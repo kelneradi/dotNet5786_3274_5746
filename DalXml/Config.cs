@@ -1,4 +1,6 @@
-﻿namespace DalXml
+﻿using Dal;
+
+namespace DalXml
 {
     internal static class Config
     {
@@ -21,6 +23,21 @@
             get => XMLTools.GetAndIncreaseConfigIntVal(s_data_config_xml, "NextOrderId");
             private set => XMLTools.SetConfigIntVal(s_data_config_xml, "NextOrderId", value);
         }
+        internal static DateTime Clock
+        {
+            get => XMLTools.GetConfigDateVal(s_data_config_xml, "Clock");
+            set => XMLTools.SetConfigDateVal(s_data_config_xml, "Clock", value);
+        }
+        internal static void Reset()
+        {
+            NextCourierId = 1000;
+            NextDeliveryId = 2000;
+            NextOrderId = 3000;
+            Clock = DateTime.Now;
+            
+        }
+
+
 
 
     }
