@@ -72,18 +72,6 @@ internal static class Config
         s_nextOrderId = StartOrderId;
         s_nextDeliveryId = StartDeliveryId;
         Clock = DateTime.Now;
-        ManagerId = 0;
-        ManagerPassword = string.Empty;
-        CompanyAddress = null;
-        Latitude = null;
-        Longitude = null;
-        MaxCompanyDeliveryDistance = 0;
-        AvgSpeedCar = 0;
-        AvgSpeedMoto = 0;
-        AvgSpeedBike = 0;
-        AvgSpeedWalk = 0;
-        MaxDeliveryTime = TimeSpan.Zero;
-        RiskTime = TimeSpan.Zero;
-        InactiveTime = TimeSpan.Zero;
+      
     }
 }
