@@ -250,20 +250,20 @@ public static class Initialization
     private static void ConfigureCompanyProfile()
     {
         var company = s_knownAddresses[0];
-        s_dal!.Config.Clock = DateTime.Today;
+        s_dal!.Config.Clock = DateTime.Now;
         s_dal.Config.ManagerId = 312548967;
-        s_dal.Config.ManagerPassword = "987654321";
-        s_dal.Config.CompanyAddress = company.FullAddress;
-        s_dal.Config.Latitude = company.Latitude;
-        s_dal.Config.Longitude = company.Longitude;
+        s_dal.Config.ManagerPassword = "Sarona123";
+        s_dal.Config.CompanyAddress = "מתחם שרונה, תל אביב-יפו";
+        s_dal.Config.Latitude = 32.0688;
+        s_dal.Config.Longitude = 34.7865;
         s_dal.Config.MaxCompanyDeliveryDistance = 50;
-        s_dal.Config.AvgSpeedCar = 35;
+        s_dal.Config.AvgSpeedCar = 35.6;
         s_dal.Config.AvgSpeedMoto = 32;
-        s_dal.Config.AvgSpeedBike = 15;
-        s_dal.Config.AvgSpeedWalk = 4;
-        s_dal.Config.MaxDeliveryTime = TimeSpan.FromHours(1);
-        s_dal.Config.RiskTime = TimeSpan.FromMinutes(45);
-        s_dal.Config.InactiveTime = TimeSpan.FromHours(36);
+        s_dal.Config.AvgSpeedBike = 32;
+        s_dal.Config.AvgSpeedWalk = 4.0;
+        s_dal.Config.MaxDeliveryTime = new TimeSpan(1, 0, 0);
+        s_dal.Config.RiskTime = new TimeSpan(0, 45, 0);
+        s_dal.Config.InactiveTime = new TimeSpan(1, 30, 0);
     }
     /// <summary>
     /// Creates seeded couriers with varied distance limits, credentials, and start dates.
