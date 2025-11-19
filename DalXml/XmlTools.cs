@@ -75,6 +75,7 @@ static class XMLTools
         }
         catch (Exception ex)
         {
+
             throw new DalXMLFileLoadCreateException($"fail to load xml file: {s_xmlDir + xmlFilePath}, {ex.Message}");
         }
     }
