@@ -441,7 +441,7 @@ internal class Program
         for (int i = 0; i < orderTypes.Length; i++)
             Console.WriteLine($"{i + 1}. {orderTypes[i]}");
         string typeInput = Console.ReadLine() ?? string.Empty;
-        OrderType type = existing.Type;
+        OrderType type = existing.Type ?? throw new FormatException("Order Type is missing");
         if (!string.IsNullOrWhiteSpace(typeInput))
         {
             if (!int.TryParse(typeInput, out int typeChoice) || typeChoice < 1 || typeChoice > orderTypes.Length)
@@ -455,7 +455,7 @@ internal class Program
 
         Console.Write($"Enter Address (Leave Empty to Keep '{existing.Address}'): ");
         string addressInput = Console.ReadLine() ?? string.Empty;
-        string address = string.IsNullOrWhiteSpace(addressInput) ? existing.Address : addressInput;
+        string? address = string.IsNullOrWhiteSpace(addressInput) ? existing.Address : addressInput;
 
         Console.Write($"Enter Latitude (Leave Empty to Keep '{existing.Latitude}'): ");
         string latInput = Console.ReadLine() ?? string.Empty;
@@ -477,11 +477,11 @@ internal class Program
 
         Console.Write($"Enter Customer Name (Leave Empty to Keep '{existing.CustomerName}'): ");
         string nameInput = Console.ReadLine() ?? string.Empty;
-        string customerName = string.IsNullOrWhiteSpace(nameInput) ? existing.CustomerName : nameInput;
+        string? customerName = string.IsNullOrWhiteSpace(nameInput) ? existing.CustomerName : nameInput;
 
         Console.Write($"Enter Customer Phone (Leave Empty to Keep '{existing.CustomerPhone}'): ");
         string phoneInput = Console.ReadLine() ?? string.Empty;
-        string customerPhone = string.IsNullOrWhiteSpace(phoneInput) ? existing.CustomerPhone : phoneInput;
+        string? customerPhone = string.IsNullOrWhiteSpace(phoneInput) ? existing.CustomerPhone : phoneInput;
 
         Console.Write($"Enter Volume (Leave Empty to Keep '{existing.Volume}'): ");
         string volumeInput = Console.ReadLine() ?? string.Empty;

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfCourier xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Courier>
+    <Id>273844956</Id>
+    <FullName>EFRAT OR</FullName>
+    <Phone>0339283766</Phone>
+    <Mail>efrator3000@gmail.com</Mail>
+    <Password>283746</Password>
+    <Active>true</Active>
+    <ShippingType>Motorcycle</ShippingType>
+    <MaximumPersonalDistanceForDelivery xsi:nil="true" />
+    <StartWork>2025-11-20T23:17:34</StartWork>
+  </Courier>
+  <Courier>
+    <Id>267888123</Id>
+    <FullName>David En</FullName>
+    <Phone>0508394722</Phone>
+    <Mail>Daviden2033@gmail.com</Mail>
+    <Password>29988</Password>
+    <Active>true</Active>
+    <ShippingType>Bike</ShippingType>
+    <MaximumPersonalDistanceForDelivery xsi:nil="true" />
+    <StartWork>2025-11-20T23:17:34</StartWork>
+  </Courier>
+  <Courier>
+    <Id>76577564</Id>
+    <FullName>Ester Adam</FullName>
+    <Phone>0708654566</Phone>
+    <Mail>Esteradam9@gmail.com</Mail>
+    <Password>98765</Password>
+    <Active>true</Active>
+    <ShippingType>Bike</ShippingType>
+    <MaximumPersonalDistanceForDelivery xsi:nil="true" />
+    <StartWork>2025-11-20T23:17:34</StartWork>
+  </Courier>
+</ArrayOfCourier>

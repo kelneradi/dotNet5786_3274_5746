@@ -1,3 +1,20 @@
-<?xml version="1.0" encoding="utf-8"?>
-<config>
-</config>
+﻿<?xml version="1.0" encoding="utf-8"?>
+<data-config>
+  <NextOrderId>1001</NextOrderId>
+  <NextCourierId>1000</NextCourierId>
+  <NextDeliveryId>2000</NextDeliveryId>
+  <Clock>2025-11-20T23:17:34</Clock>
+  <ManagerId>312548967</ManagerId>
+  <ManagerPassword>Sarona123</ManagerPassword>
+  <CompanyAddress>מתחם שרונה, תל אביב-יפו</CompanyAddress>
+  <Latitude>32.0688</Latitude>
+  <Longitude>34.7865</Longitude>
+  <MaxCompanyDeliveryDistance>50</MaxCompanyDeliveryDistance>
+  <AvgSpeedCar>35.6</AvgSpeedCar>
+  <AvgSpeedMoto>32</AvgSpeedMoto>
+  <AvgSpeedBike>32</AvgSpeedBike>
+  <AvgSpeedWalk>4.0</AvgSpeedWalk>
+  <MaxDeliveryTime>01:00:00</MaxDeliveryTime>
+  <RiskTime>00:45:00</RiskTime>
+  <InactiveTime>01:30:00</InactiveTime>
+</data-config>

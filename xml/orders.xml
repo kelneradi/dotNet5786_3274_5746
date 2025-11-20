@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfOrder xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Order>
+    <Id>1000</Id>
+    <Type>Sandwiches</Type>
+    <Address>Modiin</Address>
+    <Latitude>34.2</Latitude>
+    <Longitude>22.4</Longitude>
+    <CustomerName>Ori</CustomerName>
+    <CustomerPhone>0509372233</CustomerPhone>
+    <Volume>4</Volume>
+    <Weight>2</Weight>
+    <IsHot>true</IsHot>
+    <CreatedAt>2025-11-20T23:17:34</CreatedAt>
+  </Order>
+</ArrayOfOrder>

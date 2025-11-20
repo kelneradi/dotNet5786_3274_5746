@@ -1,5 +1,4 @@
 ﻿using DalApi;
-using DalXml;
 using System;
 // DalList/ConfigImplementation.cs
 using System;
@@ -43,13 +42,13 @@ internal class ConfigImplementation : IConfig
         set => Config.CompanyAddress = value;
     }
 
-    public double? Latitude
+    public double Latitude
     {
         get => Config.Latitude;
         set => Config.Latitude = value;
     }
 
-    public double? Longitude
+    public double Longitude
     {
         get => Config.Longitude;
         set => Config.Longitude = value;
@@ -102,6 +101,8 @@ internal class ConfigImplementation : IConfig
         get => Config.InactiveTime;
         set => Config.InactiveTime = value;
     }
+    double? IConfig.Latitude { get => Latitude; set => throw new NotImplementedException(); }
+    double? IConfig.Longitude { get => Longitude; set => throw new NotImplementedException(); }
 
     public void Reset() => Config.Reset();
 }

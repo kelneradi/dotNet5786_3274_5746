@@ -134,12 +134,14 @@ internal static class Config
     internal static void Reset()
     {
         NextOrderId = 1000;
+        NextCourierId = 1000;
         NextDeliveryId = 2000;
         Clock = DateTime.Now;
         ManagerId = 312548967;
         ManagerPassword = "Sarona123";
         CompanyAddress = "מתחם שרונה, תל אביב-יפו";
-        Longitude = 32.0688;
+        Latitude = 32.0688;  
+        Longitude = 34.7865;
         MaxCompanyDeliveryDistance = 50;
         AvgSpeedCar = 35.6;
         AvgSpeedMoto = 32;
