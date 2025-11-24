@@ -1,10 +1,13 @@
 ﻿using DalApi;
+using System.Diagnostics;
 
 namespace Dal;
 
-// stage 3
 sealed public class DalXml : IDal
 {
+    public static IDal Instance { get; } = new DalXml();
+    private DalXml() { }
+
     public IConfig Config { get; } = new ConfigImplementation();
 
     public ICourier Courier { get; } = new CourierImplementation();

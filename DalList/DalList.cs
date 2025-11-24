@@ -1,7 +1,10 @@
 ﻿namespace Dal;
+using System;
 using DalApi;
-public class DalList : IDal
+sealed internal class DalList : IDal
 {
+    public static IDal Instance { get; } = new DalList();
+    private DalList() { }
     public ICourier Courier { get; } = new CourierImplementation();
     public  IDelivery Delivery { get; } = new DeliveryImplementation();
     public IOrder Order { get; } = new OrderImplementation();
