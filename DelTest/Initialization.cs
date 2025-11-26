@@ -217,22 +217,25 @@ public static class Initialization
     /// <summary>
     /// Seeds the data source with initial values.
     /// </summary>
-    public static void Do(IDal dal)//Stage 2
+    //public static void Do(IDal dal)//Stage 2
+    public static void Do() //Stage 4
     {
-        AttachDalObjects(dal);
+        s_dal = DalApi.Factory.Get;
+
         ResetStorage();
         ConfigureCompanyProfile();
         PopulateCouriers();
         PopulateOrders();
     }
+   
 
-    private static void AttachDalObjects(IDal dal) {
-        //s_courierDal = courierDal ?? throw new NullReferenceException("DAL object can not be null!");
-        //s_orderDal = orderDal ?? throw new NullReferenceException("DAL object can not be null!");
-       // s_deliveryDal = deliveryDal ?? throw new NullReferenceException("DAL object can not be null!");
-       // s_configDal = configDal ?? throw new NullReferenceException("DAL object can not be null!");
-        s_dal = dal ?? throw new NullReferenceException("DAL object can not be null!");//Stage 2
-    }
+    //private static void AttachDalObjects(IDal dal) {
+    //    //s_courierDal = courierDal ?? throw new NullReferenceException("DAL object can not be null!");
+    //    //s_orderDal = orderDal ?? throw new NullReferenceException("DAL object can not be null!");
+    //   // s_deliveryDal = deliveryDal ?? throw new NullReferenceException("DAL object can not be null!");
+    //   // s_configDal = configDal ?? throw new NullReferenceException("DAL object can not be null!");
+    //    s_dal = dal ?? throw new NullReferenceException("DAL object can not be null!");//Stage 2
+    
 
     
 

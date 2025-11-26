@@ -18,8 +18,7 @@ public record Order(
 )
 {
     // Parameterless constructor for XML serialization
-    public Order()
-        : this(
+    public Order(): this(
             0,             
             null,          
             null,           

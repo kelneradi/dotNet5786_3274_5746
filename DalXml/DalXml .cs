@@ -1,17 +1,23 @@
-﻿using DalApi;
+﻿using System;     
+using DalApi;
+using System.Diagnostics;
 
 namespace Dal;
 
-// stage 3
-sealed public class DalXml : IDal
+// stage 4 - Singleton
+public sealed class DalXml : IDal
 {
+    private static readonly Lazy<IDal> s_instance =
+        new Lazy<IDal>(() => new DalXml(), true);
+
+    public static IDal Instance => s_instance.Value;
+
+    private DalXml() { }
+
     public IConfig Config { get; } = new ConfigImplementation();
-
-    public ICourier Courier => throw new NotImplementedException();
-
-    public IDelivery Delivery => throw new NotImplementedException();
-
-    public IOrder Order => throw new NotImplementedException();
+    public ICourier Courier { get; } = new CourierImplementation();
+    public IDelivery Delivery { get; } = new DeliveryImplementation();
+    public IOrder Order { get; } = new OrderImplementation();
 
     public void ResetDB()
     {
@@ -19,6 +25,5 @@ sealed public class DalXml : IDal
         Delivery.DeleteAll();
         Order.DeleteAll();
         Config.Reset();
-
     }
 }

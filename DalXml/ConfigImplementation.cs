@@ -101,8 +101,17 @@ internal class ConfigImplementation : IConfig
         get => Config.InactiveTime;
         set => Config.InactiveTime = value;
     }
-    double? IConfig.Latitude { get => Latitude; set => throw new NotImplementedException(); }
-    double? IConfig.Longitude { get => Longitude; set => throw new NotImplementedException(); }
+    double? IConfig.Latitude
+{
+    get => Latitude;
+    set => Latitude = value ?? throw new NullReferenceException("Latitude cannot be null");
+}
+
+double? IConfig.Longitude
+{
+    get => Longitude;
+    set => Longitude = value ?? throw new NullReferenceException("Longitude cannot be null");
+}
 
     public void Reset() => Config.Reset();
 }

@@ -36,12 +36,29 @@ static class XMLTools
         try
         {
             if (!File.Exists(xmlFilePath)) return new();
+
             using FileStream file = new(xmlFilePath, FileMode.Open);
             XmlSerializer x = new(typeof(List<T>));
-            return x.Deserialize(file) as List<T> ?? new();
+            var result = x.Deserialize(file) as List<T>;
+
+            if (result != null) return result;
+
+            file.Close();
+            File.Delete(xmlFilePath);
+            return new();
         }
         catch (Exception ex)
         {
+            try
+            {
+                if (File.Exists(xmlFilePath))
+                    File.Delete(xmlFilePath);
+            }
+            catch { }
+
+            if (ex is InvalidOperationException || ex.Message.Contains("XML"))
+                return new();
+
             throw new DalXMLFileLoadCreateException($"fail to load xml file: {xmlFilePath}, {ex.Message}");
         }
     }
@@ -68,14 +85,53 @@ static class XMLTools
         try
         {
             if (File.Exists(xmlFilePath))
-                return XElement.Load(xmlFilePath);
+            {
+                XElement root = XElement.Load(xmlFilePath);
+
+                
+                if (xmlFileName == "data-config.xml" && root.Element("Clock") == null)
+                {
+                    File.Delete(xmlFilePath);
+                }
+                else
+                {
+                    return root;
+                }
+            }
+
+            
+
+            if (xmlFileName == "data-config.xml")
+            {
+                XElement configRoot = new("data-config");
+                configRoot.Add(new XElement("NextOrderId", "1000"));
+                configRoot.Add(new XElement("NextCourierId", "1000"));
+                configRoot.Add(new XElement("NextDeliveryId", "2000"));
+                configRoot.Add(new XElement("Clock", DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss")));
+                configRoot.Add(new XElement("ManagerId", "312548967"));
+                configRoot.Add(new XElement("ManagerPassword", "Sarona123"));
+                configRoot.Add(new XElement("CompanyAddress", "מתחם שרונה, תל אביב-יפו"));
+                configRoot.Add(new XElement("Latitude", "32.0688"));
+                configRoot.Add(new XElement("Longitude", "34.7865"));
+                configRoot.Add(new XElement("MaxCompanyDeliveryDistance", "50"));
+                configRoot.Add(new XElement("AvgSpeedCar", "35.6"));
+                configRoot.Add(new XElement("AvgSpeedMoto", "32"));
+                configRoot.Add(new XElement("AvgSpeedBike", "32"));
+                configRoot.Add(new XElement("AvgSpeedWalk", "4.0"));
+                configRoot.Add(new XElement("MaxDeliveryTime", "01:00:00"));
+                configRoot.Add(new XElement("RiskTime", "00:45:00"));
+                configRoot.Add(new XElement("InactiveTime", "01:30:00"));
+                configRoot.Save(xmlFilePath);
+                return configRoot;
+            }
+
+            // לקבצים אחרים, צור קובץ ריק
             XElement rootElem = new(xmlFileName);
             rootElem.Save(xmlFilePath);
             return rootElem;
         }
         catch (Exception ex)
         {
-
             throw new DalXMLFileLoadCreateException($"fail to load xml file: {s_xmlDir + xmlFilePath}, {ex.Message}");
         }
     }
@@ -141,7 +197,7 @@ static class XMLTools
     internal static double GetConfigDoubleVal(string xmlFileName, string elemName)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
-        double num = root.ToIntNullable(elemName) ?? throw new FormatException($"can't convert:  {xmlFileName}, {elemName}");
+        double num = root.ToDoubleNullable(elemName) ?? throw new FormatException($"can't convert:  {xmlFileName}, {elemName}");
         return num;
     }
 

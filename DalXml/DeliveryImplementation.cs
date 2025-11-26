@@ -1,14 +1,22 @@
 ﻿using DalApi;
 using DO;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
 namespace Dal;
 
 internal class DeliveryImplementation : IDelivery
 {
     public void Create(Delivery item)
     {
-        List<Delivery> Couriers = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
-        if (Couriers.Exists(it => it.Id == item.Id))
-            throw new DalAlreadyExistsException($"Delivery with ID={item.Id} already exists");
+        List<Delivery> Deliveries = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
+
+        int newId = Config.NextDeliveryId;
+        Delivery copy = item with { Id = newId };
+
+        Deliveries.Add(copy);
+        XMLTools.SaveListToXMLSerializer(Deliveries, Config.s_deliveries_xml);
     }
 
     public void Delete(int id)
@@ -28,18 +36,13 @@ internal class DeliveryImplementation : IDelivery
     public Delivery? Read(int id)
     {
         List<Delivery> Deliveries = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
-        return Deliveries.Find(it => it.Id == id);
-    }
-
-    public Delivery? Read(Predicate<Delivery> filter)
-    {
-        List<Delivery> Couriers = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
-        return Couriers.Find(filter);
+        return Deliveries.FirstOrDefault(d => d.Id == id);
     }
 
     public Delivery? Read(Func<Delivery, bool> filter)
     {
-        throw new NotImplementedException();
+        List<Delivery> Deliveries = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
+        return Deliveries.FirstOrDefault(filter);
     }
 
     public IEnumerable<Delivery> ReadAll(Predicate<Delivery>? filter)
@@ -50,16 +53,18 @@ internal class DeliveryImplementation : IDelivery
 
     public IEnumerable<Delivery> ReadAll(Func<Delivery, bool>? filter = null)
     {
-        throw new NotImplementedException();
+        List<Delivery> Deliveries = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
+        return filter == null ? Deliveries : Deliveries.Where(filter);
     }
 
     public void Update(Delivery item)
     {
         List<Delivery> Deliveries = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
-        if (Deliveries.RemoveAll(it => it.Id == item.Id) == 0)
+        int index = Deliveries.FindIndex(d => d.Id == item.Id);
+        if (index < 0)
             throw new DalDoesNotExistException($"Delivery with ID={item.Id} does Not exist");
-        Deliveries.Add(item);
-        XMLTools.SaveListToXMLSerializer(Deliveries, Config.s_orders_xml);
+        Deliveries[index] = item;
+        XMLTools.SaveListToXMLSerializer(Deliveries, Config.s_deliveries_xml);
     }
 
 }
