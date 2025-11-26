@@ -1,6 +1,5 @@
 ﻿namespace Dal;
 using DalApi;
-using DalXml;
 using DO;
 using System;
 using System.Collections.Generic;
@@ -27,6 +26,24 @@ internal class OrderImplementation : IOrder
 
         };
     }
+    public static XElement createOrderElement(Order order)
+    {
+        XElement orderElem = new XElement("Order",
+            new XElement("Id", order.Id),
+            new XElement("Description", order.Description),
+            new XElement("Address", order.Address),
+            new XElement("Latitude", order.Latitude),
+            new XElement("Longitude", order.Longitude),
+            new XElement("CustomerName", order.CustomerName),
+            new XElement("CustomerPhone", order.CustomerPhone),
+            new XElement("Volume", order.Volume),
+            new XElement("Weight", order.Weight),
+            new XElement("CreatedAt", order.CreatedAt),
+            new XElement("IsHot", order.IsHot),
+            new XElement("Type", order.Type.ToString())
+            );
+        return orderElem;
+    }
 
     public void Create(Order item)
     {
@@ -37,7 +54,7 @@ internal class OrderImplementation : IOrder
         if (exist != null)
             throw new DO.DalAlreadyExistsException($"Order with ID={item.Id} already exists");
 
-        ordersRootElem.Add(reateOrderElement(item));
+        ordersRootElem.Add(createOrderElement(item));
         XMLTools.SaveListToXMLElement(ordersRootElem, Config.s_orders_xml);
     }
 

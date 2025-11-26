@@ -1,14 +1,14 @@
 ﻿using DalApi;
-using DalXml;
 using DO;
-
 namespace Dal;
 
 internal class DeliveryImplementation : IDelivery
 {
     public void Create(Delivery item)
     {
-        throw new NotImplementedException();
+        List<Delivery> Couriers = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
+        if (Couriers.Exists(it => it.Id == item.Id))
+            throw new DalAlreadyExistsException($"Delivery with ID={item.Id} already exists");
     }
 
     public void Delete(int id)
@@ -27,12 +27,25 @@ internal class DeliveryImplementation : IDelivery
 
     public Delivery? Read(int id)
     {
-        throw new NotImplementedException();
+        List<Delivery> Deliveries = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
+        return Deliveries.Find(it => it.Id == id);
+    }
+
+    public Delivery? Read(Predicate<Delivery> filter)
+    {
+        List<Delivery> Couriers = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
+        return Couriers.Find(filter);
     }
 
     public Delivery? Read(Func<Delivery, bool> filter)
     {
         throw new NotImplementedException();
+    }
+
+    public IEnumerable<Delivery> ReadAll(Predicate<Delivery>? filter)
+    {
+        List<Delivery> Deliveries = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
+        return filter == null ? Deliveries : Deliveries.FindAll(filter);
     }
 
     public IEnumerable<Delivery> ReadAll(Func<Delivery, bool>? filter = null)
