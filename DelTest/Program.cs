@@ -19,7 +19,8 @@ internal class Program
     //private static IDelivery? s_dalDelivery = new DeliveryImplementation();
     //private static IConfig? s_dalConfig = new ConfigImplementation();
     //static readonly IDal s_dal = new DalList(); //Stage 2
-    static readonly IDal s_dal = new DalXml(); //Stage 3
+    //static readonly IDal s_dal = new DalXml(); //Stage 3
+    static readonly IDal s_dal = Factory.Get; //stage 4
 
 
 
@@ -31,6 +32,8 @@ internal class Program
     {
         try
         {
+            Initialization.Do(); //stage 4
+
             RunMainMenu();
         }
         catch (Exception ex)
@@ -51,11 +54,10 @@ internal class Program
             ("2", "Orders", ShowOrderMenu),
             ("3", "Deliveries", ShowDeliveryMenu),
             ("4", "Config", ShowConfigMenu),
-            ("5", "Initialize Database", () => Initialization.Do(s_dal)),
+            ("5", "Initialize Database", Initialization.Do),   // Stage 4 – בלי פרמטרים
             ("6", "Reset Database", ResetDatabase)
         );
     }
-
 
     // *** Courier Menu Functions ***
 

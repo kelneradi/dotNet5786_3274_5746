@@ -16,12 +16,19 @@ internal class OrderImplementation : IOrder
     /// </summary>
     public void Create(Order item)
     {
-        // Check for duplicate ID before inserting (Stage 2)
-        if (DataSource.Orders.Exists(order => order.Id == item.Id))
-            throw new DalAlreadyExistsException($"Order with ID={item.Id} already exists");
+        // If the caller passed Id = 0 – allocate a new running ID from Config
+        int newId = item.Id == 0 ? Config.NextOrderId : item.Id;
 
-        DataSource.Orders.Add(item);
+        // Check for duplicate ID before inserting (Stage 2)
+        if (DataSource.Orders.Exists(order => order.Id == newId))
+            throw new DalAlreadyExistsException($"Order with ID={newId} already exists");
+
+        // Create a copy with the allocated ID and save it
+        Order copy = item with { Id = newId };
+
+        DataSource.Orders.Add(copy);
     }
+
 
     /// <summary>
     /// Reads an order by its unique ID. Returns null if not found.
