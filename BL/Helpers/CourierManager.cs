@@ -1,6 +1,4 @@
-﻿using BO;
-using DalApi;
-using DO;
+﻿using DalApi;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +11,7 @@ namespace Helpers;
 internal static class CourierManager
 {
     private static IDal s_dal = Factory.Get;
-    public static BO.Courier ToBO(this DO.Courier courierDO)
+    internal static BO.Courier ToBO(this DO.Courier courierDO)
     {
             return new BO.Courier()
             {
@@ -73,6 +71,64 @@ internal static class CourierManager
             throw new BO.BoException("Failed to get active couriers from DAL.", ex);
         }
     }
+internal static class CourierEtaService
+{
+    private const double EarthRadiusKm = 6371.0;
+
+    public static (double distanceKm, double? etaMinutes) CalculateEta(
+        double courierLatDeg, double courierLonDeg,
+        double targetLatDeg, double targetLonDeg,
+        double speedKmh,
+        double trafficMultiplier = 1.0)
+    {
+        ValidateCoordinates(courierLatDeg, courierLonDeg);
+        ValidateCoordinates(targetLatDeg, targetLonDeg);
+
+        if (trafficMultiplier <= 0)
+            throw new ArgumentOutOfRangeException(nameof(trafficMultiplier), "trafficMultiplier must be > 0.");
+
+        double lat1 = DegreesToRadians(courierLatDeg);
+        double lon1 = DegreesToRadians(courierLonDeg);
+        double lat2 = DegreesToRadians(targetLatDeg);
+        double lon2 = DegreesToRadians(targetLonDeg);
+
+        double distanceKm = HaversineDistanceKm(lat1, lon1, lat2, lon2);
+
+        if (speedKmh <= 0)
+            return (distanceKm, null);
+
+        double etaMinutes = (distanceKm / speedKmh) * 60.0 * trafficMultiplier;
+
+        return (distanceKm, etaMinutes);
+    }
+
+    private static void ValidateCoordinates(double lat, double lon)
+    {
+        if (lat < -90 || lat > 90)
+            throw new ArgumentOutOfRangeException(nameof(lat), "Latitude must be between -90 and 90.");
+        if (lon < -180 || lon > 180)
+            throw new ArgumentOutOfRangeException(nameof(lon), "Longitude must be between -180 and 180.");
+    }
+
+    private static double DegreesToRadians(double deg) =>
+        deg * Math.PI / 180.0;
+
+    private static double HaversineDistanceKm(double lat1, double lon1, double lat2, double lon2)
+    {
+        double dLat = lat2 - lat1;
+        double dLon = lon2 - lon1;
+
+        double a =
+            Math.Pow(Math.Sin(dLat / 2), 2) +
+            Math.Cos(lat1) * Math.Cos(lat2) *
+            Math.Pow(Math.Sin(dLon / 2), 2);
+
+        double c = 2 * Math.Asin(Math.Min(1.0, Math.Sqrt(a)));
+
+        return EarthRadiusKm * c;
+    }
+}
+
 
 
 }
