@@ -26,3 +26,18 @@ public enum OrderType
     Salads,
     Pastries
 }
+// Transaction status in terms of execution
+public enum OrderStatus
+{
+    Open = 0,
+    InProgress = 1,
+    Closed = 2
+}
+
+// Status in terms of schedule
+public enum ScheduleStatus
+{
+    OnTime = 0,
+    AtRisk = 1,
+    Delayed = 2
+}

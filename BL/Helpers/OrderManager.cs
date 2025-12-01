@@ -30,6 +30,25 @@ internal static class OrderManager
         };
     }
 
+    internal static DO.Order ToDO(BO.Order orderBO)
+    {
+        return new DO.Order
+        {
+            Id = orderBO.Id,
+            Type = (DO.OrderType)orderBO.Type,
+            Description = orderBO.Description,
+            Address = orderBO.Address,
+            Latitude = orderBO.Latitude,
+            Longitude = orderBO.Longitude,
+            CustomerName = orderBO.CustomerName,
+            CustomerPhone = orderBO.CustomerPhone,
+            Volume = orderBO.Volume,
+            Weight = orderBO.Weight,
+            IsHot = orderBO.IsHot,
+            CreatedAt = orderBO.CreatedAt
+        };
+    }
+
     internal static IEnumerable<BO.Order> GetAllOrders()
     {
         try
@@ -44,3 +63,5 @@ internal static class OrderManager
         }
     }
 }
+
+
