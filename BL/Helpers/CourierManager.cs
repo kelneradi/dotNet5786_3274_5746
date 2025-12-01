@@ -1,7 +1,9 @@
 ﻿using DalApi;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Net.Mail;
 using System.Net.NetworkInformation;
 using System.Text;
 using System.Threading.Tasks;
@@ -127,9 +129,98 @@ internal static class CourierEtaService
 
         return EarthRadiusKm * c;
     }
+
+}
+    /// <summary>
+    /// cheak if the Id is valid according to Israel.
+    /// </summary>
+    /// <param name="courier"></param>
+    /// <returns></returns>
+    internal static bool IsValidId( BO.Courier courier )
+    {
+       
+        string idStr = courier.Id.ToString().PadLeft(9, '0');
+
+   
+        if (!int.TryParse(idStr, out _) || idStr.Length != 9)
+            return false;
+
+        int sum = 0;
+        for (int i = 0; i < 9; i++)
+        {
+            int digit = idStr[i] - '0';
+            int factor = (i % 2 == 0) ? 1 : 2;
+
+            int value = digit * factor;
+            if (value > 9)
+                value = (value / 10) + (value % 10);
+
+            sum += value;
+        }
+        return sum % 10 == 0;
+    }
+    internal static bool IsValidEmail(BO.Courier courier)
+    {
+        if (string.IsNullOrWhiteSpace(courier.Mail))
+            return false;
+
+        string e = courier.Mail.Trim();
+        int at = e.LastIndexOf('@');
+        if (at < 0)
+            return false;
+
+        string local = e[..at];
+        string domain = e[(at + 1)..];
+
+        try
+        {
+            var idn = new IdnMapping();
+            string asciiDomain = idn.GetAscii(domain);
+            string normalized = $"{local}@{asciiDomain}";
+            var addr = new MailAddress(normalized);
+            return string.Equals(addr.Address, normalized, StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+    /// <summary>
+    /// Calculate the air distance between two geo coordinates in kilometers.
+    /// </summary>
+    public static class GeoUtils
+    {
+        private const double R = 6371.0;
+
+        internal static double DistanceKm(double lat1, double lon1, double lat2, double lon2)
+        {
+            double dLat = Degrees(lat2 - lat1);
+            double dLon = Degrees(lon2 - lon1);
+
+            lat1 = Degrees(lat1);
+            lat2 = Degrees(lat2);
+
+            double a = Math.Pow(Math.Sin(dLat / 2), 2) +
+                       Math.Cos(lat1) * Math.Cos(lat2) *
+                       Math.Pow(Math.Sin(dLon / 2), 2);
+
+            double c = 2 * Math.Asin(Math.Min(1.0, Math.Sqrt(a)));
+
+            return R * c;
+        }
+
+        private static double Degrees(double deg) =>
+            deg * Math.PI / 180.0;
+    }
+    internal static bool MaximumPersonalDistanceForDelivery(BO.Courier courier)
+    {
+        return (courier.MaximumPersonalDistanceForDelivery <= GeoUtils.DistanceKm(BO.Order.Latitude,BO.Order.Longitude,BO.Config.Latitude,BO.Config.Longitude))
+    }
+
+
 }
 
 
 
-}
-    
+
+

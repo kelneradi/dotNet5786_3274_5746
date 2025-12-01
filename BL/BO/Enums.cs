@@ -26,3 +26,18 @@ public enum OrderType
     Salads,
     Pastries
 }
+public enum OrderStatus
+{
+    Open,
+    InProgress,
+    Delivered,
+    OrdererRefused,
+    Cancelled
+
+}
+public enum ScheduleStatus
+{
+    OnTime,
+    InRisk,
+    Late
+}

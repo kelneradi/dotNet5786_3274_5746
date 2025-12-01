@@ -1,4 +1,6 @@
-﻿using System;
+﻿using DalApi;
+using DO;
+using System;
 
 namespace BO
 {
@@ -13,5 +15,6 @@ namespace BO
         public ShippingType ShippingType { get; set; }
         public double? MaximumPersonalDistanceForDelivery { get; set; }
         public DateTime StartWork { get; set; }
+        public OrderInProgress? CurrentOrder { get; set; }
     }
 }
