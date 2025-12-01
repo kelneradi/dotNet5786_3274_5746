@@ -13,19 +13,19 @@ internal static class CourierManager
     private static IDal s_dal = Factory.Get;
     internal static BO.Courier ToBO(this DO.Courier courierDO)
     {
-            return new BO.Courier()
-            {
-                Id = courierDO.Id,
-                FullName = courierDO.FullName,
-                Phone = courierDO.Phone,
-                Mail = courierDO.Mail,
-                Password = courierDO.Password,
-                Active = courierDO.Active,
-                ShippingType = (BO.ShippingType)courierDO.ShippingType,
-                MaximumPersonalDistanceForDelivery = courierDO.MaximumPersonalDistanceForDelivery,
-                StartWork = courierDO.StartWork
+        return new BO.Courier()
+        {
+            Id = courierDO.Id,
+            FullName = courierDO.FullName,
+            Phone = courierDO.Phone,
+            Mail = courierDO.Mail,
+            Password = courierDO.Password,
+            Active = courierDO.Active,
+            ShippingType = (BO.ShippingType)courierDO.ShippingType,
+            MaximumPersonalDistanceForDelivery = courierDO.MaximumPersonalDistanceForDelivery,
+            StartWork = courierDO.StartWork
 
-            };
+        };
     }
 
     internal static DO.Courier ToDO(this BO.Courier courierBO)
@@ -47,14 +47,14 @@ internal static class CourierManager
     {
         try
         {
-            
+
             return s_dal.Courier
-                        .ReadAll()              
-                        .Select(c => ToBO(c)); 
+                        .ReadAll()
+                        .Select(c => ToBO(c));
         }
         catch (Exception ex)
         {
-          
+
             throw new BO.BoException("Failed to get all couriers from DAL.", ex);
         }
     }
@@ -63,8 +63,8 @@ internal static class CourierManager
         try
         {
             return s_dal.Courier
-                        .ReadAll(c => c.Active)  
-                        .Select(c => ToBO(c));   
+                        .ReadAll(c => c.Active)
+                        .Select(c => ToBO(c));
         }
         catch (Exception ex)
         {
@@ -132,13 +132,4 @@ internal static class CourierEtaService
 
 
 }
-
-
-
-
-
-
-
-
-
-
+    
