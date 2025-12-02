@@ -1,4 +1,5 @@
-﻿using DalApi;
+﻿using BO;
+using DalApi;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -44,6 +45,10 @@ internal static class CourierManager
             MaximumPersonalDistanceForDelivery = courierBO.MaximumPersonalDistanceForDelivery,
             StartWork = courierBO.StartWork
         };
+    }
+    internal static VlidateRequester(string requesterId, bool mustBeAdmin)
+    {
+        throw new NotImplementedException();
     }
     internal static IEnumerable<BO.Courier> GetAllCouriers()
     {
@@ -129,8 +134,9 @@ internal static class CourierEtaService
 
         return EarthRadiusKm * c;
     }
+        
 
-}
+    }
     /// <summary>
     /// cheak if the Id is valid according to Israel.
     /// </summary>
@@ -217,7 +223,10 @@ internal static class CourierEtaService
         return (courier.MaximumPersonalDistanceForDelivery <= GeoUtils.DistanceKm(BO.Order.Latitude,BO.Order.Longitude,BO.Config.Latitude,BO.Config.Longitude))
     }
 
-
+    internal static UserRole Login(string id, string password)
+    {
+        throw new NotImplementedException();
+    }
 }
 
 

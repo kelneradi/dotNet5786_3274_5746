@@ -1,21 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿public interface ICourier
+{
+    UserRole Login(string id, string password);
 
-namespace BlApi;
+    IEnumerable<BO.CourierInList> GetCourierList(
+        string requesterId,
+        bool? isActiveFilter = null,
+        CourierListSortBy? sortBy = null);
 
-    public interface ICourier
-    {
-        string EnteringTheSystem(int Name, int ID, int password );
-        IEnumerable<BO.CourierInList> GetAllCouriers(int Id,bool? Active,Enum Information);
-        BO.Courier GetCourierDetails(int ID, int CourierId);
-        void UpdateCourierDetails(int ID, int CourierId);
+    BO.Courier GetCourierDetails(string requesterId, string courierId);
 
-        void DeleteCourier(int ID, int CourierId);
-        void AddCourier(int ID, BO.Courier courier);
+    void UpdateCourier(string requesterId, BO.Courier courier);
 
+    void DeleteCourier(string requesterId, string courierId);
 
-    }
-
+    void AddCourier(string requesterId, BO.Courier courier);
+}

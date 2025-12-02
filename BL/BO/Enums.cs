@@ -41,3 +41,8 @@ public enum ScheduleStatus
     InRisk,
     Late
 }
+public enum UserRole
+{
+   Manager,
+    Courier,
+}
