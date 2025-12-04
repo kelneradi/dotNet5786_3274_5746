@@ -19,8 +19,4 @@
     <ProjectReference Include="..\DelTest\DelTest.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="BlImplementation\" />
-  </ItemGroup>
-
 </Project>
