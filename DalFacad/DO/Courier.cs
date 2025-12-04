@@ -23,7 +23,8 @@ public record Courier(
     bool Active,
     ShippingType ShippingType,
     double? MaximumPersonalDistanceForDelivery,
-    DateTime StartWork
+    DateTime StartWork,
+    UserRole Role
 )
 {
     /// <summary>

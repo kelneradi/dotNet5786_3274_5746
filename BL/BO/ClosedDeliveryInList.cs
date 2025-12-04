@@ -13,7 +13,7 @@ namespace BO
         public OrderType Type { get; set; }
         public string Address { get; set; } = " ";
         public double? Distance { get; set; }
-        public TimeSpan time { get; set; }
-        public DeliveryCompletionType CompletionType { get; set; }
+        public TimeSpan Endtime { get; set; }
+        public DeliveryCompletionType? CompletionType { get; set; }
     }
 }

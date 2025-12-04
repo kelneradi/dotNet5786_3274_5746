@@ -36,4 +36,9 @@ public enum OrderType
     Salads,
     Pastries
 }
+public enum UserRole
+{
+    Manager,
+    Courier,
+}
 
