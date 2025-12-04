@@ -61,7 +61,7 @@ internal static class CourierManager
     /// Get all couriers from DAL and convert them to BO.Courier objects.
     /// </summary>
     /// <returns></returns>
-    /// <exception cref="BO.Exeception.InvalidInputException"></exception>
+    /// <exception cref="BO.Exception.InvalidInputException"></exception>
     internal static IEnumerable<BO.Courier> GetAllCouriers()
     {
         try
@@ -71,17 +71,17 @@ internal static class CourierManager
                         .ReadAll()
                         .Select(c => ToBO(c));
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
 
-            throw new BO.Exeception.InvalidInputException("Failed to get all couriers from DAL.");
+            throw new BO.Exception.InvalidInputException("Failed to get all couriers from DAL.");
         }
     }
     /// <summary>
     /// get all active couriers from DAL and convert them to BO.Courier objects.
     /// </summary>
     /// <returns></returns>
-    /// <exception cref="BO.Exeception.InvalidInputException"></exception>
+    /// <exception cref="BO.Exception.InvalidInputException"></exception>
     internal static IEnumerable<BO.Courier> GetActiveCouriers()
     {
         try
@@ -90,9 +90,9 @@ internal static class CourierManager
                         .ReadAll(c => c.Active)
                         .Select(c => ToBO(c));
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            throw new BO.Exeception.InvalidInputException("Failed to get active couriers from DAL.");
+            throw new BO.Exception.InvalidInputException("Failed to get active couriers from DAL.");
         }
     }
     /// <summary>
@@ -190,16 +190,16 @@ internal static class CourierManager
     /// </summary>
     /// <param name="requesterId"></param>
     /// <param name="mustBeAdmin"></param>
-    /// <exception cref="BO.Exeception.InvalidInputException"></exception>
+    /// <exception cref="BO.Exception.InvalidInputException"></exception>
 
  
     public static void ValidateRequester(string requesterId, bool mustBeAdmin)
     {
         if (!IdFormatValid(requesterId))
-            throw new BO.Exeception.InvalidInputException("Invalid id");
+            throw new BO.Exception.InvalidInputException("Invalid id");
 
         if (mustBeAdmin && !AdminManager.IsAdmin(requesterId))
-            throw new BO.Exeception.InvalidInputException("No permissions");
+            throw new BO.Exception.InvalidInputException("No permissions");
     }
     /// <summary>
     /// checks if the given id is in a valid format
@@ -268,10 +268,10 @@ internal static class CourierManager
     public static UserRole Login(string id, string password)
     {
         var courier = dal.Courier.Read(int.Parse(id))
-            ?? throw new BO.Exeception.InvalidInputException("User is unfound");
+            ?? throw new BO.Exception.InvalidInputException("User is unfound");
 
         if (courier.Password != password)
-            throw new BO.Exeception.InvalidInputException("Wrong password");
+            throw new BO.Exception.InvalidInputException("Wrong password");
 
         return courier.Role ? UserRole.Manager : UserRole.Courier;
     }
@@ -290,7 +290,7 @@ internal static class CourierManager
     public static BO.Courier GetCourier(string id)
     {
         var c = dal.Courier.Read(int.Parse(id))
-            ?? throw new BO.Exeception.InvalidInputException("Courier doesnt exict");
+            ?? throw new BO.Exception.InvalidInputException("Courier doesnt exict");
 
         var order = c.OrderId == null
             ? null
@@ -316,7 +316,7 @@ internal static class CourierManager
     public static void UpdateCourier(BO.Courier courier)
     {
         var old = dal.Courier.Read(courier.Id)
-            ?? throw new BO.Exeception.InvalidInputException("Courier doednt exist");
+            ?? throw new BO.Exception.InvalidInputException("Courier doednt exist");
 
         var updated = new DO.Courier
         {
@@ -334,7 +334,7 @@ internal static class CourierManager
     public static void AddCourier(BO.Courier courier)
     {
         if (dal.Courier.Read(courier.Id) != null)
-            throw new BO.Exeception.InvalidInputException("Courier is already exict");
+            throw new BO.Exception.InvalidInputException("Courier is already exict");
 
         var newDo = new DO.Courier
         {
@@ -351,13 +351,13 @@ internal static class CourierManager
     public static void DeleteCourier(string id)
     {
         var c = dal.Courier.Read(int.Parse(id))
-            ?? throw new BO.Exeception.InvalidInputException("Courier doesnt exict");
+            ?? throw new BO.Exception.InvalidInputException("Courier doesnt exict");
 
-        if (c.אId != null)
-            throw new BO.Exeception.InvalidInputException("You cant delete courier ");
+        if (c.Id != null)
+            throw new BO.Exception.InvalidInputException("You cant delete courier ");
 
         if (dal.Order.ReadAll().Any(o => o.CourierId == id))
-            throw new BO.Exeception.InvalidInputException("You cant delete courier");
+            throw new BO.Exception.InvalidInputException("You cant delete courier");
 
         dal.Courier.Delete(int.Parse(id));
     }
