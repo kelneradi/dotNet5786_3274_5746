@@ -185,5 +185,10 @@ internal static class AdminManager //stage 4
         }
     }
 
+    internal static bool IsAdmin(string requesterId)
+    {
+        throw new NotImplementedException();
+    }
+
     #endregion Stage 7 base
 }

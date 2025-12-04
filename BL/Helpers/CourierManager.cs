@@ -1,5 +1,6 @@
 ﻿using BO;
 using DalApi;
+using DO;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -13,7 +14,12 @@ namespace Helpers;
 
 internal static class CourierManager
 {
-    private static IDal s_dal = Factory.Get;
+    private static IDal dal = Factory.Get;//singleton dal object
+    /// <summary>
+    /// A function that converts a DO.Courier object to a BO.Courier object.
+    /// </summary>
+    /// <param name="courierDO"></param>
+    /// <returns></returns>
     internal static BO.Courier ToBO(this DO.Courier courierDO)
     {
         return new BO.Courier()
@@ -30,6 +36,11 @@ internal static class CourierManager
 
         };
     }
+    /// <summary>
+    /// A function that converts a BO.Courier object to a DO.Courier object.
+    /// </summary>
+    /// <param name="courierBO"></param>
+    /// <returns></returns>
 
     internal static DO.Courier ToDO(this BO.Courier courierBO)
     {
@@ -46,39 +57,48 @@ internal static class CourierManager
             StartWork = courierBO.StartWork
         };
     }
-    internal static VlidateRequester(string requesterId, bool mustBeAdmin)
-    {
-        throw new NotImplementedException();
-    }
+    /// <summary>
+    /// Get all couriers from DAL and convert them to BO.Courier objects.
+    /// </summary>
+    /// <returns></returns>
+    /// <exception cref="BO.Exeception.InvalidInputException"></exception>
     internal static IEnumerable<BO.Courier> GetAllCouriers()
     {
         try
         {
 
-            return s_dal.Courier
+            return dal.Courier
                         .ReadAll()
                         .Select(c => ToBO(c));
         }
         catch (Exception ex)
         {
 
-            throw new BO.BoException("Failed to get all couriers from DAL.", ex);
+            throw new BO.Exeception.InvalidInputException("Failed to get all couriers from DAL.");
         }
     }
+    /// <summary>
+    /// get all active couriers from DAL and convert them to BO.Courier objects.
+    /// </summary>
+    /// <returns></returns>
+    /// <exception cref="BO.Exeception.InvalidInputException"></exception>
     internal static IEnumerable<BO.Courier> GetActiveCouriers()
     {
         try
         {
-            return s_dal.Courier
+            return dal.Courier
                         .ReadAll(c => c.Active)
                         .Select(c => ToBO(c));
         }
         catch (Exception ex)
         {
-            throw new BO.BoException("Failed to get active couriers from DAL.", ex);
+            throw new BO.Exeception.InvalidInputException("Failed to get active couriers from DAL.");
         }
     }
-internal static class CourierEtaService
+    /// <summary>
+    /// get the estimated time of arrival (ETA) for a courier to reach a target location.
+    /// </summary>
+    internal static class CourierEtaService
 {
     private const double EarthRadiusKm = 6371.0;
 
@@ -142,7 +162,7 @@ internal static class CourierEtaService
     /// </summary>
     /// <param name="courier"></param>
     /// <returns></returns>
-    internal static bool IsValidId( BO.Courier courier )
+    internal static bool IsIsraeliValidId( BO.Courier courier )
     {
        
         string idStr = courier.Id.ToString().PadLeft(9, '0');
@@ -165,6 +185,29 @@ internal static class CourierEtaService
         }
         return sum % 10 == 0;
     }
+    /// <summary>
+    /// checks if the requester is valid and has the required permissions
+    /// </summary>
+    /// <param name="requesterId"></param>
+    /// <param name="mustBeAdmin"></param>
+    /// <exception cref="BO.Exeception.InvalidInputException"></exception>
+
+ 
+    public static void ValidateRequester(string requesterId, bool mustBeAdmin)
+    {
+        if (!IdFormatValid(requesterId))
+            throw new BO.Exeception.InvalidInputException("Invalid id");
+
+        if (mustBeAdmin && !AdminManager.IsAdmin(requesterId))
+            throw new BO.Exeception.InvalidInputException("No permissions");
+    }
+    /// <summary>
+    /// checks if the given id is in a valid format
+    /// </summary>
+    /// <param name="id"></param>
+    /// <returns></returns>
+
+    
     internal static bool IsValidEmail(BO.Courier courier)
     {
         if (string.IsNullOrWhiteSpace(courier.Mail))
@@ -222,12 +265,107 @@ internal static class CourierEtaService
     {
         return (courier.MaximumPersonalDistanceForDelivery <= GeoUtils.DistanceKm(BO.Order.Latitude,BO.Order.Longitude,BO.Config.Latitude,BO.Config.Longitude))
     }
-
-    internal static UserRole Login(string id, string password)
+    public static UserRole Login(string id, string password)
     {
-        throw new NotImplementedException();
+        var courier = dal.Courier.Read(int.Parse(id))
+            ?? throw new BO.Exeception.InvalidInputException("User is unfound");
+
+        if (courier.Password != password)
+            throw new BO.Exeception.InvalidInputException("Wrong password");
+
+        return courier.Role ? UserRole.Manager : UserRole.Courier;
     }
+
+    public static IEnumerable<BO.CourierInList> GetAllCouriers()
+    {
+        return dal.Courier.ReadAll()
+            .Select(c => new BO.CourierInList
+            {
+                Id = c.Id,
+                Name = c.FullName,
+                IsActive = c.Active
+            });
+    }
+
+    public static BO.Courier GetCourier(string id)
+    {
+        var c = dal.Courier.Read(int.Parse(id))
+            ?? throw new BO.Exeception.InvalidInputException("Courier doesnt exict");
+
+        var order = c.OrderId == null
+            ? null
+            : dal.Order.Read(c.OrderId.Value);
+
+        return new BO.Courier
+        {
+            Id = c.Id,
+            FullName = c.FullName,
+            Mail = c.Mail,
+            Phone = c.Phone,
+            Active = c.Active,
+
+            CurrentOrder = order == null ? null :
+                new BO.OrderInCourier
+                {
+                    Id = order.Id,
+                    Address = order.Address
+                }
+        };
+    }
+
+    public static void UpdateCourier(BO.Courier courier)
+    {
+        var old = dal.Courier.Read(courier.Id)
+            ?? throw new BO.Exeception.InvalidInputException("Courier doednt exist");
+
+        var updated = new DO.Courier
+        {
+            Id = courier.Id,
+            FullName = courier.FullName,
+            Phone = courier.Phone,
+            Mail = courier.Mail,
+            Active = courier.Active,
+            OrderId = old.OrderId
+        };
+
+        dal.Courier.Update(updated);
+    }
+
+    public static void AddCourier(BO.Courier courier)
+    {
+        if (dal.Courier.Read(courier.Id) != null)
+            throw new BO.Exeception.InvalidInputException("Courier is already exict");
+
+        var newDo = new DO.Courier
+        {
+            Id = courier.Id,
+            FullName = courier.FullName,
+            Phone = courier.Phone,
+            Mail = courier.Mail,
+            Active = courier.Active
+        };
+
+        dal.Courier.Create(newDo);
+    }
+
+    public static void DeleteCourier(string id)
+    {
+        var c = dal.Courier.Read(int.Parse(id))
+            ?? throw new BO.Exeception.InvalidInputException("Courier doesnt exict");
+
+        if (c.אId != null)
+            throw new BO.Exeception.InvalidInputException("You cant delete courier ");
+
+        if (dal.Order.ReadAll().Any(o => o.CourierId == id))
+            throw new BO.Exeception.InvalidInputException("You cant delete courier");
+
+        dal.Courier.Delete(int.Parse(id));
+    }
+    private static bool  PhoneValid(string s) =>
+        s != null && s.Length == 10 && s.StartsWith("0") && s.All(char.IsDigit);
 }
+
+
 
 
 
