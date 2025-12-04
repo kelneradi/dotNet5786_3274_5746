@@ -5,23 +5,6 @@ using System.Linq;
 
 public class CourierImplementation : ICourier
 {
-   
-    public IEnumerable<CourierInList> GetCourierList(string requesterId, bool? isActiveFilter = null, CourierListSortBy? sortBy = null)
-    {
-        CourierManager.ValidateRequester(requesterId, true);
-
-        var list = CourierManager.GetAllCouriers();
-
-        if (isActiveFilter.HasValue)
-            list = list.Where(c => c.Active == isActiveFilter.Value);
-
-        return sortBy switch
-        {
-            BO.CourierListSortBy.ByName => list.OrderBy(c => c.FullName),
-            BO.CourierListSortBy.ByActive => list.OrderBy(c => c.Active),
-            _ => list.OrderBy(c => c.Id)
-        };
-    }
 
     public Courier GetCourierDetails(string requesterId, string courierId)
     {
@@ -56,9 +39,27 @@ public class CourierImplementation : ICourier
         CourierManager.ValidateCourierFormat(courier);
         CourierManager.AddCourier(courier);
     }
-
-    UserRole ICourier.Login(string id, string password)
+    public BO.UserRole Login(string id, string password)
     {
         return CourierManager.Login(id, password);
     }
+
+    public IEnumerable<CourierInList> GetCourierList(string requesterId, bool? isActiveFilter = null, CourierListSortBy? sortBy = null)
+    {
+        CourierManager.ValidateRequester(requesterId, true);
+
+        var list = CourierManager.GetAllCouriers();
+
+        if (isActiveFilter.HasValue)
+            list = list.Where(c => c.Active == isActiveFilter.Value);
+
+        return sortBy switch
+        {
+            BO.CourierListSortBy.ByName => list.OrderBy(c => c.FullName),
+            BO.CourierListSortBy.ByActive => list.OrderBy(c => c.Active),
+            _ => list.OrderBy(c => c.Id)
+        };
+    }
 }
+
+ 

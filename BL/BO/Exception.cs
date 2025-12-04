@@ -6,8 +6,18 @@
         {
             public InvalidInputException(string message) : base(message) { }
         }
-        public class BLTemporaryNotAvailableException : System.Exception
+        internal class BLTemporaryNotAvailableException : System.Exception
         {
-            public BLTemporaryNotAvailableException(string message) : base(message) { }
+            public BLTemporaryNotAvailableException()
+            {
+            }
+
+            public BLTemporaryNotAvailableException(string? message) : base(message)
+            {
+            }
+
+            public BLTemporaryNotAvailableException(string? message, System.Exception? innerException) : base(message, innerException)
+            {
+            }
+        }
     }
-}

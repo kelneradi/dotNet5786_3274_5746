@@ -1,4 +1,4 @@
-﻿//using BO;
+﻿using BO;
 using System.Runtime.CompilerServices;
 
 namespace Helpers;
@@ -10,7 +10,7 @@ internal static class AdminManager //stage 4
 {
     #region Stage 4-7
     private static readonly DalApi.IDal s_dal = DalApi.Factory.Get; //stage 4
-    
+
     /// <summary>
     /// Property for providing current application's clock value for any BL class that may need it
     /// </summary>
@@ -29,7 +29,7 @@ internal static class AdminManager //stage 4
     {
         var oldClock = s_dal.Config.Clock; //stage 4
         s_dal.Config.Clock = newClock; //stage 4
-        
+
         //Add calls here to any logic method that should be called periodically,
         //after each clock update
         //for example, Periodic students' updates:
@@ -204,7 +204,7 @@ internal static class AdminManager //stage 4
     public static void ThrowOnSimulatorIsRunning()
     {
         if (s_thread is not null)
-            throw new BO.BLTemporaryNotAvailableException("Cannot perform the operation since Simulator is running");
+            throw new BO.Exception.BLTemporaryNotAvailableException("Cannot perform the operation since Simulator is running");
     }
 
     [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                 
@@ -242,7 +242,7 @@ internal static class AdminManager //stage 4
             //TO_DO: //stage 7
             //Add calls here to any logic simulation that was required in stage 7
             //for example: course registration simulation
-            
+
 
             try
             {
@@ -257,5 +257,5 @@ internal static class AdminManager //stage 4
         throw new NotImplementedException();
     }
 
-    #endregion Stage 7 base
+    #endregion Stage 7 base
 }
