@@ -1,12 +1,42 @@
-﻿using System;
+﻿using BO;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using static BO.DeliveryPerOrderInList;
 
-namespace BlApi
+namespace BlApi;
+
+public interface IOrder
 {
-    internal interface IOrder
-    {
-    }
+    int[] GetOrderSummary(int requesterId);
+
+    IEnumerable<OrderInList> GetOrderList(
+        int requesterId,
+        OrderInListProperty? filterBy = null,
+        object? filterValue = null,
+        OrderInListProperty? sortBy = null);
+
+    Order GetOrder(int requesterId, int orderId);
+
+    void UpdateOrder(int requesterId, Order order);
+
+    void CancelOrder(int requesterId, int orderId);
+
+    void DeleteOrder(int requesterId, int orderId);
+
+    void AddOrder(int requesterId, Order order);
+
+    void CompleteDelivery(int requesterId, int courierId, int deliveryId);
+
+    void SelectOrderForDelivery(int requesterId, int courierId, int orderId);
+
+    IEnumerable<ClosedDeliveryInList> GetClosedDeliveriesForCourier(
+        int requesterId,
+        int courierId,
+        OrderType? orderTypeFilter = null,
+        ClosedDeliverySortBy? sortBy = null);
+
+    IEnumerable<OpenOrderInList> GetOpenOrdersForCourier(
+        int requesterId,
+        int courierId,
+        OrderType? orderTypeFilter = null,
+        OpenOrderSortBy? sortBy = null);
 }
