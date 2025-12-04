@@ -36,15 +36,6 @@ internal static class AdminManager //stage 4
         // - Go through all students to update properties that are affected by the clock update
         // - (students become not active after 5 years etc.)
 
-        //TO_DO: //stage 4
-        StudentManager.PeriodicStudentsUpdates(oldClock, newClock); //stage 4. to be removed in stage 7 and replaced as below
-        //...
-
-        //TO_DO: //stage 7
-        //if (_periodicTask is null || _periodicTask.IsCompleted) //stage 7
-        //    _periodicTask = Task.Run(() => StudentManager.PeriodicStudentsUpdates(oldClock, newClock));
-        //...
-
         //Calling all the observers of clock update
         ClockUpdatedObservers?.Invoke(); //prepared for stage 5
     }
@@ -56,15 +47,25 @@ internal static class AdminManager //stage 4
     internal static BO.Config GetConfig() //stage 4
     => new BO.Config()
     {
-        MaxRange = s_dal.Config.MaxRange,
+        MaxRange = s_dal.Config.MaxCompanyDeliveryDistance,
+
         ManagerId = s_dal.Config.ManagerId,
         ManagerPassword = s_dal.Config.ManagerPassword,
-        CompanyAddress = s_dal.Config.CompanyAddress,
-        Latitude = s_dal.Config.Latitude,
-        Longitude = s_dal.Config.Longitude,
 
+        CompanyAddress = s_dal.Config.CompanyAddress ?? string.Empty,
+        Latitude = s_dal.Config.Latitude ?? 0,
+        Longitude = s_dal.Config.Longitude ?? 0,
 
+        AvgSpeedCar = s_dal.Config.AvgSpeedCar,
+        AvgSpeedMoto = s_dal.Config.AvgSpeedMoto,
+        AvgSpeedBike = s_dal.Config.AvgSpeedBike,
+        AvgSpeedWalk = s_dal.Config.AvgSpeedWalk,
+
+        MaxDeliveryTime = s_dal.Config.MaxDeliveryTime,
+        RiskTime = s_dal.Config.RiskTime,
+        InactiveTime = s_dal.Config.InactiveTime
     };
+
 
     /// <summary>
     /// Method for setting current configuration variables values for any BL class that may need it
@@ -74,14 +75,83 @@ internal static class AdminManager //stage 4
     {
         bool configChanged = false; // stage 5
 
-        if (s_dal.Config.MaxRange != configuration.MaxRange) //stage 4
+        if (s_dal.Config.MaxCompanyDeliveryDistance != configuration.MaxRange)
         {
-            s_dal.Config.MaxRange = configuration.MaxRange;
+            s_dal.Config.MaxCompanyDeliveryDistance = configuration.MaxRange;
             configChanged = true;
         }
-        //TO_DO: //stage 4
-        //add a condition+assignment for each configuration property
-        //...
+
+        if (s_dal.Config.ManagerId != configuration.ManagerId)
+        {
+            s_dal.Config.ManagerId = configuration.ManagerId;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.ManagerPassword != configuration.ManagerPassword)
+        {
+            s_dal.Config.ManagerPassword = configuration.ManagerPassword;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.CompanyAddress != configuration.CompanyAddress)
+        {
+            s_dal.Config.CompanyAddress = configuration.CompanyAddress;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.Latitude != configuration.Latitude)
+        {
+            s_dal.Config.Latitude = configuration.Latitude;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.Longitude != configuration.Longitude)
+        {
+            s_dal.Config.Longitude = configuration.Longitude;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.AvgSpeedCar != configuration.AvgSpeedCar)
+        {
+            s_dal.Config.AvgSpeedCar = configuration.AvgSpeedCar;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.AvgSpeedMoto != configuration.AvgSpeedMoto)
+        {
+            s_dal.Config.AvgSpeedMoto = configuration.AvgSpeedMoto;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.AvgSpeedBike != configuration.AvgSpeedBike)
+        {
+            s_dal.Config.AvgSpeedBike = configuration.AvgSpeedBike;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.AvgSpeedWalk != configuration.AvgSpeedWalk)
+        {
+            s_dal.Config.AvgSpeedWalk = configuration.AvgSpeedWalk;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.MaxDeliveryTime != configuration.MaxDeliveryTime)
+        {
+            s_dal.Config.MaxDeliveryTime = configuration.MaxDeliveryTime;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.RiskTime != configuration.RiskTime)
+        {
+            s_dal.Config.RiskTime = configuration.RiskTime;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.InactiveTime != configuration.InactiveTime)
+        {
+            s_dal.Config.InactiveTime = configuration.InactiveTime;
+            configChanged = true;
+        }
 
         //Calling all the observers of configuration update
         if (configChanged) // stage 5
@@ -172,10 +242,7 @@ internal static class AdminManager //stage 4
             //TO_DO: //stage 7
             //Add calls here to any logic simulation that was required in stage 7
             //for example: course registration simulation
-            if (_simulateTask is null || _simulateTask.IsCompleted)//stage 7
-                _simulateTask = Task.Run(() => StudentManager.SimulateCourseRegistrationAndGrade());
-
-            //etc...
+            
 
             try
             {
