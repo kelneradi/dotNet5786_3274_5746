@@ -11,7 +11,8 @@
         public ShippingType ShippingType { get; set; }
         public double? MaximumPersonalDistanceForDelivery { get; set; }
         public DateTime StartWork { get; set; }
-
+        public UserRole Role { get; set; }
+        public bool IsAdmin => Role == UserRole.Manager;
         public OrderInProgress? CurrentOrder { get; set; }
     }
 }
