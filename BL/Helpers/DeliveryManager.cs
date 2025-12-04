@@ -38,6 +38,21 @@ internal static class DeliveryManager
         };
     }
 
+    internal static DO.Delivery ToDO(BO.Delivery deliveryBO)
+    {
+        return new DO.Delivery
+        {
+            Id = deliveryBO.Id,
+            OrderId = deliveryBO.OrderId,
+            CourierId = deliveryBO.CourierId,
+            ShippingType = (DO.ShippingType)deliveryBO.ShippingType,
+            StartDelivery = deliveryBO.StartDelivery,
+            CurrentDistance = deliveryBO.CurrentDistance,
+            CompletionType = (DO.DeliveryCompletionType?)deliveryBO.CompletionType,
+            EndDelivery = deliveryBO.EndDelivery
+        };
+    }
+
     internal static IEnumerable<BO.Delivery> GetAllDeliveries()
     {
         try
