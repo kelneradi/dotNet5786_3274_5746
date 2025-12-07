@@ -2,11 +2,12 @@
 using Helpers; 
 namespace BO;
 
-public class Config
+namespace BO
 {
-    public double MaxRange { get; set; } // BL name, mapped to DAL.MaxCompanyDeliveryDistance
+    public class Config
+    {
 
-    public int ManagerId { get; set; }
+        public int ManagerId { get; set; }
 
     public string ManagerPassword { get; set; } = string.Empty;
 
@@ -22,13 +23,22 @@ public class Config
 
     public double AvgSpeedBike { get; set; }
 
-    public double AvgSpeedWalk { get; set; }
+        /// <summary>Longitude coordinate of the company address.</summary>
+        public double? Longitude { get; set; }
+        public double AvgSpeedCar { get; set; }
+        public double AvgSpeedMoto { get; set; }
+        public double AvgSpeedWalk { get; set; }
+        public double AvgSpeedBike { get; set; }
+        public TimeSpan MaxDeliveryTime { get; set; }
+        public TimeSpan RiskTime { get; set; }
+        public TimeSpan InactiveTime { get; set; }
+        public double MaxRange { get; set;}
 
-    public TimeSpan MaxDeliveryTime { get; set; }
 
-    public TimeSpan RiskTime { get; set; }
 
-    public TimeSpan InactiveTime { get; set; }
 
-    public override string ToString() => this.ToStringProperty();
+
+
+
+    }
 }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Data;
 
 namespace DO;
 
@@ -23,14 +24,16 @@ public record Courier(
     bool Active,
     ShippingType ShippingType,
     double? MaximumPersonalDistanceForDelivery,
-    DateTime StartWork
+    DateTime StartWork,
+    UserRole Role,
+    bool IsAdmin
 )
 {
     /// <summary>
     /// Parameterless constructor required for later XML serialization stages.
     /// </summary>
     public Courier()
-        : this(0, string.Empty, string.Empty, string.Empty, string.Empty, true, ShippingType.Car, null, DateTime.MinValue)
+        : this(0, string.Empty, string.Empty, string.Empty, string.Empty, true, ShippingType.Car, null, DateTime.MinValue,UserRole.Courier, false)
     {
     }
 }

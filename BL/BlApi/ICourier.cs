@@ -1,11 +1,11 @@
 ﻿public interface ICourier
 {
-    UserRole Login(string id, string password);
+    BO.UserRole Login(string id, string password);
 
     IEnumerable<BO.CourierInList> GetCourierList(
         string requesterId,
         bool? isActiveFilter = null,
-        CourierListSortBy? sortBy = null);
+        BO.CourierListSortBy? sortBy = null);
 
     BO.Courier GetCourierDetails(string requesterId, string courierId);
 
