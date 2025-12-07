@@ -46,7 +46,7 @@ namespace BO
  {
     OrderId,
     OrderType,
-    AerialDistance,
+    AirDistance,
     OrderStatus,
     ScheduleStatus,
     TimeRemaining,
@@ -56,9 +56,10 @@ namespace BO
 
  public enum ClosedDeliverySortBy
  {
+    OrderId,
     CompletionType,
     OrderType,
-        EndTime
+    EndTime
     }
 
 
@@ -67,12 +68,12 @@ namespace BO
     {
         OrderId,
         OrderType,
-        ScheduleStatus,
-        AerialDistance,
+        Distance,
+        AirDistance,
+        ScheduleStatus
     }
 }
-}
-}
+
 public enum OrderStatus
 {
     Open,

@@ -263,7 +263,7 @@ internal static class CourierManager
     }
     internal static bool MaximumPersonalDistanceForDelivery(BO.Courier courier)
     {
-        return (courier.MaximumPersonalDistanceForDelivery <= GeoUtils.DistanceKm(BO.Order.Latitude,BO.Order.Longitude,BO.Config.Latitude,BO.Config.Longitude))
+        return (courier.MaximumPersonalDistanceForDelivery <= GeoUtils.DistanceKm(BO.Order.Latitude, BO.Order.Longitude, BO.Config.Latitude, BO.Config.Longitude));
     }
     public static UserRole Login(string id, string password)
     {

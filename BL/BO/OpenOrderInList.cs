@@ -14,7 +14,7 @@ namespace BO
         public double Weight { get; set; }
         public double Volume { get; set; }
         public bool IsHot { get; set; }
-        public string Address { get; set; }
+        public string Address { get; set; } = " ";
         public double AirDistance { get; set; }
         public double Distance { get; set; }
         public TimeSpan time { get; set; }
