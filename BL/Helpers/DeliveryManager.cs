@@ -23,6 +23,20 @@ internal static class DeliveryManager
             EndDelivery = deliveryDO.EndDelivery
         };
     }
+    internal static DO.Delivery ToDO(BO.Delivery deliveryBO)
+    {
+        return new DO.Delivery
+        {
+            Id = deliveryBO.Id,
+            OrderId = deliveryBO.OrderId,
+            CourierId = deliveryBO.CourierId,
+            ShippingType = (DO.ShippingType)deliveryBO.ShippingType,
+            StartDelivery = deliveryBO.StartDelivery,
+            CurrentDistance = deliveryBO.CurrentDistance,
+            CompletionType = (DO.DeliveryCompletionType?)deliveryBO.CompletionType,
+            EndDelivery = deliveryBO.EndDelivery
+        };
+    }
 
     internal static DO.Delivery ToDO(BO.Delivery deliveryBO)
     {
@@ -50,6 +64,19 @@ internal static class DeliveryManager
         catch (Exception ex)
         {
             throw new BO.BoException("Failed to get all deliveries from DAL.", ex);
+        }
+    }
+    internal static IEnumerable<BO.Delivery> GetDeliveriesByCourierId(int courierId)
+    {
+        try
+        {
+            return s_dal.Delivery
+                        .ReadAll(d => d.CourierId == courierId)
+                        .Select(d => ToBO(d));
+        }
+        catch (Exception ex)
+        {
+            throw new BO.BoException($"Failed to get deliveries for courier ID={courierId} from DAL.", ex);
         }
     }
 }
