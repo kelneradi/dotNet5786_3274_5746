@@ -1,6 +1,5 @@
 ﻿using System;
 using Helpers; 
-namespace BO;
 
 namespace BO
 {
@@ -22,17 +21,11 @@ namespace BO
     public double AvgSpeedMoto { get; set; }
 
     public double AvgSpeedBike { get; set; }
-
-        /// <summary>Longitude coordinate of the company address.</summary>
-        public double? Longitude { get; set; }
-        public double AvgSpeedCar { get; set; }
-        public double AvgSpeedMoto { get; set; }
-        public double AvgSpeedWalk { get; set; }
-        public double AvgSpeedBike { get; set; }
-        public TimeSpan MaxDeliveryTime { get; set; }
-        public TimeSpan RiskTime { get; set; }
-        public TimeSpan InactiveTime { get; set; }
-        public double MaxRange { get; set;}
+    public double AvgSpeedWalk { get; set; }
+    public TimeSpan MaxDeliveryTime { get; set; }
+    public TimeSpan RiskTime { get; set; }
+    public TimeSpan InactiveTime { get; set; }
+    public double MaxRange { get; set;}
 
 
 
@@ -42,3 +35,4 @@ namespace BO
 
     }
 }
+

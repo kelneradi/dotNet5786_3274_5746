@@ -204,7 +204,7 @@ internal static class AdminManager //stage 4
     public static void ThrowOnSimulatorIsRunning()
     {
         if (s_thread is not null)
-            throw new BO.Exception.BLTemporaryNotAvailableException("Cannot perform the operation since Simulator is running");
+            throw new BO.BLUnauthorizedException("Cannot perform the operation since Simulator is running");
     }
 
     [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                 
@@ -254,8 +254,9 @@ internal static class AdminManager //stage 4
 
     internal static bool IsAdmin(string requesterId)
     {
-        throw new NotImplementedException();
+        return requesterId == s_dal.Config.ManagerId.ToString();
     }
+
 
     #endregion Stage 7 base
 }

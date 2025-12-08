@@ -1,32 +1,23 @@
 ﻿namespace BO
 {
-    public class BoException : System.Exception
+    [Serializable]
+    public class InvalidInputException : System.Exception
     {
-        public BoException(string message)
-            : base(message) { }
+        public InvalidInputException(string message) : base(message) { }
+    }
 
-        public BoException(string message, System.Exception innerException)
+    [Serializable]
+    public class BLUnauthorizedException : System.Exception
+    {
+        public BLUnauthorizedException(string message) : base(message) { }
+    }
+
+    [Serializable]
+    public class BLTemporaryNotAvailableException : System.Exception
+    {
+        public BLTemporaryNotAvailableException(string? message) : base(message) { }
+
+        public BLTemporaryNotAvailableException(string? message, System.Exception? innerException)
             : base(message, innerException) { }
     }
-
-    public class InvalidInputException : BoException
-    {
-        public class InvalidInputException : System.Exception
-        {
-            public InvalidInputException(string message) : base(message) { }
-        }
-        internal class BLTemporaryNotAvailableException : System.Exception
-        {
-            public BLTemporaryNotAvailableException()
-            {
-            }
-
-            public BLTemporaryNotAvailableException(string? message) : base(message)
-            {
-            }
-
-            public BLTemporaryNotAvailableException(string? message, System.Exception? innerException) : base(message, innerException)
-            {
-            }
-        }
-    }
+}

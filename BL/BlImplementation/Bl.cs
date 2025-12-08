@@ -1,18 +1,11 @@
 ﻿using BlApi;
-using DalApi;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BlImplementation;
 
 internal class Bl : IBl
 {
-    public ICourier courier { get; } = new CourierImplementation();
-    public IOrder order { get; } = new OrderImplementation();
-    public IDelivery delivery { get; } = new DeliveryImplementation();
+    public ICourier Couriers { get; } = new CourierImplementation();
+    public IOrder Orders { get; } = new OrderImplementation();
+    public IAdmin Admin { get; } = new AdminImplementation();
 }
-
 

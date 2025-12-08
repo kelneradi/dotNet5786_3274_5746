@@ -1,4 +1,5 @@
 ﻿using DalApi;
+using Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -52,20 +53,44 @@ namespace BL.Helpers
             };
         }
 
+        
         private static BO.OrderStatus ComputeOrderStatus(DO.Order order)
         {
-            return BO.OrderStatus.Open; 
-        }
+            var deliveries = _dal.Delivery.ReadAll()
+                .Where(d => d.OrderId == order.Id)
+                .OrderByDescending(d => d.StartDelivery)
+                .ToList();
 
+            if (!deliveries.Any())
+                return BO.OrderStatus.Open;
+
+            var last = deliveries.First();
+
+            if (last.EndDelivery == null)
+                return BO.OrderStatus.InProgress;
+
+            return last.CompletionType switch
+            {
+                DO.DeliveryCompletionType.Provided => BO.OrderStatus.Delivered,
+                DO.DeliveryCompletionType.Cancelled => BO.OrderStatus.Cancelled,
+                _ => BO.OrderStatus.Open
+            };
+        }      
         private static BO.ScheduleStatus ComputeScheduleStatus(DO.Order order)
         {
-            var diff = DateTime.Now - order.CreatedAt;
+            var cfg = AdminManager.GetConfig();
+            var now = AdminManager.Now;
+            var diff = now - order.CreatedAt;
 
-            if (diff.TotalHours < 1) return BO.ScheduleStatus.OnTime;
-            if (diff.TotalHours < 3) return BO.ScheduleStatus.AtRisk;
-            return BO.ScheduleStatus.Delayed;
+            if (diff <= cfg.RiskTime)
+                return BO.ScheduleStatus.OnTime;
+
+            if (diff <= cfg.MaxDeliveryTime)
+                return BO.ScheduleStatus.InRisk;
+
+            return BO.ScheduleStatus.Late;
         }
- 
+
         internal static int[] GetOrderSummary(int requesterId)
         {
             var orders = _dal.Order.ReadAll().ToList();
@@ -91,33 +116,57 @@ namespace BL.Helpers
             return arr;
         }
 
-        internal static IEnumerable<BO.OrderInList> GetOrderList(
-            int requesterId,
-            BO.OrderInListProperty? filterBy,
-            object? filterValue,
-            BO.OrderInListProperty? sortBy)
+       internal static IEnumerable<BO.OrderInList> GetOrderList(
+        int requesterId,
+         BO.OrderInListProperty? filterBy,
+         object? filterValue,
+         BO.OrderInListProperty? sortBy)
         {
+            if (!AdminManager.IsAdmin(requesterId.ToString()))
+                throw new BO.BLUnauthorizedException("Only admin can view all orders.");
+
+            var cfg = AdminManager.GetConfig();
+            var now = AdminManager.Now;
+
             var orders = _dal.Order.ReadAll().ToList();
             var deliveries = _dal.Delivery.ReadAll().ToList();
 
             var lastDelivery =
                 deliveries.GroupBy(d => d.OrderId)
-                    .ToDictionary(g => g.Key, g =>
-                        g.OrderByDescending(x => x.StartDelivery).FirstOrDefault());
+                    .ToDictionary(
+                        g => g.Key,
+                        g => g.OrderByDescending(x => x.StartDelivery).FirstOrDefault()
+                    );
 
             var list =
                 from o in orders
-                let last = lastDelivery.ContainsKey(o.Id) ? lastDelivery[o.Id] : null
+                let last = lastDelivery.TryGetValue(o.Id, out var ld) ? ld : null
+                let status = ComputeOrderStatus(o)
+                let deadline = o.CreatedAt + cfg.MaxDeliveryTime          // CreatedAt + שעה (לפי ה־Config שלך)
+                let airDistance = ComputeAirDistance(o)                    // מרחק אווירי מהחברה להזמנה
+                                                                           // אם ההזמנה כבר סופקה – אין "זמן שנותר"; אחרת – כמה נשאר עד הדד־ליין
+                let rawTimeRemaining =
+                    (status == BO.OrderStatus.Delivered && last?.EndDelivery != null)
+                        ? TimeSpan.Zero
+                        : deadline - now
+                let timeRemaining = rawTimeRemaining < TimeSpan.Zero
+                        ? TimeSpan.Zero
+                        : rawTimeRemaining
+                
+                let timeUntilCompletion =
+                    (last?.EndDelivery is DateTime end)
+                        ? end - o.CreatedAt
+                        : cfg.MaxDeliveryTime
                 select new BO.OrderInList
                 {
                     DeliveryId = last?.Id,
                     OrderId = o.Id,
                     Type = (BO.OrderType)(int)o.Type,
-                    AirDistance = 0,
-                    OrderStatus = ComputeOrderStatus(o),
+                    AirDistance = airDistance,
+                    OrderStatus = status,
                     ScheduleStatus = ComputeScheduleStatus(o),
-                    TimeRemaining = TimeSpan.Zero,
-                    TimeUntilCompletion = TimeSpan.Zero,
+                    TimeRemaining = timeRemaining,
+                    TimeUntilCompletion = timeUntilCompletion,
                     DeliveriesCount = deliveries.Count(d => d.OrderId == o.Id)
                 };
 
@@ -131,6 +180,7 @@ namespace BL.Helpers
 
             return list;
         }
+
 
         private static IEnumerable<BO.OrderInList> ApplyFilter(
             IEnumerable<BO.OrderInList> list, BO.OrderInListProperty p, object value)
@@ -193,11 +243,18 @@ namespace BL.Helpers
                 CompletionType = (BO.DeliveryCompletionType?)d.CompletionType,
                 EndDeliveryTime = d.EndDelivery
             };
-        }      
+        }
         internal static void AddOrder(int requesterId, BO.Order o)
         {
+            if (string.IsNullOrWhiteSpace(o.Address))
+                throw new BO.InvalidInputException("Address cannot be empty.");
+
+            if (!IsValidPhone(o.CustomerPhone))
+                throw new BO.InvalidInputException("Invalid phone.");
+
             _dal.Order.Create(ToDO(o));
         }
+
 
         internal static void UpdateOrder(int requesterId, BO.Order o)
         {
@@ -210,6 +267,7 @@ namespace BL.Helpers
         }
         internal static void CancelOrder(int requesterId, int orderId)
         {
+           
             var o = _dal.Order.Read(orderId)
                 ?? throw new Exception("Order not found");
 
@@ -350,18 +408,40 @@ namespace BL.Helpers
             int courierId,
             BO.OrderType? typeFilter,
             BO.OpenOrderSortBy? sort)
-        {
+            {
+            var cfg = AdminManager.GetConfig();
+            var now = AdminManager.Now;
+
+            var courier = _dal.Courier.Read(courierId)
+                ?? throw new BO.InvalidInputException("Courier not found");
+
             var orders = _dal.Order.ReadAll().ToList();
             var deliveries = _dal.Delivery.ReadAll().ToList();
 
             var openOrders =
                 from o in orders
-                let active = deliveries.Any(d => d.OrderId == o.Id && d.EndDelivery == null)
-                where !active
+                let status = ComputeOrderStatus(o)
+                let hasActiveDelivery = deliveries.Any(d => d.OrderId == o.Id && d.EndDelivery == null)
+                where status == BO.OrderStatus.Open && !hasActiveDelivery
                 select o;
+
+            double courierMax = (double)(courier.MaximumPersonalDistanceForDelivery ?? (double)cfg.MaxRange);
+
+            double companyMax = (double)cfg.MaxRange;
+
+            double maxDistance = Math.Min(courierMax, companyMax);
+
 
             var list =
                 from o in openOrders
+                let airDistance = ComputeAirDistance(o)
+                where airDistance <= maxDistance
+                let speed = GetCourierSpeedKmPerHour(courier, cfg)
+                let etaHours = speed <= 0 ? 0 : airDistance / speed
+                let estimatedDeliveryTime = TimeSpan.FromHours(etaHours)
+                let maximumDeliveryTime = o.CreatedAt + cfg.MaxDeliveryTime
+                let rawTimeLeft = maximumDeliveryTime - now
+                let timeLeft = rawTimeLeft < TimeSpan.Zero ? TimeSpan.Zero : rawTimeLeft
                 select new BO.OpenOrderInList
                 {
                     CourierId = courierId,
@@ -371,12 +451,12 @@ namespace BL.Helpers
                     Volume = o.Volume,
                     IsHot = o.IsHot,
                     Address = o.Address,
-                    AirDistance = 0,
-                    Distance = 0,
-                    time = TimeSpan.Zero,
+                    AirDistance = airDistance,
+                    Distance = airDistance,
+                    time = timeLeft,
                     ScheduleStatus = ComputeScheduleStatus(o),
-                    EstimatedDeliveryTime = TimeSpan.Zero,
-                    MaximumDeliveryTime = DateTime.Now
+                    EstimatedDeliveryTime = estimatedDeliveryTime,
+                    MaximumDeliveryTime = maximumDeliveryTime
                 };
 
             if (typeFilter != null)
@@ -391,12 +471,68 @@ namespace BL.Helpers
                     BO.OpenOrderSortBy.Distance => list.OrderBy(o => o.Distance),
                     BO.OpenOrderSortBy.AirDistance => list.OrderBy(o => o.AirDistance),
                     BO.OpenOrderSortBy.ScheduleStatus => list.OrderBy(o => o.ScheduleStatus),
-
                     _ => list
                 };
             }
 
             return list.ToList();
         }
+
+
+        private static double ComputeAirDistance(DO.Order o)
+        {
+            var cfg = AdminManager.GetConfig();
+
+            double companyLat = cfg.Latitude;
+            double companyLon = cfg.Longitude;
+
+            double orderLat = Convert.ToDouble(o.Latitude);
+            double orderLon = Convert.ToDouble(o.Longitude);
+
+            return DistanceInKm(
+                companyLat, companyLon,
+                orderLat, orderLon);
+        }
+
+        private static double DistanceInKm(double lat1, double lon1, double lat2, double lon2)
+        {
+            const double R = 6371.0; 
+
+            double dLat = DegreesToRadians(lat2 - lat1);
+            double dLon = DegreesToRadians(lon2 - lon1);
+
+            double a =
+                Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
+                Math.Cos(DegreesToRadians(lat1)) * Math.Cos(DegreesToRadians(lat2)) *
+                Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+
+            double c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+
+            return R * c;
+        }
+        private static double DegreesToRadians(double deg) => deg * Math.PI / 180.0;
+
+        private static bool IsValidPhone(string phone)
+        {
+            if (string.IsNullOrWhiteSpace(phone))
+                return false;
+
+            var digits = new string(phone.Where(char.IsDigit).ToArray());
+
+            return digits.Length >= 9 && digits.Length <= 10;
+        }
+
+        private static double GetCourierSpeedKmPerHour(DO.Courier courier, BO.Config cfg)
+        {
+            return courier.ShippingType switch
+            {
+                DO.ShippingType.Car => cfg.AvgSpeedCar,
+                DO.ShippingType.Motorcycle => cfg.AvgSpeedMoto,
+                DO.ShippingType.Bike => cfg.AvgSpeedBike,
+                DO.ShippingType.Foot => cfg.AvgSpeedWalk,
+                _ => cfg.AvgSpeedWalk
+            };
+        }
+
     }
 }

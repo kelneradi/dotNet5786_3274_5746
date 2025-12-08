@@ -306,8 +306,9 @@ public static class Initialization
                 Active: active,
                 ShippingType: shippingType,
                 MaximumPersonalDistanceForDelivery: personalDistance,
-                StartWork: startWork
-            );
+                StartWork: startWork,
+                Role: UserRole.Courier,
+                IsAdmin: false);
 
             s_dal!.Courier.Create(courier);
         }

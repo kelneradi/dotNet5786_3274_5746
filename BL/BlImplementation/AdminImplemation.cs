@@ -8,17 +8,14 @@ using BO;
 using Helpers;
 namespace BlImplementation;
 
-internal class AdminImplemation : IAdmin
+internal class AdminImplementation : IAdmin
 {
     public void ForwardClock(DateTime clock)
     {
         AdminManager.UpdateClock(clock);
     }
 
-    public DateTime GetClock()
-    {
-        return DateTime.Now;
-    }
+    public DateTime GetClock() => AdminManager.Now;
 
     public Config GetConfig()
     {
