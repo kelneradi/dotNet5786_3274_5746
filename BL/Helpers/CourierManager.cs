@@ -137,7 +137,7 @@ namespace Helpers
         internal static BO.Courier GetCourier(string id)
         {
             var c = dal.Courier.Read(int.Parse(id))
-                ?? throw new BO.Exception.InvalidInputException("Courier doesn't exist");
+                ?? throw new BO.BlDoesNotExistException("Courier doesn't exist");
 
             return c.ToBO();
         }

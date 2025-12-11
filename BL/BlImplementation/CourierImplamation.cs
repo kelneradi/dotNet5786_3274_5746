@@ -60,6 +60,17 @@ public class CourierImplementation : ICourier
             _ => list.OrderBy(c => c.Id)
         };
     }
+    public Courier Read(string id) => CourierManager.GetCourier(id);
+    public IEnumerable<CourierInList> ReadAll(Func<CourierInList, bool>? filter = null)
+    {
+        var list = CourierManager.GetAllCouriers();
+
+        if (filter != null)
+            list = list.Where(filter);
+
+        return list;
+    }
+
 }
 
- 
+

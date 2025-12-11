@@ -15,7 +15,7 @@ internal static class OrderManager
         {
             Id = orderDO.Id,
             Type = orderDO.Type is null
-                ? throw new BO.BoException("Order type is missing in DO.Order.")
+                ? throw new BO.Exception.BLTemporaryNotAvailableException("Order type is missing in DO.Order.")
                 : (BO.OrderType)orderDO.Type,
             Description = orderDO.Description,
             Address = orderDO.Address,
@@ -48,25 +48,6 @@ internal static class OrderManager
         };
     }
 
-    internal static DO.Order ToDO(BO.Order orderBO)
-    {
-        return new DO.Order
-        {
-            Id = orderBO.Id,
-            Type = (DO.OrderType)orderBO.Type,
-            Description = orderBO.Description,
-            Address = orderBO.Address,
-            Latitude = orderBO.Latitude,
-            Longitude = orderBO.Longitude,
-            CustomerName = orderBO.CustomerName,
-            CustomerPhone = orderBO.CustomerPhone,
-            Volume = orderBO.Volume,
-            Weight = orderBO.Weight,
-            IsHot = orderBO.IsHot,
-            CreatedAt = orderBO.CreatedAt
-        };
-    }
-
     internal static IEnumerable<BO.Order> GetAllOrders()
     {
         try
@@ -77,7 +58,7 @@ internal static class OrderManager
         }
         catch (Exception ex)
         {
-            throw new BO.BoException("Failed to get all orders from DAL.", ex);
+            throw new BO.Exception.BLTemporaryNotAvailableException("Failed to get all orders from DAL.", ex);
         }
     }
     internal static IEnumerable<BO.Order> GetOrdersByType(BO.OrderType type)
@@ -90,7 +71,7 @@ internal static class OrderManager
         }
         catch (Exception ex)
         {
-            throw new BO.BoException($"Failed to get orders of type {type} from DAL.", ex);
+            throw new BO.Exception.BLTemporaryNotAvailableException($"Failed to get orders of type {type} from DAL.", ex);
         }
     }
 }

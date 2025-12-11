@@ -14,4 +14,6 @@
     void DeleteCourier(string requesterId, string courierId);
 
     void AddCourier(string requesterId, BO.Courier courier);
+    BO.Courier Read(string id);
+    IEnumerable<BO.Courier> ReadAll(Func<BO.Courier, bool>? filter = null);
 }
