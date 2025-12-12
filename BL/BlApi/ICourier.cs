@@ -1,17 +1,29 @@
-﻿public interface ICourier
+﻿using System.Collections.Generic;
+using BO;
+
+namespace BlApi
 {
-    BO.UserRole Login(string id, string password);
+    public interface ICourier
+    {
+        // Login by int ID
+        UserRole Login(int id, string password);
 
-    IEnumerable<BO.CourierInList> GetCourierList(
-        string requesterId,
-        bool? isActiveFilter = null,
-        BO.CourierListSortBy? sortBy = null);
+        // Basic CRUD-style API
+        Courier GetCourierDetails(int requesterId, int courierId);
 
-    BO.Courier GetCourierDetails(string requesterId, string courierId);
+        Courier? Read(int requesterId, int id);
 
-    void UpdateCourier(string requesterId, BO.Courier courier);
+        IEnumerable<CourierInList> ReadAll(int requesterId);
 
-    void DeleteCourier(string requesterId, string courierId);
+        IEnumerable<CourierInList> GetCourierList(
+            int requesterId,
+            bool? isActiveFilter = null,
+            CourierListSortBy sortBy = CourierListSortBy.ById);
 
-    void AddCourier(string requesterId, BO.Courier courier);
+        void UpdateCourier(int requesterId, Courier courier);
+
+        void DeleteCourier(int requesterId, int courierId);
+
+        void AddCourier(int requesterId, Courier courier);
+    }
 }

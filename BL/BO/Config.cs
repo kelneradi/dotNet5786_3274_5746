@@ -27,12 +27,30 @@ namespace BO
     public TimeSpan InactiveTime { get; set; }
     public double MaxRange { get; set;}
 
+        public override string ToString()
+        {
+            return
+                $"""
+         ManagerId: {ManagerId}
+         ManagerPassword: {ManagerPassword}
+         CompanyAddress: {CompanyAddress}
+         Location: ({Latitude}, {Longitude})
+         MaxRange: {MaxRange}
+         AvgSpeedCar: {AvgSpeedCar}
+         AvgSpeedMoto: {AvgSpeedMoto}
+         AvgSpeedBike: {AvgSpeedBike}
+         AvgSpeedWalk: {AvgSpeedWalk}
+         MaxDeliveryTime: {MaxDeliveryTime}
+         RiskTime: {RiskTime}
+         InactiveTime: {InactiveTime}
+         """;
+        }
+    }
 
 
-
-
+     
 
 
     }
-}
+
 

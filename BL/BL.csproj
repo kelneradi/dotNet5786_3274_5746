@@ -16,7 +16,7 @@
     <ProjectReference Include="..\DalFacad\DalFacad.csproj" />
     <ProjectReference Include="..\DalList\DalList.csproj" />
     <ProjectReference Include="..\DalXml\DalXml.csproj" />
-    <ProjectReference Include="..\DelTest\DelTest.csproj" />
+	<ProjectReference Include="..\DelTest\DelTest.csproj" />
   </ItemGroup>
 
 </Project>

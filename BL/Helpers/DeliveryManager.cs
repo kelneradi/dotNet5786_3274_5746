@@ -48,7 +48,7 @@ internal static class DeliveryManager
         }
         catch (Exception ex)
         {
-            throw new BO.Exception("Failed to get all deliveries from DAL.", ex);
+            throw new BO.InvalidInputException("Failed to get all deliveries from DAL.", ex);
         }
     }
     internal static IEnumerable<BO.Delivery> GetDeliveriesByCourierId(int courierId)
@@ -61,7 +61,7 @@ internal static class DeliveryManager
         }
         catch (Exception ex)
         {
-            throw new BO.Exception.BLTemporaryNotAvailableException($"Failed to get deliveries for courier ID={courierId} from DAL.", ex);
+            throw new BO.BLTemporaryNotAvailableException($"Failed to get deliveries for courier ID={courierId} from DAL.", ex);
         }
     }
 }

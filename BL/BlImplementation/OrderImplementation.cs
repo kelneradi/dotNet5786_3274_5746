@@ -1,18 +1,19 @@
 ﻿using System.Collections.Generic;
 using BlApi;
 using BO;
-using BL.Helpers; // אם אצלך Helpers בלי BL, תחליף
+using BL.Helpers; 
 
 namespace BlImplementation;
-
-/// <summary>
-/// BL implementation of IOrder – delegates logic to OrderManager.
-/// </summary>
 internal class OrderImplementation : IOrder
 {
     public int[] GetOrderSummary(int requesterId) =>
         OrderManager.GetOrderSummary(requesterId);
+    public Order Read(int requesterId, int orderId)
+            => OrderManager.GetOrder(requesterId, orderId);
 
+    public IEnumerable<OrderInList> ReadAll(int requesterId)
+        => OrderManager.GetOrderList(requesterId, null, null, null);
+    
     public IEnumerable<OrderInList> GetOrderList(
         int requesterId,
         OrderInListProperty? filterBy = null,
@@ -54,4 +55,6 @@ internal class OrderImplementation : IOrder
         OrderType? orderTypeFilter = null,
         OpenOrderSortBy? sortBy = null) =>
         OrderManager.GetOpenOrdersForCourier(requesterId, courierId, orderTypeFilter, sortBy);
+
+    
 }

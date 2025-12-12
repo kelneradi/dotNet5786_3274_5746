@@ -32,6 +32,6 @@ namespace BO
         public TimeSpan TimeRemaining { get; set; }
 
         public List<DeliveryPerOrderInList>? Deliveries { get; set; }
-    }    
-
+    }
+    
 }

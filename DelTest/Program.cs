@@ -141,8 +141,12 @@ internal class Program
             Active: active,
             ShippingType: shippingType,
             MaximumPersonalDistanceForDelivery: maxDistance,
-            StartWork: startWork
+            StartWork: startWork,
+            Role: UserRole.Courier,   
+            IsAdmin: false            
         );
+
+
 
         s_dal!.Courier.Create(courier);
         Console.WriteLine("Courier created successfully.");
@@ -443,8 +447,9 @@ internal class Program
         for (int i = 0; i < orderTypes.Length; i++)
             Console.WriteLine($"{i + 1}. {orderTypes[i]}");
         string typeInput = Console.ReadLine() ?? string.Empty;
-        OrderType type = existing.Type ?? throw new FormatException("Order Type is missing");
-        if (!string.IsNullOrWhiteSpace(typeInput))
+        OrderType type = string.IsNullOrWhiteSpace(typeInput)
+            ? existing.Type
+            : orderTypes[int.Parse(typeInput) - 1]; if (!string.IsNullOrWhiteSpace(typeInput))
         {
             if (!int.TryParse(typeInput, out int typeChoice) || typeChoice < 1 || typeChoice > orderTypes.Length)
                 throw new FormatException("Order type selection is invalid!");

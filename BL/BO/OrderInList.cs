@@ -17,6 +17,7 @@ namespace BO
         public TimeSpan TimeRemaining { get; set; }
         public TimeSpan TimeUntilCompletion { get; set; }
         public int DeliveriesCount { get; set; }
+        public string? CustomerName { get; set; }
 
     }
 }

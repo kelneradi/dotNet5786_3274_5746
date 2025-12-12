@@ -79,4 +79,5 @@ namespace BO
         EndTime,
         CompletionType
     }
+    
 }
