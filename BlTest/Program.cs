@@ -1,358 +1,519 @@
-﻿using BlApi;
+﻿using Helpers;
+using BL;
+using BlApi;
 using BO;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
+namespace BLTest;
 
-
-namespace BITest;
 internal class Program
 {
-   
-    private static readonly IBl s_bl = BlApi.Factory.Get();
-
-   
-    private const string AdminId = "123456789";
+    static IBl bl = Factory.Get();
 
     static void Main(string[] args)
     {
-        Console.WriteLine("--- BL Test Program Started ---");
-
-        try
+        while (true)
         {
-            s_bl.Admin.InitializeDB();
-
-            
-            Config currentConfig = s_bl.Admin.GetConfig();
-            Console.WriteLine($"\nDatabase initialized. Max Range: {currentConfig.MaxRange}");
-
-            MainMenu();
-        }
-        
-        catch (BO.BlConfigException ex)
-        {
-            Console.WriteLine($"\n*** Configuration Error ({ex.GetType().Name}): {ex.Message} ***");
-            Console.WriteLine($"Inner Exception: {ex.InnerException?.Message}");
-        }
-        catch (BO.InvalidInputException ex)
-        {
-            Console.WriteLine($"\n*** Fatal Error during startup: {ex.Message} ***");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"\n*** General Fatal Error during startup: {ex.Message} ***");
-        }
-    }
-
-    private static void MainMenu()
-    {
-        int choice;
-        do
-        {
-            Console.WriteLine("\n=========================");
-            Console.WriteLine("=== BL Test Main Menu ===");
-            Console.WriteLine("1. Admin Management (IAdmin)");
-            Console.WriteLine("2. Courier Management (ICourier)");
-            Console.WriteLine("3. Order Management (IOrder) - Not Implemented Yet");
+            Console.Clear();
+            Console.WriteLine("=== BL TEST - Main Menu ===");
+            Console.WriteLine("1. Admin");
+            Console.WriteLine("2. Order");
+            Console.WriteLine("3. Courier");
             Console.WriteLine("0. Exit");
-            Console.WriteLine("=========================");
+            Console.Write("Choose option: ");
 
-            Console.Write("Enter your choice: ");
-            if (!int.TryParse(Console.ReadLine(), out choice))
-                choice = -1;
-
-            switch (choice)
+            switch (Console.ReadLine())
             {
-                case 1: AdminMenu(); break;
-                case 2: CourierMenu(); break;
-                case 3: Console.WriteLine("Order tests not implemented in BITest yet."); break;
-                case 0: Console.WriteLine("Exiting BITest. Goodbye!"); break;
-                default: Console.WriteLine("Invalid choice. Please try again."); break;
+                case "1": AdminMenu(); break;
+                case "2": OrderMenu(); break;
+                case "3": CourierMenu(); break;
+                case "0": return;
+                default: Pause("Invalid choice."); break;
             }
-        } while (choice != 0);
+        }
     }
 
-    // ===============================================
-    //                  Admin Menu (IAdmin)
-    // ===============================================
-    private static void AdminMenu()
+    // ===================== ADMIN MENU =====================
+    static void AdminMenu()
     {
-        int choice;
-        do
+        while (true)
         {
-            Console.WriteLine("\n--- Admin Management ---");
-            Console.WriteLine("1. Get/Set Config");
-            Console.WriteLine("2. Get/Forward Clock");
-            Console.WriteLine("3. Initialize DB");
-            Console.WriteLine("4. Reset DB");
-            Console.WriteLine("0. Back to Main Menu");
+            Console.Clear();
+            Console.WriteLine("---- Admin Menu ----");
+            Console.WriteLine("1. ResetDB");
+            Console.WriteLine("2. InitializeDB");
+            Console.WriteLine("3. ForwardClock");
+            Console.WriteLine("4. GetClock");
+            Console.WriteLine("5. GetConfig");
+            Console.WriteLine("6. SetConfig");
+            Console.WriteLine("0. Back");
+            Console.Write("Choose: ");
 
-            Console.Write("Enter your choice: ");
-            if (!int.TryParse(Console.ReadLine(), out choice))
-                choice = -1;
-
-            try
+            switch (Console.ReadLine())
             {
-                switch (choice)
-                {
-                    case 1: TestAdminConfig(); break;
-                    case 2: TestClockManagement(); break;
-                    case 3:
-                        s_bl.Admin.InitializeDB();
-                        Console.WriteLine("Database Initialized successfully.");
+                case "1":
+                    AdminManager.ResetDB();
+                    Pause("ResetDB called.");
+                    break;
+
+                case "2":
+                    AdminManager.InitializeDB();
+                    Pause("InitializeDB called.");
+                    break;
+
+                case "3":
+                    Console.Write("Enter minutes to advance: ");
+                    if (!int.TryParse(Console.ReadLine(), out int minutes))
+                    {
+                        Pause("Invalid number.");
                         break;
-                    case 4:
-                        s_bl.Admin.ResetDB();
-                        Console.WriteLine("Database Reset successfully.");
-                        break;
-                }
-            }
-            
-            catch (BO.BlDoesNotExistException ex)
-            {
-                Console.WriteLine($"\n!!! BL Logic Error ({ex.GetType().Name}): {ex.Message}");
-                Console.WriteLine($"Inner Exception: {ex.InnerException?.Message} !!!");
-            }
-            catch (BO.BLTemporaryNotAvailableException ex) 
-            {
-                Console.WriteLine($"\n!!! System Not Available ({ex.GetType().Name}): {ex.Message} !!!");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"\n!!! General Error: {ex.Message} !!!");
-            }
-        } while (choice != 0);
-    }
+                    }
+                    AdminManager.UpdateClock(AdminManager.Now.AddMinutes(minutes));
+                    Pause("Clock forwarded.");
+                    break;
 
-    private static void TestAdminConfig()
-    {
-        Console.WriteLine("\n--- Config Management ---");
-        Config config = s_bl.Admin.GetConfig();
-        Console.WriteLine(config.ToString());
+                case "4":
+                    Pause($"Clock = {AdminManager.Now}");
+                    break;
 
-        Console.Write($"Enter new Max Range (Current: {config.MaxRange}): ");
-        if (double.TryParse(Console.ReadLine(), out double newMaxRange))
-        {
-            try
-            {
-                Config newConfig = s_bl.Admin.GetConfig();
-                newConfig.MaxRange = newMaxRange;
+                case "5":
+                    var cfg = AdminManager.GetConfig();
+                    Pause(cfg.ToString()!);
+                    break;
 
-                s_bl.Admin.SetConfig(newConfig);
-                Console.WriteLine($"Config updated. New Max Range: {s_bl.Admin.GetConfig().MaxRange}");
+                case "6":
+                    SetConfigMenu();
+                    break;
+
+                case "0": return;
+
+                default: Pause("Invalid choice."); break;
             }
-            // תפיסת חריגת BL ספציפית: BlConfigException
-            catch (BO.BlConfigException ex)
-            {
-                Console.WriteLine($"\n!!! Config Error ({ex.GetType().Name}): {ex.Message} !!!");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"\n!!! Error setting config: {ex.Message} !!!");
-            }
-        }
-        else
-        {
-            Console.WriteLine("Invalid input for Max Range.");
         }
     }
 
-    private static void TestClockManagement()
+    static void SetConfigMenu()
     {
-        DateTime currentClock = s_bl.Admin.GetClock();
-        Console.WriteLine($"\nCurrent System Clock: {currentClock}");
+        var cfg = AdminManager.GetConfig();
 
-        Console.WriteLine("\nEnter unit to forward the clock:");
-        Console.WriteLine("1. Minute\n2. Hour\n3. Day\n4. Year");
-        Console.Write("Choice: ");
-
-        if (int.TryParse(Console.ReadLine(), out int unitChoice))
+        Console.Write("Enter MaxRange: ");
+        if (!double.TryParse(Console.ReadLine(), out double maxRange))
         {
-            try
-            {
-                TimeSpan timeToAdd = unitChoice switch
-                {
-                    1 => TimeSpan.FromMinutes(10),
-                    2 => TimeSpan.FromHours(1),
-                    3 => TimeSpan.FromDays(1),
-                    4 => TimeSpan.FromDays(365),
-                    _ => throw new ArgumentException("Invalid unit choice for clock forwarding.")
-                };
-
-                DateTime newClock = currentClock.Add(timeToAdd);
-                s_bl.Admin.ForwardClock(newClock);
-
-                Console.WriteLine($"Clock forwarded by {timeToAdd}. New Clock: {s_bl.Admin.GetClock()}");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"\n!!! Error forwarding clock: {ex.Message} !!!");
-            }
+            Pause("Invalid number.");
+            return;
         }
-        else
-        {
-            Console.WriteLine("Invalid input for unit choice.");
-        }
-    }
+        cfg.MaxRange = maxRange;
 
-    // ===============================================
-    //                  Courier Menu (ICourier)
-    // ===============================================
-    private static void CourierMenu()
-    {
-        int choice;
-        do
-        {
-            Console.WriteLine("\n--- Courier Management ---");
-            Console.WriteLine("1. Add New Courier");
-            Console.WriteLine("2. Get Courier Details (Read)");
-            Console.WriteLine("3. Get Courier List (ReadAll)");
-            Console.WriteLine("4. Update Courier");
-            Console.WriteLine("5. Delete Courier");
-            Console.WriteLine("0. Back to Main Menu");
-
-            Console.Write("Enter your choice: ");
-            if (!int.TryParse(Console.ReadLine(), out choice))
-                choice = -1;
-
-            try
-            {
-                switch (choice)
-                {
-                    case 1: TestAddCourier(AdminId); break;
-                    case 2: TestGetCourierDetails(AdminId); break;
-                    case 3: TestGetCourierList(AdminId); break;
-                    case 4: TestUpdateCourier(AdminId); break;
-                    case 5: TestDeleteCourier(AdminId); break;
-                }
-            }
-            
-            catch (BO.BlDoesNotExistException ex)
-            {
-                Console.WriteLine($"\n!!! BL Logic Error ({ex.GetType().Name}): {ex.Message}");
-                Console.WriteLine($"Inner Exception: {ex.InnerException?.Message} !!!");
-            }
-            
-            catch (BO.InvalidInputException ex)
-            {
-                Console.WriteLine($"\n!!! BL Validation Error ({ex.GetType().Name}): {ex.Message} !!!");
-                Console.WriteLine($"Inner Exception: {ex.InnerException?.Message} !!!");
-            }
-            catch (BO.BLTemporaryNotAvailableException ex) 
-            {
-                Console.WriteLine($"\n!!! System Not Available ({ex.GetType().Name}): {ex.Message} !!!");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"\n!!! General Error: {ex.Message} !!!");
-            }
-        } while (choice != 0);
-    }
-
-    private static void TestGetCourierDetails(string requesterId)
-    {
-        Console.Write("Enter Courier ID: ");
-        string id = Console.ReadLine() ?? string.Empty;
-
-        if (!int.TryParse(id, out _))
-            throw new ArgumentException("ID must be a number.");
-
-        BO.Courier courier = s_bl.Couriers.GetCourierDetails(requesterId, id);
-
-        Console.WriteLine("\n--- Courier Details ---");
-        Console.WriteLine(courier);
-    }
-
-    private static void TestGetCourierList(string requesterId)
-    {
-        
-        Console.WriteLine("\n--- Full Courier List (Sorted by ID) ---");
-        IEnumerable<BO.CourierInList> allCouriers = s_bl.Couriers.GetCourierList(requesterId);
-        foreach (var c in allCouriers)
-        {
-            Console.WriteLine(c);
-        }
-
-       
-        Console.WriteLine("\n--- Active Couriers Only ---");
-        IEnumerable<BO.CourierInList> activeCouriers = s_bl.Couriers.GetCourierList(
-            requesterId,
-            isActiveFilter: true,
-            sortBy: CourierListSortBy.ByName // שימוש ב-ENUM שהוגדר
-        );
-        foreach (var c in activeCouriers)
-        {
-            Console.WriteLine(c);
-        }
-    }
-
-    private static void TestAddCourier(string requesterId)
-    {
-        Console.WriteLine("\n--- Add New Courier ---");
-        Console.Write("Enter ID (e.g., 987654321): ");
+        Console.Write("Enter Manager ID: ");
         if (!int.TryParse(Console.ReadLine(), out int id))
-            throw new ArgumentException("ID must be a number.");
-
-        Console.Write("Enter Full Name: ");
-        string fullName = Console.ReadLine() ?? string.Empty;
-
-        Console.Write("Enter Phone (e.g., 0501234567): ");
-        string phone = Console.ReadLine() ?? string.Empty;
-
-        
-        BO.Courier newCourier = new BO.Courier
         {
-            Id = id,
-            FullName = fullName,
-            Phone = phone,
-            Mail = "placeholder@test.com",
-            Password = "A_Strong_Password1!",
-            Active = true,
-            ShippingType = ShippingType.Car, 
-            MaximumPersonalDistanceForDelivery = 50,
-            StartWork = s_bl.Admin.GetClock(),
-            Role = UserRole.Courier 
+            Pause("Invalid ID.");
+            return;
+        }
+        cfg.ManagerId = id;
+
+        Console.Write("Enter Manager Password: ");
+        cfg.ManagerPassword = Console.ReadLine()!;
+
+        AdminManager.SetConfig(cfg);
+        Pause("Config updated.");
+    }
+
+    // ===================== ORDER MENU =====================
+    static void OrderMenu()
+    {
+        while (true)
+        {
+            Console.Clear();
+            Console.WriteLine("---- Order Menu ----");
+            Console.WriteLine("1. GetOrderSummary");
+            Console.WriteLine("2. ListOrder");
+            Console.WriteLine("3. ReadOrderDetails");
+            Console.WriteLine("4. UpdateOrder");
+            Console.WriteLine("5. CancelOrder");
+            Console.WriteLine("6. DeleteOrder");
+            Console.WriteLine("7. AddOrder");
+            Console.WriteLine("8. SelectOrderForTreatment");
+            Console.WriteLine("9. EndTreatmentOfOrder");
+            Console.WriteLine("10. GetClosedOrdersByCourier");
+            Console.WriteLine("11. GetOpenOrdersByCourier");
+            Console.WriteLine("0. Back");
+            Console.Write("Choose: ");
+
+            try
+            {
+                switch (Console.ReadLine())
+                {
+                    case "1": DoGetOrderSummary(); break;
+                    case "2": DoListOrders(); break;
+                    case "3": DoReadOrderDetails(); break;
+                    case "4": DoUpdateOrder(); break;
+                    case "5": DoCancelOrder(); break;
+                    case "6": DoDeleteOrder(); break;
+                    case "7": DoAddOrder(); break;
+                    case "8": DoSelectOrderForTreatment(); break;
+                    case "9": DoEndTreatmentOfOrder(); break;
+                    case "10": DoClosedOrdersByCourier(); break;
+                    case "11": DoOpenOrdersByCourier(); break;
+                    case "0": return;
+                    default: Pause("Invalid choice."); break;
+                }
+            }
+            catch (Exception ex)
+            {
+                Pause($"Error: {ex.Message}");
+            }
+        }
+    }
+
+    static void DoGetOrderSummary()
+    {
+        Console.Write("Admin ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int id))
+        {
+            Pause("Invalid ID.");
+            return;
+        }
+
+        var arr = bl.Orders.GetOrderSummary(id);
+        Pause($"Summary length: {arr.Length}");
+    }
+
+    static void DoListOrders()
+    {
+        Console.Write("Admin ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int id))
+        {
+            Pause("Invalid ID.");
+            return;
+        }
+
+        var list = bl.Orders.ReadAll(id);
+        foreach (var o in list)
+            Console.WriteLine(o);
+        Pause();
+    }
+
+    static void DoReadOrderDetails()
+    {
+        Console.Write("Requester ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int requester))
+        {
+            Pause("Invalid.");
+            return;
+        }
+
+        Console.Write("Order ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int id))
+        {
+            Pause("Invalid.");
+            return;
+        }
+
+        var o = bl.Orders.Read(requester, id);
+        Pause(o.ToString()!);
+    }
+
+    static void DoUpdateOrder()
+    {
+        Console.Write("Requester ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int requester))
+        {
+            Pause("Invalid.");
+            return;
+        }
+
+        Console.Write("Order ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int id))
+        {
+            Pause("Invalid.");
+            return;
+        }
+
+        var o = bl.Orders.Read(requester, id);
+        if (o == null)
+        {
+            Pause("Order not found.");
+            return;
+        }
+
+        Console.Write("New address: ");
+        o.Address = Console.ReadLine()!;
+
+        bl.Orders.Update(requester, o);
+        Pause("Order updated.");
+    }
+
+    static void DoCancelOrder()
+    {
+        Console.Write("Requester ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int requester))
+        {
+            Pause("Invalid.");
+            return;
+        }
+
+        Console.Write("Order ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int id))
+        {
+            Pause("Invalid.");
+            return;
+        }
+
+        bl.Orders.CancelOrder(requester, id);
+        Pause("Cancelled.");
+    }
+
+    static void DoDeleteOrder()
+    {
+        Console.Write("Requester ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int requester))
+        {
+            Pause("Invalid.");
+            return;
+        }
+
+        Console.Write("Order ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int id))
+        {
+            Pause("Invalid.");
+            return;
+        }
+
+        bl.Orders.Delete(requester, id);
+        Pause("Deleted.");
+    }
+
+    static void DoAddOrder()
+    {
+        Console.Write("Requester ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int requester))
+        {
+            Pause("Invalid.");
+            return;
+        }
+
+        BO.Order o = new()
+        {
+            Address = "Default",
+            CustomerName = "User",
+            CustomerPhone = "0500000000",
+            Type = BO.OrderType.Drinks,
+            CreatedAt = DateTime.Now
         };
 
-        s_bl.Couriers.AddCourier(requesterId, newCourier);
-        Console.WriteLine($"Courier {newCourier.Id} added successfully.");
-
-        
-        Console.WriteLine("\n--- Testing 'Already Exists' Failure (Expects BlDoesNotExistException) ---");
-        s_bl.Couriers.AddCourier(requesterId, newCourier);
+        bl.Orders.Create(requester, o);
+        Pause("Order added.");
     }
 
-    private static void TestUpdateCourier(string requesterId)
+    static void DoSelectOrderForTreatment()
     {
-        Console.Write("Enter Courier ID to Update: ");
-        string id = Console.ReadLine() ?? string.Empty;
+        Console.Write("Requester ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int requester))
+        {
+            Pause("Invalid.");
+            return;
+        }
 
-        BO.Courier courier = s_bl.Couriers.GetCourierDetails(requesterId, id);
+        Console.Write("Courier ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int courier))
+        {
+            Pause("Invalid.");
+            return;
+        }
 
-        string oldPhone = courier.Phone ?? "";
-        Console.Write($"Enter new Phone (Current: {oldPhone}): ");
-        string newPhone = Console.ReadLine() ?? string.Empty;
-        courier.Phone = newPhone;
+        Console.Write("Order ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int order))
+        {
+            Pause("Invalid.");
+            return;
+        }
 
-        s_bl.Couriers.UpdateCourier(requesterId, courier);
-        Console.WriteLine($"Courier {id} updated successfully. New Phone: {s_bl.Couriers.GetCourierDetails(requesterId, id).Phone}");
-
-        
-        Console.WriteLine("\n--- Testing 'Invalid Phone Format' Failure (Expects InvalidInputException) ---");
-        courier.Phone = "123";
-        s_bl.Couriers.UpdateCourier(requesterId, courier);
+        bl.Orders.SelectOrderForDelivery(requester, courier, order);
+        Pause("Selected.");
     }
 
-    private static void TestDeleteCourier(string requesterId)
+    static void DoEndTreatmentOfOrder()
     {
-        Console.Write("Enter Courier ID to Delete: ");
-        string id = Console.ReadLine() ?? string.Empty;
+        Console.Write("Requester ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int requester))
+        {
+            Pause("Invalid.");
+            return;
+        }
 
-        if (!int.TryParse(id, out _))
-            throw new ArgumentException("ID must be a number.");
+        Console.Write("Courier ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int courier))
+        {
+            Pause("Invalid.");
+            return;
+        }
 
-        s_bl.Couriers.DeleteCourier(requesterId, id);
-        Console.WriteLine($"Courier {id} deleted successfully.");
+        Console.Write("Delivery ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int delivery))
+        {
+            Pause("Invalid.");
+            return;
+        }
+
+        bl.Orders.CompleteDelivery(requester, courier, delivery);
+        Pause("Completed.");
+    }
+
+    static void DoClosedOrdersByCourier()
+    {
+        Console.Write("Courier ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int courier))
+        {
+            Pause("Invalid.");
+            return;
+        }
+
+        var list = bl.Orders.GetClosedDeliveriesForCourier(0, courier, null, null);
+        foreach (var o in list)
+            Console.WriteLine(o);
+        Pause();
+    }
+
+    static void DoOpenOrdersByCourier()
+    {
+        Console.Write("Courier ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int courier))
+        {
+            Pause("Invalid.");
+            return;
+        }
+
+        var list = bl.Orders.GetOpenOrdersForCourier(0, courier, null, null);
+        foreach (var o in list)
+            Console.WriteLine(o);
+        Pause();
+    }
+
+    // ===================== COURIER MENU =====================
+    static void CourierMenu()
+    {
+        while (true)
+        {
+            Console.Clear();
+            Console.WriteLine("---- Courier Menu ----");
+            Console.WriteLine("1. Login");
+            Console.WriteLine("2. GetCouriersList");
+            Console.WriteLine("3. GetCourierDetails");
+            Console.WriteLine("4. AddNewCourier");
+            Console.WriteLine("5. UpdateCourier");
+            Console.WriteLine("6. DeleteCourier");
+            Console.WriteLine("0. Back");
+            Console.Write("Choose: ");
+
+            switch (Console.ReadLine())
+            {
+                case "1": DoCourierLogin(); break;
+                case "2": DoCourierList(); break;
+                case "3": DoCourierDetails(); break;
+                case "4": DoAddCourier(); break;
+                case "5": DoUpdateCourier(); break;
+                case "6": DoDeleteCourier(); break;
+                case "0": return;
+                default: Pause("Invalid choice."); break;
+            }
+        }
+    }
+
+    static void DoCourierLogin()
+    {
+        Console.Write("ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int id))
+        {
+            Pause("Invalid.");
+            return;
+        }
+
+        Console.Write("Password: ");
+        string pass = Console.ReadLine()!;
+
+        var role = bl.Couriers.Login(id, pass);
+        Pause($"Logged in as: {role}");
+    }
+
+    static void DoCourierList()
+    {
+        var list = bl.Couriers.ReadAll();
+        foreach (var c in list)
+            Console.WriteLine(c);
+        Pause();
+    }
+
+    static void DoCourierDetails()
+    {
+        Console.Write("Courier ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int id))
+        {
+            Pause("Invalid ID.");
+            return;
+        }
+
+        var c = bl.Couriers.Read(id);
+        Pause(c.ToString()!);
+    }
+
+    static void DoAddCourier()
+    {
+        BO.Courier c = new()
+        {
+            Id = 999999999,
+            FullName = "New Courier",
+            Phone = "0500000000",
+            Mail = "a@b.com",
+            Password = "1234",
+            ShippingType = BO.ShippingType.Car,
+            Active = true
+        };
+
+        bl.Couriers.Create(c);
+        Pause("Courier added.");
+    }
+
+    static void DoUpdateCourier()
+    {
+        Console.Write("Courier ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int id))
+        {
+            Pause("Invalid.");
+            return;
+        }
+
+        var c = bl.Couriers.Read(id);
+        if (c == null)
+        {
+            Pause("Not found.");
+            return;
+        }
+
+        Console.Write("New phone: ");
+        c.Phone = Console.ReadLine()!;
+
+        bl.Couriers.Update(c);
+        Pause("Updated.");
+    }
+
+    static void DoDeleteCourier()
+    {
+        Console.Write("Courier ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int id))
+        {
+            Pause("Invalid ID.");
+            return;
+        }
+
+        bl.Couriers.Delete(id);
+        Pause("Deleted.");
+    }
+
+    static void Pause(string msg = "")
+    {
+        if (msg != "")
+            Console.WriteLine(msg);
+        Console.WriteLine("Press ENTER to continue...");
+        Console.ReadLine();
     }
 }

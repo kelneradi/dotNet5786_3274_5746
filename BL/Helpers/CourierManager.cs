@@ -65,22 +65,23 @@ namespace Helpers
         internal static void ValidateCourierFormat(BO.Courier c)
         {
             if (!IsIsraeliValidId(c.Id.ToString()))
-                throw new BO.Exception.InvalidInputException("Courier id is not valid");
+                throw new BO.InvalidInputException("Courier id is not valid");
 
             if (!PhoneValid(c.Phone!))
-                throw new BO.Exception.InvalidInputException("Invalid phone number");
+                throw new BO.InvalidInputException("Invalid phone number");
 
             if (!IsValidEmail(c))
-                throw new BO.Exception.InvalidInputException("Invalid email");
+                throw new BO.InvalidInputException("Invalid email");
         }
 
         internal static void ValidateRequester(string requesterId, bool mustBeAdmin)
         {
-            if (!IsIsraeliValidId(requesterId))
-                throw new BO.Exception.InvalidInputException("Invalid requester id");
-
-            if (mustBeAdmin && !AdminManager.IsAdmin(requesterId))
-                throw new BO.Exception.InvalidInputException("Requester has no permissions");
+            if (mustBeAdmin && AdminManager.IsAdmin(requesterId))
+            
+            else if (!IsIsraeliValidId(requesterId))
+            {
+                throw new BO.InvalidInputException("Invalid requester id");
+            }
         }
 
         private static bool PhoneValid(string s) =>
@@ -109,10 +110,10 @@ namespace Helpers
         internal static BO.UserRole Login(string id, string password)
         {
             var courier = dal.Courier.Read(int.Parse(id))
-                ?? throw new BO.Exception.InvalidInputException("User not found");
+                ?? throw new BO.InvalidInputException("User not found");
 
             if (courier.Password != password)
-                throw new BO.Exception.InvalidInputException("Wrong password");
+                throw new BO.InvalidInputException("Wrong password");
 
             return courier.IsAdmin ? BO.UserRole.Manager : BO.UserRole.Courier;
 
@@ -153,7 +154,7 @@ namespace Helpers
         internal static void AddCourier(BO.Courier courier)
         {
             if (dal.Courier.Read(courier.Id) != null)
-                throw new BO.Exception.InvalidInputException("Courier already exists");
+                throw new BO.InvalidInputException("Courier already exists");
 
             dal.Courier.Create(courier.ToDO());
         }
@@ -161,13 +162,13 @@ namespace Helpers
         internal static void DeleteCourier(string id)
         {
             if (!int.TryParse(id, out int courierId))
-                throw new BO.Exception.InvalidInputException("Invalid courier id format");
+                throw new BO.InvalidInputException("Invalid courier id format");
 
             var courier = dal.Courier.Read(courierId)
-                ?? throw new BO.Exception.InvalidInputException("Courier does not exist");
+                ?? throw new BO.InvalidInputException("Courier does not exist");
 
             if (courier.Active)
-                throw new BO.Exception.InvalidInputException("Cannot delete an active courier");
+                throw new BO.InvalidInputException("Cannot delete an active courier");
 
             dal.Courier.Delete(courierId);
         }

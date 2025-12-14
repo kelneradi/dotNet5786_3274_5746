@@ -6,7 +6,7 @@ namespace Helpers;
 /// <summary>
 /// Internal BL manager for all Application's Configuration Variables and Clock logic policies
 /// </summary>
-internal static class AdminManager //stage 4
+public static class AdminManager //stage 4
 {
     #region Stage 4-7
     private static readonly DalApi.IDal s_dal = DalApi.Factory.Get; //stage 4
@@ -14,7 +14,7 @@ internal static class AdminManager //stage 4
     /// <summary>
     /// Property for providing current application's clock value for any BL class that may need it
     /// </summary>
-    internal static DateTime Now { get => s_dal.Config.Clock; } //stage 4
+    public static DateTime Now { get => s_dal.Config.Clock; } //stage 4
 
     internal static event Action? ConfigUpdatedObservers; //stage 5 - for config update observers
     internal static event Action? ClockUpdatedObservers; //stage 5 - for clock update observers
@@ -25,7 +25,7 @@ internal static class AdminManager //stage 4
     /// Method to update application's clock from any BL class as may be required
     /// </summary>
     /// <param name="newClock">updated clock value</param>
-    internal static void UpdateClock(DateTime newClock) //stage 4-7
+    public static void UpdateClock(DateTime newClock) //stage 4-7
     {
         var oldClock = s_dal.Config.Clock; //stage 4
         s_dal.Config.Clock = newClock; //stage 4
@@ -44,7 +44,7 @@ internal static class AdminManager //stage 4
     /// Method for providing current configuration variables values for any BL class that may need it
     /// </summary>
     [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
-    internal static BO.Config GetConfig() //stage 4
+    public static BO.Config GetConfig() //stage 4
     => new BO.Config()
     {
         MaxRange = s_dal.Config.MaxCompanyDeliveryDistance,
@@ -71,7 +71,7 @@ internal static class AdminManager //stage 4
     /// Method for setting current configuration variables values for any BL class that may need it
     /// </summary>
     [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
-    internal static void SetConfig(BO.Config configuration) //stage 4
+    public static void SetConfig(BO.Config configuration) //stage 4
     {
         bool configChanged = false; // stage 5
 
@@ -153,27 +153,26 @@ internal static class AdminManager //stage 4
             configChanged = true;
         }
 
-        //Calling all the observers of configuration update
         if (configChanged) // stage 5
             ConfigUpdatedObservers?.Invoke(); // stage 5
     }
 
-    internal static void ResetDB() //stage 4-7
+    public static void ResetDB() //stage 4-7
     {
         lock (BlMutex) //stage 7
         {
             s_dal.ResetDB(); //stage 4
             AdminManager.UpdateClock(AdminManager.Now); //stage 5 - needed since we want the label on Pl to be updated
-            AdminManager.SetConfig(AdminManager.GetConfig()); //stage 5 - needed to update PL 
+            AdminManager.SetConfig(AdminManager.GetConfig()); //stage 5 - needed to update PL
         }
     }
 
-    internal static void InitializeDB() //stage 4-7
+    public static void InitializeDB() //stage 4-7
     {
         lock (BlMutex) //stage 7
         {
             DalTest.Initialization.Do(); //stage 4
-            AdminManager.UpdateClock(AdminManager.Now);  //stage 5 - needed since we want the label on Pl to be updated           
+            AdminManager.UpdateClock(AdminManager.Now);  //stage 5 - needed since we want the label on Pl to be updated          
             AdminManager.SetConfig(AdminManager.GetConfig()); //stage 5 - needed for update the PL
         }
     }
@@ -197,18 +196,18 @@ internal static class AdminManager //stage 4
     private static int s_interval = 1;
     /// <summary>
     /// The flag that signs whether simulator is running
-    /// 
+    ///
     private static volatile bool s_stop = false;
 
-    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                 
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                
     public static void ThrowOnSimulatorIsRunning()
     {
         if (s_thread is not null)
             throw new BO.BLUnauthorizedException("Cannot perform the operation since Simulator is running");
     }
 
-    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                 
-    internal static void Start(int interval)
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                
+    public static void Start(int interval)
     {
         if (s_thread is null)
         {
@@ -219,18 +218,17 @@ internal static class AdminManager //stage 4
         }
     }
 
-    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                 
-    internal static void Stop()
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                
+    public static void Stop()
     {
         if (s_thread is not null)
         {
             s_stop = true;
-            s_thread.Interrupt(); //awake a sleeping thread
+            s_thread.Interrupt();
             s_thread.Name = "ClockRunner stopped";
             s_thread = null;
         }
     }
-
     private static Task? _simulateTask = null;
 
     private static void clockRunner()
@@ -258,5 +256,6 @@ internal static class AdminManager //stage 4
     }
 
 
-    #endregion Stage 7 base
+    #endregion Stage 7 base
 }
+
