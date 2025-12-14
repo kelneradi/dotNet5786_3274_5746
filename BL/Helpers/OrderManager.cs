@@ -1,79 +1,538 @@
 ﻿using DalApi;
+using Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.InteropServices.JavaScript;
 
-namespace Helpers;
-
-internal static class OrderManager
+namespace BL.Helpers
 {
-    private static IDal s_dal = Factory.Get;
-    internal static BO.Order ToBO(DO.Order orderDO)
+    internal static class OrderManager
     {
-        return new BO.Order
+        private static readonly IDal _dal = DalApi.Factory.Get;
+        internal static BO.Order ToBO(DO.Order o, List<BO.DeliveryPerOrderInList>? deliveries = null)
         {
-            Id = orderDO.Id,
-            Type = orderDO.Type is null
-                ? throw new BO.Exception.BLTemporaryNotAvailableException("Order type is missing in DO.Order.")
-                : (BO.OrderType)orderDO.Type,
-            Description = orderDO.Description,
-            Address = orderDO.Address,
-            Latitude = orderDO.Latitude,
-            Longitude = orderDO.Longitude,
-            CustomerName = orderDO.CustomerName,
-            CustomerPhone = orderDO.CustomerPhone,
-            Volume = orderDO.Volume,
-            Weight = orderDO.Weight,
-            IsHot = orderDO.IsHot,
-            CreatedAt = orderDO.CreatedAt
-        };
-    }
-    internal static DO.Order ToDO(BO.Order orderBO)
-    {
-        return new DO.Order
+            return new BO.Order
+            {
+                Id = o.Id,
+                Type = (BO.OrderType)(int)o.Type,
+                Description = o.Description,
+                Address = o.Address,
+                Latitude = o.Latitude,
+                Longitude = o.Longitude,
+                AerialDistance = 0,
+                CustomerName = o.CustomerName,
+                CustomerPhone = o.CustomerPhone,
+                Volume = o.Volume,
+                Weight = o.Weight,
+                IsHot = o.IsHot,
+                CreatedAt = o.CreatedAt,
+                ExpectedDeliveryTime = null,
+                ActualDeliveryTime = DateTime.MinValue,
+                OrderStatus = ComputeOrderStatus(o),
+                ScheduleStatus = ComputeScheduleStatus(o),
+                TimeRemaining = TimeSpan.Zero,
+                Deliveries = deliveries
+            };
+        }
+        internal static DO.Order ToDO(BO.Order o)
         {
-            Id = orderBO.Id,
-            Type = (DO.OrderType)orderBO.Type,
-            Description = orderBO.Description,
-            Address = orderBO.Address,
-            Latitude = orderBO.Latitude,
-            Longitude = orderBO.Longitude,
-            CustomerName = orderBO.CustomerName,
-            CustomerPhone = orderBO.CustomerPhone,
-            Volume = orderBO.Volume,
-            Weight = orderBO.Weight,
-            IsHot = orderBO.IsHot,
-            CreatedAt = orderBO.CreatedAt
-        };
-    }
+            return new DO.Order
+            {
+                Id = o.Id,
+                Type = (DO.OrderType)(int)o.Type,
+                Description = o.Description,
+                Address = o.Address,
+                Latitude = o.Latitude,
+                Longitude = o.Longitude,
+                CustomerName = o.CustomerName,
+                CustomerPhone = o.CustomerPhone,
+                Volume = o.Volume,
+                Weight = o.Weight,
+                IsHot = o.IsHot,
+                CreatedAt = o.CreatedAt
+            };
+        }
 
-    internal static IEnumerable<BO.Order> GetAllOrders()
-    {
-        try
+        
+        private static BO.OrderStatus ComputeOrderStatus(DO.Order order)
         {
-            return s_dal.Order
-                        .ReadAll()
-                        .Select(o => ToBO(o));
-        }
-        catch (Exception ex)
+            var deliveries = _dal.Delivery.ReadAll()
+                .Where(d => d.OrderId == order.Id)
+                .OrderByDescending(d => d.StartDelivery)
+                .ToList();
+
+            if (!deliveries.Any())
+                return BO.OrderStatus.Open;
+
+            var last = deliveries.First();
+
+            if (last.EndDelivery == null)
+                return BO.OrderStatus.InProgress;
+
+            return last.CompletionType switch
+            {
+                DO.DeliveryCompletionType.Provided => BO.OrderStatus.Delivered,
+                DO.DeliveryCompletionType.Cancelled => BO.OrderStatus.Cancelled,
+                _ => BO.OrderStatus.Open
+            };
+        }      
+        private static BO.ScheduleStatus ComputeScheduleStatus(DO.Order order)
         {
-            throw new BO.Exception.BLTemporaryNotAvailableException("Failed to get all orders from DAL.", ex);
+            var cfg = AdminManager.GetConfig();
+            var now = AdminManager.Now;
+            var diff = now - order.CreatedAt;
+
+            if (diff <= cfg.RiskTime)
+                return BO.ScheduleStatus.OnTime;
+
+            if (diff <= cfg.MaxDeliveryTime)
+                return BO.ScheduleStatus.InRisk;
+
+            return BO.ScheduleStatus.Late;
         }
-    }
-    internal static IEnumerable<BO.Order> GetOrdersByType(BO.OrderType type)
-    {
-        try
+
+        internal static int[] GetOrderSummary(int requesterId)
         {
-            return s_dal.Order
-                        .ReadAll(o => o.Type == (DO.OrderType)type)
-                        .Select(o => ToBO(o));
+            var orders = _dal.Order.ReadAll().ToList();
+
+            var statuses = Enum.GetValues(typeof(BO.OrderStatus)).Cast<BO.OrderStatus>().ToList();
+            var schedules = Enum.GetValues(typeof(BO.ScheduleStatus)).Cast<BO.ScheduleStatus>().ToList();
+
+            int[] arr = new int[statuses.Count * schedules.Count];
+
+            var groups =
+                from o in orders
+                let s = ComputeOrderStatus(o)
+                let t = ComputeScheduleStatus(o)
+                group o by new { s, t };
+
+            foreach (var g in groups)
+            {
+                int si = statuses.IndexOf(g.Key.s);
+                int ti = schedules.IndexOf(g.Key.t);
+
+                arr[si * schedules.Count + ti] = g.Count();
+            }
+            return arr;
         }
-        catch (Exception ex)
+
+       internal static IEnumerable<BO.OrderInList> GetOrderList(
+        int requesterId,
+         BO.OrderInListProperty? filterBy,
+         object? filterValue,
+         BO.OrderInListProperty? sortBy)
         {
-            throw new BO.Exception.BLTemporaryNotAvailableException($"Failed to get orders of type {type} from DAL.", ex);
+            if (!AdminManager.IsAdmin(requesterId.ToString()))
+                throw new BO.BLUnauthorizedException("Only admin can view all orders.");
+
+            var cfg = AdminManager.GetConfig();
+            var now = AdminManager.Now;
+
+            var orders = _dal.Order.ReadAll().ToList();
+            var deliveries = _dal.Delivery.ReadAll().ToList();
+
+            var lastDelivery =
+                deliveries.GroupBy(d => d.OrderId)
+                    .ToDictionary(
+                        g => g.Key,
+                        g => g.OrderByDescending(x => x.StartDelivery).FirstOrDefault()
+                    );
+
+            var list =
+                from o in orders
+                let last = lastDelivery.TryGetValue(o.Id, out var ld) ? ld : null
+                let status = ComputeOrderStatus(o)
+                let deadline = o.CreatedAt + cfg.MaxDeliveryTime          // CreatedAt + שעה (לפי ה־Config שלך)
+                let airDistance = ComputeAirDistance(o)                    // מרחק אווירי מהחברה להזמנה
+                                                                           // אם ההזמנה כבר סופקה – אין "זמן שנותר"; אחרת – כמה נשאר עד הדד־ליין
+                let rawTimeRemaining =
+                    (status == BO.OrderStatus.Delivered && last?.EndDelivery != null)
+                        ? TimeSpan.Zero
+                        : deadline - now
+                let timeRemaining = rawTimeRemaining < TimeSpan.Zero
+                        ? TimeSpan.Zero
+                        : rawTimeRemaining
+                
+                let timeUntilCompletion =
+                    (last?.EndDelivery is DateTime end)
+                        ? end - o.CreatedAt
+                        : cfg.MaxDeliveryTime
+                select new BO.OrderInList
+                {
+                    DeliveryId = last?.Id,
+                    OrderId = o.Id,
+                    Type = (BO.OrderType)(int)o.Type,
+                    AirDistance = airDistance,
+                    OrderStatus = status,
+                    ScheduleStatus = ComputeScheduleStatus(o),
+                    TimeRemaining = timeRemaining,
+                    TimeUntilCompletion = timeUntilCompletion,
+                    DeliveriesCount = deliveries.Count(d => d.OrderId == o.Id)
+                };
+
+            if (filterBy != null && filterValue != null)
+                list = ApplyFilter(list, filterBy.Value, filterValue);
+
+            if (sortBy != null)
+                list = ApplySort(list, sortBy.Value);
+            else
+                list = list.OrderBy(o => o.OrderStatus);
+
+            return list;
         }
+
+
+        private static IEnumerable<BO.OrderInList> ApplyFilter(
+            IEnumerable<BO.OrderInList> list, BO.OrderInListProperty p, object value)
+        {
+            return p switch
+            {
+                BO.OrderInListProperty.OrderId =>
+                    list.Where(x => x.OrderId == (int)value),
+
+                BO.OrderInListProperty.OrderType =>
+                    list.Where(x => x.Type == (BO.OrderType)value),
+
+                BO.OrderInListProperty.OrderStatus =>
+                    list.Where(x => x.OrderStatus == (BO.OrderStatus)value),
+
+                BO.OrderInListProperty.ScheduleStatus =>
+                    list.Where(x => x.ScheduleStatus == (BO.ScheduleStatus)value),
+
+                _ => list
+            };
+        }
+
+        private static IEnumerable<BO.OrderInList> ApplySort(
+            IEnumerable<BO.OrderInList> list, BO.OrderInListProperty p)
+        {
+            return p switch
+            {
+                BO.OrderInListProperty.OrderId => list.OrderBy(x => x.OrderId),
+                BO.OrderInListProperty.OrderType => list.OrderBy(x => x.Type),
+                BO.OrderInListProperty.AirDistance => list.OrderBy(x => x.AirDistance),
+                BO.OrderInListProperty.OrderStatus => list.OrderBy(x => x.OrderStatus),
+                BO.OrderInListProperty.ScheduleStatus => list.OrderBy(x => x.ScheduleStatus),
+                BO.OrderInListProperty.DeliveriesCount => list.OrderBy(x => x.DeliveriesCount),
+                _ => list
+            };
+        }
+        internal static BO.Order GetOrder(int requesterId, int orderId)
+        {
+            var o = _dal.Order.Read(orderId)
+                ?? throw new Exception("Order not found");
+
+            var del =
+                _dal.Delivery.ReadAll()
+                    .Where(d => d.OrderId == orderId)
+                    .Select(ToDeliveryBO)
+                    .ToList();
+
+            return ToBO(o, del);
+        }
+
+        private static BO.DeliveryPerOrderInList ToDeliveryBO(DO.Delivery d)
+        {
+            return new BO.DeliveryPerOrderInList
+            {
+                DeliveryId = d.Id,
+                CourierId = d.CourierId,
+                CourierName = "",
+                ShippingType = (BO.ShippingType)(int)d.ShippingType!,
+                StartDeliveryTime = d.StartDelivery,
+                CompletionType = (BO.DeliveryCompletionType?)d.CompletionType,
+                EndDeliveryTime = d.EndDelivery
+            };
+        }
+        internal static void AddOrder(int requesterId, BO.Order o)
+        {
+            if (string.IsNullOrWhiteSpace(o.Address))
+                throw new BO.InvalidInputException("Address cannot be empty.");
+
+            if (!IsValidPhone(o.CustomerPhone))
+                throw new BO.InvalidInputException("Invalid phone.");
+
+            _dal.Order.Create(ToDO(o));
+        }
+
+
+        internal static void UpdateOrder(int requesterId, BO.Order o)
+        {
+            var existing = _dal.Order.Read(o.Id)
+                ?? throw new Exception("Order not found");
+
+            o.CreatedAt = existing.CreatedAt;
+
+            _dal.Order.Update(ToDO(o));
+        }
+        internal static void CancelOrder(int requesterId, int orderId)
+        {
+           
+            var o = _dal.Order.Read(orderId)
+                ?? throw new Exception("Order not found");
+
+            var list = _dal.Delivery.ReadAll()
+                .Where(d => d.OrderId == orderId)
+                .OrderByDescending(d => d.StartDelivery)
+                .ToList();
+
+            var now = DateTime.Now;
+
+            if (!list.Any())
+            {
+                _dal.Delivery.Create(new DO.Delivery
+                {
+                    OrderId = orderId,
+                    CourierId = 0,
+                    StartDelivery = now,
+                    EndDelivery = now,
+                    CompletionType = DO.DeliveryCompletionType.Cancelled
+                });
+            }
+            else
+            {
+                var last = list.First();
+
+                _dal.Delivery.Update(last with
+                {
+                    EndDelivery = now,
+                    CompletionType = DO.DeliveryCompletionType.Cancelled
+                });
+            }
+        }
+        internal static void DeleteOrder(int requesterId, int orderId)
+        {
+            
+            var order = _dal.Order.Read(orderId)
+                ?? throw new Exception("Order not found");
+
+            
+            bool hasDeliveries = _dal.Delivery.ReadAll()
+                .Any(d => d.OrderId == orderId);
+
+            if (hasDeliveries)
+                throw new Exception("Cannot delete an order that has deliveries");
+
+            _dal.Order.Delete(orderId);
+        }
+        internal static void CompleteDelivery(int requesterId, int courierId, int deliveryId)
+        {
+            var d = _dal.Delivery.Read(deliveryId)
+                ?? throw new Exception("Delivery not found");
+
+            if (d.CourierId != courierId)
+                throw new Exception("Not authorized");
+
+            _dal.Delivery.Update(d with
+            {
+                EndDelivery = DateTime.Now,
+                CompletionType = DO.DeliveryCompletionType.Provided
+            });
+        }
+        internal static void SelectOrderForDelivery(int requesterId, int courierId, int orderId)
+        {
+            var o = _dal.Order.Read(orderId)
+                ?? throw new Exception("Order not found");
+
+            bool active = _dal.Delivery.ReadAll()
+                .Any(d => d.OrderId == orderId && d.EndDelivery == null);
+
+            if (active)
+                throw new Exception("Order already active");
+
+            _dal.Delivery.Create(new DO.Delivery
+            {
+                OrderId = orderId,
+                CourierId = courierId,
+                StartDelivery = DateTime.Now,
+                EndDelivery = null,
+                CompletionType = null
+            });
+        }
+        internal static IEnumerable<BO.ClosedDeliveryInList> GetClosedDeliveriesForCourier(
+            int requesterId,
+            int courierId,
+            BO.OrderType? typeFilter,
+            BO.ClosedDeliverySortBy? sort)
+        {
+            var deliveries =
+                _dal.Delivery.ReadAll()
+                    .Where(d => d.CourierId == courierId && d.EndDelivery != null)
+                    .ToList();
+
+            var orders = _dal.Order.ReadAll().ToList();
+
+            var query =
+                from d in deliveries
+                join o in orders on d.OrderId equals o.Id
+                select new BO.ClosedDeliveryInList
+                {
+                    DeliveryId = d.Id,
+                    OrderId = o.Id,
+                    OrderType = (BO.OrderType)(int)o.Type,
+                    Address = o.Address,
+                    ShippingType = (BO.ShippingType)(int)d.ShippingType!,
+                    Distance = null,
+                    EndTime = (d.EndDelivery!.Value - d.StartDelivery),
+                    CompletionType = (BO.DeliveryCompletionType?)d.CompletionType
+                };
+
+            if (typeFilter != null)
+                query = query.Where(x => x.OrderType == typeFilter);
+
+            if (sort != null)
+            {
+                query = sort.Value switch
+                {
+                    BO.ClosedDeliverySortBy.OrderId =>
+                        query.OrderBy(o => o.OrderId),
+
+                    BO.ClosedDeliverySortBy.OrderType =>
+                        query.OrderBy(o => o.OrderType),
+
+                    BO.ClosedDeliverySortBy.EndTime =>
+                        query.OrderBy(o => o.EndTime),
+
+                    BO.ClosedDeliverySortBy.CompletionType =>
+                        query.OrderBy(o => o.CompletionType),
+
+                    _ => query
+                };
+            }
+
+            return query.ToList();
+        }
+
+        internal static IEnumerable<BO.OpenOrderInList> GetOpenOrdersForCourier(
+            int requesterId,
+            int courierId,
+            BO.OrderType? typeFilter,
+            BO.OpenOrderSortBy? sort)
+            {
+            var cfg = AdminManager.GetConfig();
+            var now = AdminManager.Now;
+
+            var courier = _dal.Courier.Read(courierId)
+                ?? throw new BO.InvalidInputException("Courier not found");
+
+            var orders = _dal.Order.ReadAll().ToList();
+            var deliveries = _dal.Delivery.ReadAll().ToList();
+
+            var openOrders =
+                from o in orders
+                let status = ComputeOrderStatus(o)
+                let hasActiveDelivery = deliveries.Any(d => d.OrderId == o.Id && d.EndDelivery == null)
+                where status == BO.OrderStatus.Open && !hasActiveDelivery
+                select o;
+
+            double courierMax = (double)(courier.MaximumPersonalDistanceForDelivery ?? (double)cfg.MaxRange);
+
+            double companyMax = (double)cfg.MaxRange;
+
+            double maxDistance = Math.Min(courierMax, companyMax);
+
+
+            var list =
+                from o in openOrders
+                let airDistance = ComputeAirDistance(o)
+                where airDistance <= maxDistance
+                let speed = GetCourierSpeedKmPerHour(courier, cfg)
+                let etaHours = speed <= 0 ? 0 : airDistance / speed
+                let estimatedDeliveryTime = TimeSpan.FromHours(etaHours)
+                let maximumDeliveryTime = o.CreatedAt + cfg.MaxDeliveryTime
+                let rawTimeLeft = maximumDeliveryTime - now
+                let timeLeft = rawTimeLeft < TimeSpan.Zero ? TimeSpan.Zero : rawTimeLeft
+                select new BO.OpenOrderInList
+                {
+                    CourierId = courierId,
+                    OrderId = o.Id,
+                    OrderType = (BO.OrderType)(int)o.Type,
+                    Weight = o.Weight,
+                    Volume = o.Volume,
+                    IsHot = o.IsHot,
+                    Address = o.Address,
+                    AirDistance = airDistance,
+                    Distance = airDistance,
+                    time = timeLeft,
+                    ScheduleStatus = ComputeScheduleStatus(o),
+                    EstimatedDeliveryTime = estimatedDeliveryTime,
+                    MaximumDeliveryTime = maximumDeliveryTime
+                };
+
+            if (typeFilter != null)
+                list = list.Where(x => x.OrderType == typeFilter);
+
+            if (sort != null)
+            {
+                list = sort.Value switch
+                {
+                    BO.OpenOrderSortBy.OrderId => list.OrderBy(o => o.OrderId),
+                    BO.OpenOrderSortBy.OrderType => list.OrderBy(o => o.OrderType),
+                    BO.OpenOrderSortBy.Distance => list.OrderBy(o => o.Distance),
+                    BO.OpenOrderSortBy.AirDistance => list.OrderBy(o => o.AirDistance),
+                    BO.OpenOrderSortBy.ScheduleStatus => list.OrderBy(o => o.ScheduleStatus),
+                    _ => list
+                };
+            }
+
+            return list.ToList();
+        }
+
+
+        private static double ComputeAirDistance(DO.Order o)
+        {
+            var cfg = AdminManager.GetConfig();
+
+            double companyLat = cfg.Latitude;
+            double companyLon = cfg.Longitude;
+
+            double orderLat = Convert.ToDouble(o.Latitude);
+            double orderLon = Convert.ToDouble(o.Longitude);
+
+            return DistanceInKm(
+                companyLat, companyLon,
+                orderLat, orderLon);
+        }
+
+        private static double DistanceInKm(double lat1, double lon1, double lat2, double lon2)
+        {
+            const double R = 6371.0; 
+
+            double dLat = DegreesToRadians(lat2 - lat1);
+            double dLon = DegreesToRadians(lon2 - lon1);
+
+            double a =
+                Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
+                Math.Cos(DegreesToRadians(lat1)) * Math.Cos(DegreesToRadians(lat2)) *
+                Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+
+            double c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+
+            return R * c;
+        }
+        private static double DegreesToRadians(double deg) => deg * Math.PI / 180.0;
+
+        private static bool IsValidPhone(string phone)
+        {
+            if (string.IsNullOrWhiteSpace(phone))
+                return false;
+
+            var digits = new string(phone.Where(char.IsDigit).ToArray());
+
+            return digits.Length >= 9 && digits.Length <= 10;
+        }
+
+        private static double GetCourierSpeedKmPerHour(DO.Courier courier, BO.Config cfg)
+        {
+            return courier.ShippingType switch
+            {
+                DO.ShippingType.Car => cfg.AvgSpeedCar,
+                DO.ShippingType.Motorcycle => cfg.AvgSpeedMoto,
+                DO.ShippingType.Bike => cfg.AvgSpeedBike,
+                DO.ShippingType.Foot => cfg.AvgSpeedWalk,
+                _ => cfg.AvgSpeedWalk
+            };
+        }
+
     }
 }
-
-

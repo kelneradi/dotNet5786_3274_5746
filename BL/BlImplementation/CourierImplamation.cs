@@ -11,7 +11,7 @@ public class CourierImplementation : ICourier
         CourierManager.ValidateRequester(requesterId, true);
 
         if (!CourierManager.IsIsraeliValidId(courierId))
-            throw new BO.Exception.InvalidInputException("Invalid courier id");
+            throw new BO.BLUnauthorizedException("Invalid courier id");
 
         return CourierManager.GetCourier(courierId);
     }
@@ -28,7 +28,7 @@ public class CourierImplementation : ICourier
         CourierManager.ValidateRequester(requesterId, true);
 
         if (!CourierManager.IsIsraeliValidId(courierId))
-            throw new BO.Exception.InvalidInputException("Invalid courier id");
+            throw new BO.BLUnauthorizedException("Invalid courier id");
 
         CourierManager.DeleteCourier(courierId);
     }

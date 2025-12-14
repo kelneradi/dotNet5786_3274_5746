@@ -10,10 +10,11 @@ namespace BO
     {
         public int DeliveryId { get; set; }
         public int OrderId { get; set; }
-        public OrderType Type { get; set; }
+        public OrderType OrderType { get; set; }
         public string Address { get; set; } = " ";
+        public ShippingType ShippingType { get; set; }
         public double? Distance { get; set; }
-        public TimeSpan Endtime { get; set; }
+        public TimeSpan EndTime { get; set; }
         public DeliveryCompletionType? CompletionType { get; set; }
     }
 }
