@@ -78,5 +78,12 @@ namespace PL
             
             s_bl.Admin.ForwardClock(TimeSpan.FromDays(365));
         }
+        private void OnMainWindowClosed(object sender, EventArgs e)
+        {
+            s_bl.Admin.RemoveClockObserver(ClockObserver);
+            s_bl.Admin.RemoveConfigObserver(ConfigObserver);
+        }
+
+
     }
 }
