@@ -1,27 +1,57 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
+using BlApi;
 
 namespace PL.Order
 {
-    /// <summary>
-    /// Interaction logic for Window1.xaml
-    /// </summary>
-    public partial class Window1 : Window
+    public partial class OrderListWindow : Window
     {
-        public Window1()
+        // BL access point (singleton factory)
+        static readonly IBl s_bl = Factory.Get();
+
+        // DP list used as ItemsSource for the DataGrid
+        public IEnumerable<BO.OrderInList> OrderList
+        {
+            get => (IEnumerable<BO.OrderInList>)GetValue(OrderListProperty);
+            set => SetValue(OrderListProperty, value);
+        }
+
+        public static readonly DependencyProperty OrderListProperty =
+            DependencyProperty.Register(
+                "OrderList",
+                typeof(IEnumerable<BO.OrderInList>),
+                typeof(OrderListWindow),
+                new PropertyMetadata(null));
+
+        // Constructor: initializes UI components
+        public OrderListWindow()
         {
             InitializeComponent();
         }
+
+        // Loaded event: loads data and registers list observer
+        private void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            LoadOrderList();
+            s_bl.Orders.AddObserver(LoadOrderList);
+        }
+
+        // Loads the list from BL and refreshes the DataGrid binding
+        private void LoadOrderList()
+        {
+            Dispatcher.Invoke(() =>
+            {
+                OrderList = s_bl.Orders.ReadAll(0);
+            });
+        }
+
+        /// Removes the observer when the window is closed.
+        private void Window_Closed(object sender, EventArgs e)
+        {
+            s_bl.Orders.RemoveObserver(LoadOrderList);
+        }
+        
+
     }
 }
