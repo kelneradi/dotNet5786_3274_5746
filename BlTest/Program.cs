@@ -8,9 +8,10 @@ namespace BLTest;
 internal class Program
 {
     static IBl bl = Factory.Get();
-
+    
     static void Main(string[] args)
     {
+
         while (true)
         {
             Console.Clear();
@@ -187,7 +188,13 @@ internal class Program
             return;
         }
 
-        var list = bl.Orders.ReadAll(id);
+        var list = bl.Orders.ReadAll(id).ToList();
+        if (!list.Any())
+        {
+            Pause("No orders found.");
+            return;
+        }
+
 
         foreach (var o in list)
         {
@@ -198,6 +205,7 @@ internal class Program
                 $"Type: {o.Type}"
             );
         }
+
 
         Pause();
 
@@ -308,16 +316,29 @@ internal class Program
         Console.WriteLine("3. Salads");
         Console.WriteLine("4. Pastries");
         Console.WriteLine("5. Desserts");
-        Console.Write("Choose: ");
+        Console.Write("Choose (comma separated, e.g. 1,2): ");
 
-        if (!int.TryParse(Console.ReadLine(), out int typeChoice) ||
-            typeChoice < 1 || typeChoice > 5)
+        string input = Console.ReadLine()!;
+        var parts = input.Split(',', StringSplitOptions.RemoveEmptyEntries);
+
+        if (parts.Length == 0)
         {
             Pause("Invalid type.");
             return;
         }
 
-        BO.OrderType type = (BO.OrderType)(typeChoice - 1);
+        List<BO.OrderType> types = new();
+
+        foreach (var part in parts)
+        {
+            if (!int.TryParse(part.Trim(), out int choice) || choice < 1 || choice > 5)
+            {
+                Pause("Invalid order type selection.");
+                return;
+            }
+
+            types.Add((BO.OrderType)(choice - 1));
+        }
 
         Console.Write("Customer name: ");
         string name = Console.ReadLine()!;
@@ -328,18 +349,21 @@ internal class Program
         Console.Write("Address: ");
         string address = Console.ReadLine()!;
 
-        BO.Order o = new()
+        foreach (var type in types)
         {
-            CustomerName = name,
-            CustomerPhone = phone,
-            Address = address,
-            CreatedAt = DateTime.Now,
-            Type = type
-        };
+            BO.Order o = new()
+            {
+                CustomerName = name,
+                CustomerPhone = phone,
+                Address = address,
+                CreatedAt = DateTime.Now,
+                Type = type
+            };
 
-        bl.Orders.AddOrder(requester, o);
+            bl.Orders.AddOrder(requester, o);
+        }
 
-        Pause("Order added.");
+        Pause($"Orders added: {types.Count}");
     }
 
 

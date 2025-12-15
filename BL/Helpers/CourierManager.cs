@@ -11,6 +11,8 @@ namespace Helpers
 {
     internal static class CourierManager
     {
+        internal static ObserverManager Observers = new(); // stage 5
+
         private static IDal dal = Factory.Get;
 
         internal static BO.Courier ToBO(this DO.Courier c) => new BO.Courier
@@ -152,6 +154,8 @@ namespace Helpers
                 ?? throw new BO.BLNotFoundException("Courier doesn't exist");
 
             dal.Courier.Update(courier.ToDO());
+            Observers.NotifyItemUpdated(courier.Id); //  stage 5
+            Observers.NotifyListUpdated();           //  stage 5
         }
 
         internal static void AddCourier(BO.Courier courier)
@@ -160,7 +164,9 @@ namespace Helpers
                 throw new BO.InvalidInputException("Courier already exists");
 
             dal.Courier.Create(courier.ToDO());
+            Observers.NotifyListUpdated(); //  stage 5
         }
+
 
         internal static void DeleteCourier(int id)
         {
@@ -171,6 +177,8 @@ namespace Helpers
                 throw new BO.InvalidInputException("Cannot delete an active courier");
 
             dal.Courier.Delete(id);
+            Observers.NotifyItemUpdated(id); //  stage 5
+            Observers.NotifyListUpdated();   //  stage 5
         }
     }
 }

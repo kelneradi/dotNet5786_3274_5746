@@ -3,7 +3,7 @@ using BO;
 
 namespace BlApi
 {
-    public interface ICourier
+    public interface ICourier : IObservable //stage 5 
     {
         // Login by int ID
         UserRole Login(int id, string password);

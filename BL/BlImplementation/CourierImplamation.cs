@@ -1,9 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using BL.Helpers;
 using BlApi;
 using BO;
 using Helpers;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 public class CourierImplementation : ICourier
 {
@@ -78,4 +79,23 @@ public class CourierImplementation : ICourier
         CourierManager.ValidateCourierFormat(courier);
         CourierManager.AddCourier(courier);
     }
+    #region Stage 5 - Observer
+
+    public void AddObserver(Action listObserver) =>
+        CourierManager.Observers.AddListObserver(listObserver);//stage 5
+
+
+    public void AddObserver(int id, Action observer) =>
+        CourierManager.Observers.AddObserver(id, observer);//stage 5
+
+
+    public void RemoveObserver(Action listObserver) =>
+        CourierManager.Observers.RemoveListObserver(listObserver);//stage 5
+
+
+    public void RemoveObserver(int id, Action observer) =>
+        CourierManager.Observers.RemoveObserver(id, observer);//stage 5
+
+
+    #endregion
 }

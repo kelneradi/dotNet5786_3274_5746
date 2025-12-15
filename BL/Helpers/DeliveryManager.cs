@@ -7,6 +7,7 @@ namespace Helpers;
 
 internal static class DeliveryManager
 {
+    internal static ObserverManager Observers = new(); //  stage 5
     private static IDal s_dal = Factory.Get;
 
     internal static BO.Delivery ToBO(DO.Delivery deliveryDO)

@@ -8,7 +8,10 @@ namespace BL.Helpers
 {
     internal static class OrderManager
     {
+        internal static ObserverManager Observers = new(); // ⭐ stage 5
+
         private static readonly IDal _dal = DalApi.Factory.Get;
+
         internal static BO.Order ToBO(DO.Order o, List<BO.DeliveryPerOrderInList>? deliveries = null)
         {
             return new BO.Order
@@ -164,6 +167,7 @@ namespace BL.Helpers
                 {
                     DeliveryId = last?.Id,
                     OrderId = o.Id,
+                    CustomerName = o.CustomerName,
                     Type = (BO.OrderType)(int)o.Type,
                     AirDistance = airDistance,
                     OrderStatus = status,
@@ -257,6 +261,8 @@ namespace BL.Helpers
 
 
             _dal.Order.Create(ToDO(o));
+            Observers.NotifyListUpdated(); //stage 5
+
         }
 
 
@@ -267,6 +273,8 @@ namespace BL.Helpers
 
             o.CreatedAt = existing.CreatedAt;
             _dal.Order.Update(ToDO(o));
+            Observers.NotifyItemUpdated(o.Id);// stage 5
+            Observers.NotifyListUpdated();// stage 5
         }
         internal static void CancelOrder(int requesterId, int orderId)
         {
@@ -302,6 +310,8 @@ namespace BL.Helpers
                     CompletionType = DO.DeliveryCompletionType.Cancelled
                 });
             }
+            Observers.NotifyItemUpdated(orderId);// stage 5
+            Observers.NotifyListUpdated();// stage 5
         }
         internal static void DeleteOrder(int requesterId, int orderId)
         {
@@ -313,6 +323,9 @@ namespace BL.Helpers
                 throw new BO.InvalidInputException("Cannot delete an order that has deliveries.");
 
             _dal.Order.Delete(orderId);
+            Observers.NotifyItemUpdated(orderId);// stage 5
+            Observers.NotifyListUpdated();// stage 5
+           
         }
         internal static void CompleteDelivery(int requesterId, int courierId, int deliveryId)
         {
@@ -327,6 +340,11 @@ namespace BL.Helpers
                 EndDelivery = DateTime.Now,
                 CompletionType = DO.DeliveryCompletionType.Provided
             });
+            var orderId = d.OrderId;// stage 5
+
+            Observers.NotifyItemUpdated(orderId);// stage 5
+            Observers.NotifyListUpdated();// stage 5
+
         }
         internal static void SelectOrderForDelivery(int requesterId, int courierId, int orderId)
         {
@@ -347,6 +365,9 @@ namespace BL.Helpers
                 EndDelivery = null,
                 CompletionType = null
             });
+            Observers.NotifyItemUpdated(orderId);// stage 5
+            Observers.NotifyListUpdated();// stage 5
+
         }
         internal static IEnumerable<BO.ClosedDeliveryInList> GetClosedDeliveriesForCourier(
         int requesterId,
@@ -534,6 +555,8 @@ namespace BL.Helpers
                 _ => cfg.AvgSpeedWalk
             };
         }
+
+
 
     }
 }

@@ -3,7 +3,8 @@ using BO;
 
 namespace BlApi
 {
-    public interface IOrder
+
+    public interface IOrder : IObservable //stage 5 
     {
         int[] GetOrderSummary(int requesterId);
 
