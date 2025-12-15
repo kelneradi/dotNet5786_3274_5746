@@ -11,7 +11,7 @@ namespace BlApi
         void ResetDB();
         void InitializeDB();
         DateTime GetClock();
-        void ForwardClock(TimeSpan clock);
+        void ForwardClock(DateTime clock);
         BO.Config GetConfig();
         void SetConfig(BO.Config config);
 

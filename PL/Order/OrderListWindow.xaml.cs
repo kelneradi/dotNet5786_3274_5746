@@ -17,9 +17,9 @@ namespace PL.Order
     /// <summary>
     /// Interaction logic for Window1.xaml
     /// </summary>
-    public partial class Window1 : Window
+    public partial class OrderListWindow : Window
     {
-        public Window1()
+        public OrderListWindow()
         {
             InitializeComponent();
         }
