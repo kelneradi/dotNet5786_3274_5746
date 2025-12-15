@@ -1,42 +1,43 @@
-﻿using BO;
-using System.Collections.Generic;
-using static BO.DeliveryPerOrderInList;
+﻿using System.Collections.Generic;
+using BO;
 
-namespace BlApi;
-
-public interface IOrder
+namespace BlApi
 {
-    int[] GetOrderSummary(int requesterId);
+    public interface IOrder
+    {
+        int[] GetOrderSummary(int requesterId);
 
-    IEnumerable<OrderInList> GetOrderList(
-        int requesterId,
-        OrderInListProperty? filterBy = null,
-        object? filterValue = null,
-        OrderInListProperty? sortBy = null);
+        IEnumerable<OrderInList> GetOrderList(
+            int requesterId,
+            OrderInListProperty? filterBy = null,
+            object? filterValue = null,
+            OrderInListProperty? sortBy = null);
 
-    Order GetOrder(int requesterId, int orderId);
+        Order Read(int requesterId, int orderId);
 
-    void UpdateOrder(int requesterId, Order order);
+        IEnumerable<OrderInList> ReadAll(int requesterId);
 
-    void CancelOrder(int requesterId, int orderId);
+        Order GetOrder(int requesterId, int orderId);
 
-    void DeleteOrder(int requesterId, int orderId);
+        void UpdateOrder(int requesterId, Order order);
+        void CancelOrder(int requesterId, int orderId);
+        void DeleteOrder(int requesterId, int orderId);
+        void AddOrder(int requesterId, Order order);
 
-    void AddOrder(int requesterId, Order order);
+        void CompleteDelivery(int requesterId, int courierId, int deliveryId);
 
-    void CompleteDelivery(int requesterId, int courierId, int deliveryId);
+        void SelectOrderForDelivery(int requesterId, int courierId, int orderId);
 
-    void SelectOrderForDelivery(int requesterId, int courierId, int orderId);
+        IEnumerable<ClosedDeliveryInList> GetClosedDeliveriesForCourier(
+            int requesterId,
+            int courierId,
+            OrderType? orderTypeFilter = null,
+            ClosedDeliverySortBy? sortBy = null);
 
-    IEnumerable<ClosedDeliveryInList> GetClosedDeliveriesForCourier(
-        int requesterId,
-        int courierId,
-        OrderType? orderTypeFilter = null,
-        ClosedDeliverySortBy? sortBy = null);
-
-    IEnumerable<OpenOrderInList> GetOpenOrdersForCourier(
-        int requesterId,
-        int courierId,
-        OrderType? orderTypeFilter = null,
-        OpenOrderSortBy? sortBy = null);
+        IEnumerable<OpenOrderInList> GetOpenOrdersForCourier(
+            int requesterId,
+            int courierId,
+            OrderType? orderTypeFilter = null,
+            OpenOrderSortBy? sortBy = null);
+    }
 }

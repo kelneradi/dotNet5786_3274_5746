@@ -118,7 +118,7 @@ internal class Program
         Pause("Config updated.");
     }
 
-    // ===================== ORDER MENU =====================
+    // ORDER MENU
     static void OrderMenu()
     {
         while (true)
@@ -188,9 +188,19 @@ internal class Program
         }
 
         var list = bl.Orders.ReadAll(id);
+
         foreach (var o in list)
-            Console.WriteLine(o);
+        {
+            Console.WriteLine(
+                $"OrderId: {o.OrderId}, " +
+                $"Customer: {o.CustomerName}, " +
+                $"Status: {o.OrderStatus}, " +
+                $"Type: {o.Type}"
+            );
+        }
+
         Pause();
+
     }
 
     static void DoReadOrderDetails()
@@ -239,7 +249,7 @@ internal class Program
         Console.Write("New address: ");
         o.Address = Console.ReadLine()!;
 
-        bl.Orders.Update(requester, o);
+        bl.Orders.UpdateOrder(requester, o);
         Pause("Order updated.");
     }
 
@@ -279,7 +289,7 @@ internal class Program
             return;
         }
 
-        bl.Orders.Delete(requester, id);
+        bl.Orders.DeleteOrder(requester, id);
         Pause("Deleted.");
     }
 
@@ -292,18 +302,46 @@ internal class Program
             return;
         }
 
+        Console.WriteLine("Select order type:");
+        Console.WriteLine("1. Drinks");
+        Console.WriteLine("2. Sandwiches");
+        Console.WriteLine("3. Salads");
+        Console.WriteLine("4. Pastries");
+        Console.WriteLine("5. Desserts");
+        Console.Write("Choose: ");
+
+        if (!int.TryParse(Console.ReadLine(), out int typeChoice) ||
+            typeChoice < 1 || typeChoice > 5)
+        {
+            Pause("Invalid type.");
+            return;
+        }
+
+        BO.OrderType type = (BO.OrderType)(typeChoice - 1);
+
+        Console.Write("Customer name: ");
+        string name = Console.ReadLine()!;
+
+        Console.Write("Customer phone: ");
+        string phone = Console.ReadLine()!;
+
+        Console.Write("Address: ");
+        string address = Console.ReadLine()!;
+
         BO.Order o = new()
         {
-            Address = "Default",
-            CustomerName = "User",
-            CustomerPhone = "0500000000",
-            Type = BO.OrderType.Drinks,
-            CreatedAt = DateTime.Now
+            CustomerName = name,
+            CustomerPhone = phone,
+            Address = address,
+            CreatedAt = DateTime.Now,
+            Type = type
         };
 
-        bl.Orders.Create(requester, o);
+        bl.Orders.AddOrder(requester, o);
+
         Pause("Order added.");
     }
+
 
     static void DoSelectOrderForTreatment()
     {
@@ -389,7 +427,7 @@ internal class Program
         Pause();
     }
 
-    // ===================== COURIER MENU =====================
+    // COURIER MENU
     static void CourierMenu()
     {
         while (true)
@@ -424,7 +462,7 @@ internal class Program
         Console.Write("ID: ");
         if (!int.TryParse(Console.ReadLine(), out int id))
         {
-            Pause("Invalid.");
+            Pause("Invalid ID.");
             return;
         }
 
@@ -437,27 +475,49 @@ internal class Program
 
     static void DoCourierList()
     {
-        var list = bl.Couriers.ReadAll();
-        foreach (var c in list)
-            Console.WriteLine(c);
-        Pause();
-    }
-
-    static void DoCourierDetails()
-    {
-        Console.Write("Courier ID: ");
-        if (!int.TryParse(Console.ReadLine(), out int id))
+        Console.Write("Requester ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int requesterId))
         {
             Pause("Invalid ID.");
             return;
         }
 
-        var c = bl.Couriers.Read(id);
+        var list = bl.Couriers.ReadAll(requesterId);
+        foreach (var c in list)
+            Console.WriteLine(c);
+
+        Pause();
+    }
+
+    static void DoCourierDetails()
+    {
+        Console.Write("Requester ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int requesterId))
+        {
+            Pause("Invalid ID.");
+            return;
+        }
+
+        Console.Write("Courier ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int courierId))
+        {
+            Pause("Invalid courier ID.");
+            return;
+        }
+
+        var c = bl.Couriers.GetCourierDetails(requesterId, courierId);
         Pause(c.ToString()!);
     }
 
     static void DoAddCourier()
     {
+        Console.Write("Requester ID (admin): ");
+        if (!int.TryParse(Console.ReadLine(), out int requesterId))
+        {
+            Pause("Invalid ID.");
+            return;
+        }
+
         BO.Courier c = new()
         {
             Id = 999999999,
@@ -469,45 +529,60 @@ internal class Program
             Active = true
         };
 
-        bl.Couriers.Create(c);
+        bl.Couriers.AddCourier(requesterId, c);
         Pause("Courier added.");
     }
 
     static void DoUpdateCourier()
     {
-        Console.Write("Courier ID: ");
-        if (!int.TryParse(Console.ReadLine(), out int id))
+        Console.Write("Requester ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int requesterId))
         {
-            Pause("Invalid.");
+            Pause("Invalid ID.");
             return;
         }
 
-        var c = bl.Couriers.Read(id);
+        Console.Write("Courier ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int courierId))
+        {
+            Pause("Invalid courier ID.");
+            return;
+        }
+
+        var c = bl.Couriers.Read(requesterId, courierId);
         if (c == null)
         {
-            Pause("Not found.");
+            Pause("Courier not found.");
             return;
         }
 
         Console.Write("New phone: ");
         c.Phone = Console.ReadLine()!;
 
-        bl.Couriers.Update(c);
-        Pause("Updated.");
+        bl.Couriers.UpdateCourier(requesterId, c);
+        Pause("Courier updated.");
     }
 
     static void DoDeleteCourier()
     {
-        Console.Write("Courier ID: ");
-        if (!int.TryParse(Console.ReadLine(), out int id))
+        Console.Write("Requester ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int requesterId))
         {
             Pause("Invalid ID.");
             return;
         }
 
-        bl.Couriers.Delete(id);
-        Pause("Deleted.");
+        Console.Write("Courier ID: ");
+        if (!int.TryParse(Console.ReadLine(), out int courierId))
+        {
+            Pause("Invalid courier ID.");
+            return;
+        }
+
+        bl.Couriers.DeleteCourier(requesterId, courierId);
+        Pause("Courier deleted.");
     }
+
 
     static void Pause(string msg = "")
     {

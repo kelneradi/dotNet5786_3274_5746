@@ -206,7 +206,7 @@ public static class AdminManager //stage 4
             throw new BO.BLUnauthorizedException("Cannot perform the operation since Simulator is running");
     }
 
-    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                 
     public static void Start(int interval)
     {
         if (s_thread is null)
@@ -218,13 +218,13 @@ public static class AdminManager //stage 4
         }
     }
 
-    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                 
     public static void Stop()
     {
         if (s_thread is not null)
         {
             s_stop = true;
-            s_thread.Interrupt();
+            s_thread.Interrupt(); 
             s_thread.Name = "ClockRunner stopped";
             s_thread = null;
         }
@@ -250,12 +250,13 @@ public static class AdminManager //stage 4
         }
     }
 
-    internal static bool IsAdmin(string requesterId)
+    internal static bool IsAdmin(int requesterId)
     {
-        return requesterId == s_dal.Config.ManagerId.ToString();
+        return requesterId == s_dal.Config.ManagerId;
     }
 
 
-    #endregion Stage 7 base
+
+    #endregion Stage 7 base
 }
 

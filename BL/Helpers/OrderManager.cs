@@ -93,6 +93,9 @@ namespace BL.Helpers
 
         internal static int[] GetOrderSummary(int requesterId)
         {
+            if (!AdminManager.IsAdmin(requesterId))
+                throw new BO.BLUnauthorizedException("Only admin can view order summary.");
+
             var orders = _dal.Order.ReadAll().ToList();
 
             var statuses = Enum.GetValues(typeof(BO.OrderStatus)).Cast<BO.OrderStatus>().ToList();
@@ -122,7 +125,7 @@ namespace BL.Helpers
          object? filterValue,
          BO.OrderInListProperty? sortBy)
         {
-            if (!AdminManager.IsAdmin(requesterId.ToString()))
+            if (!AdminManager.IsAdmin(requesterId))
                 throw new BO.BLUnauthorizedException("Only admin can view all orders.");
 
             var cfg = AdminManager.GetConfig();
@@ -220,7 +223,7 @@ namespace BL.Helpers
         internal static BO.Order GetOrder(int requesterId, int orderId)
         {
             var o = _dal.Order.Read(orderId)
-                ?? throw new Exception("Order not found");
+                ?? throw new BO.BLNotFoundException($"Order {orderId} not found.");
 
             var del =
                 _dal.Delivery.ReadAll()
@@ -252,6 +255,7 @@ namespace BL.Helpers
             if (!IsValidPhone(o.CustomerPhone))
                 throw new BO.InvalidInputException("Invalid phone.");
 
+
             _dal.Order.Create(ToDO(o));
         }
 
@@ -259,17 +263,16 @@ namespace BL.Helpers
         internal static void UpdateOrder(int requesterId, BO.Order o)
         {
             var existing = _dal.Order.Read(o.Id)
-                ?? throw new Exception("Order not found");
+                ?? throw new BO.BLNotFoundException($"Order {o.Id} not found.");
 
             o.CreatedAt = existing.CreatedAt;
-
             _dal.Order.Update(ToDO(o));
         }
         internal static void CancelOrder(int requesterId, int orderId)
         {
-           
             var o = _dal.Order.Read(orderId)
-                ?? throw new Exception("Order not found");
+                ?? throw new BO.BLNotFoundException($"Order {orderId} not found.");
+
 
             var list = _dal.Delivery.ReadAll()
                 .Where(d => d.OrderId == orderId)
@@ -302,26 +305,22 @@ namespace BL.Helpers
         }
         internal static void DeleteOrder(int requesterId, int orderId)
         {
-            
             var order = _dal.Order.Read(orderId)
-                ?? throw new Exception("Order not found");
+                ?? throw new BO.BLNotFoundException($"Order {orderId} not found.");
 
-            
-            bool hasDeliveries = _dal.Delivery.ReadAll()
-                .Any(d => d.OrderId == orderId);
-
+            bool hasDeliveries = _dal.Delivery.ReadAll().Any(d => d.OrderId == orderId);
             if (hasDeliveries)
-                throw new Exception("Cannot delete an order that has deliveries");
+                throw new BO.InvalidInputException("Cannot delete an order that has deliveries.");
 
             _dal.Order.Delete(orderId);
         }
         internal static void CompleteDelivery(int requesterId, int courierId, int deliveryId)
         {
             var d = _dal.Delivery.Read(deliveryId)
-                ?? throw new Exception("Delivery not found");
+                ?? throw new BO.BLNotFoundException($"Delivery {deliveryId} not found.");
 
             if (d.CourierId != courierId)
-                throw new Exception("Not authorized");
+                throw new BO.BLUnauthorizedException("Courier is not authorized for this delivery.");
 
             _dal.Delivery.Update(d with
             {
@@ -332,13 +331,13 @@ namespace BL.Helpers
         internal static void SelectOrderForDelivery(int requesterId, int courierId, int orderId)
         {
             var o = _dal.Order.Read(orderId)
-                ?? throw new Exception("Order not found");
+                ?? throw new BO.BLNotFoundException($"Order {orderId} not found.");
 
             bool active = _dal.Delivery.ReadAll()
                 .Any(d => d.OrderId == orderId && d.EndDelivery == null);
 
             if (active)
-                throw new Exception("Order already active");
+                throw new BO.InvalidInputException("Order already has an active delivery.");
 
             _dal.Delivery.Create(new DO.Delivery
             {
@@ -350,21 +349,21 @@ namespace BL.Helpers
             });
         }
         internal static IEnumerable<BO.ClosedDeliveryInList> GetClosedDeliveriesForCourier(
-            int requesterId,
-            int courierId,
-            BO.OrderType? typeFilter,
-            BO.ClosedDeliverySortBy? sort)
+        int requesterId,
+        int courierId,
+        BO.OrderType? typeFilter,
+        BO.ClosedDeliverySortBy? sort)
         {
-            var deliveries =
-                _dal.Delivery.ReadAll()
-                    .Where(d => d.CourierId == courierId && d.EndDelivery != null)
-                    .ToList();
+            var deliveries = _dal.Delivery.ReadAll()
+                .Where(d => d.CourierId == courierId && d.EndDelivery != null)
+                .ToList();
 
             var orders = _dal.Order.ReadAll().ToList();
 
             var query =
                 from d in deliveries
                 join o in orders on d.OrderId equals o.Id
+                let airDistance = ComputeAirDistance(o)
                 select new BO.ClosedDeliveryInList
                 {
                     DeliveryId = d.Id,
@@ -372,8 +371,10 @@ namespace BL.Helpers
                     OrderType = (BO.OrderType)(int)o.Type,
                     Address = o.Address,
                     ShippingType = (BO.ShippingType)(int)d.ShippingType!,
-                    Distance = null,
-                    EndTime = (d.EndDelivery!.Value - d.StartDelivery),
+                    Distance = airDistance, 
+                    EndTime = d.EndDelivery.HasValue
+                        ? d.EndDelivery.Value - d.StartDelivery
+                        : TimeSpan.Zero,
                     CompletionType = (BO.DeliveryCompletionType?)d.CompletionType
                 };
 

@@ -1,52 +1,46 @@
-﻿using Helpers;
-using BO;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using BlApi;
+using BO;
+using Helpers;
 
 public class CourierImplementation : ICourier
 {
-
-    public Courier GetCourierDetails(string requesterId, string courierId)
-    {
-        CourierManager.ValidateRequester(requesterId, true);
-
-        if (!CourierManager.IsIsraeliValidId(courierId))
-            throw new BO.BLUnauthorizedException("Invalid courier id");
-
-        return CourierManager.GetCourier(courierId);
-    }
-
-    public void UpdateCourier(string requesterId, Courier courier)
-    {
-        CourierManager.ValidateRequester(requesterId, true);
-        CourierManager.ValidateCourierFormat(courier);
-        CourierManager.UpdateCourier(courier);
-    }
-
-    public void DeleteCourier(string requesterId, string courierId)
-    {
-        CourierManager.ValidateRequester(requesterId, true);
-
-        if (!CourierManager.IsIsraeliValidId(courierId))
-            throw new BO.BLUnauthorizedException("Invalid courier id");
-
-        CourierManager.DeleteCourier(courierId);
-    }
-
-    public void AddCourier(string requesterId, Courier courier)
-    {
-        CourierManager.ValidateRequester(requesterId, true);
-        CourierManager.ValidateCourierFormat(courier);
-        CourierManager.AddCourier(courier);
-    }
-    public BO.UserRole Login(string id, string password)
+    public UserRole Login(int id, string password)
     {
         return CourierManager.Login(id, password);
     }
 
-    public IEnumerable<CourierInList> GetCourierList(string requesterId, bool? isActiveFilter = null, CourierListSortBy? sortBy = null)
+    public Courier GetCourierDetails(int requesterId, int courierId)
     {
-        CourierManager.ValidateRequester(requesterId, true);
+        CourierManager.ValidateRequester(requesterId, mustBeAdmin: true);
+
+        if (!CourierManager.IsIsraeliValidId(courierId))
+            throw new BLUnauthorizedException("Invalid courier id");
+
+        return CourierManager.GetCourier(courierId);
+    }
+
+    public Courier? Read(int requesterId, int id)
+    {
+        
+        return CourierManager.GetCourier(id);
+    }
+
+    public IEnumerable<CourierInList> ReadAll(int requesterId)
+    {
+        CourierManager.ValidateRequester(requesterId, mustBeAdmin: true);
+
+        return CourierManager.GetAllCouriers();
+    }
+
+    public IEnumerable<CourierInList> GetCourierList(
+        int requesterId,
+        bool? isActiveFilter = null,
+        CourierListSortBy sortBy = CourierListSortBy.ById)
+    {
+        CourierManager.ValidateRequester(requesterId, mustBeAdmin: true);
 
         var list = CourierManager.GetAllCouriers();
 
@@ -55,22 +49,33 @@ public class CourierImplementation : ICourier
 
         return sortBy switch
         {
-            BO.CourierListSortBy.ByName => list.OrderBy(c => c.FullName),
-            BO.CourierListSortBy.ByActive => list.OrderBy(c => c.Active),
-            _ => list.OrderBy(c => c.Id)
+            CourierListSortBy.ByName   => list.OrderBy(c => c.FullName),
+            CourierListSortBy.ByActive => list.OrderBy(c => c.Active),
+            _                          => list.OrderBy(c => c.Id),
         };
     }
-    public Courier Read(string id) => CourierManager.GetCourier(id);
-    public IEnumerable<CourierInList> ReadAll(Func<CourierInList, bool>? filter = null)
+
+    public void UpdateCourier(int requesterId, Courier courier)
     {
-        var list = CourierManager.GetAllCouriers();
-
-        if (filter != null)
-            list = list.Where(filter);
-
-        return list;
+        CourierManager.ValidateRequester(requesterId, mustBeAdmin: true);
+        CourierManager.ValidateCourierFormat(courier);
+        CourierManager.UpdateCourier(courier);
     }
 
+    public void DeleteCourier(int requesterId, int courierId)
+    {
+        CourierManager.ValidateRequester(requesterId, mustBeAdmin: true);
+
+        if (!CourierManager.IsIsraeliValidId(courierId))
+            throw new BLUnauthorizedException("Invalid courier id");
+
+        CourierManager.DeleteCourier(courierId);
+    }
+
+    public void AddCourier(int requesterId, Courier courier)
+    {
+        CourierManager.ValidateRequester(requesterId, mustBeAdmin: true);
+        CourierManager.ValidateCourierFormat(courier);
+        CourierManager.AddCourier(courier);
+    }
 }
-
-

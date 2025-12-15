@@ -19,32 +19,33 @@ public static class Initialization
    // private static IConfig? s_configDal;
    private static IDal? s_dal;//Stage2
 
-    private record CourierSeed(string FullName, string Email);
+    private record CourierSeed(string FullName, string Email,int ID);
     private record Client(string FullName, string PhoneNumber);
     private record Address(string FullAddress, double Latitude, double Longitude);
 
     private static readonly CourierSeed[] s_courierProfiles =
         {
-        new("Amiad Cohen", "amiadcohen1@gmail.com"),
-        new("Barak Giladi", "barakgilad2@gmail.com"),
-        new("Carmel Tzarfati", "carmeltzar3@gmail.com"),
-        new("Daniel Shahar", "danielsha4@gmail.com"),
-        new("Efrat Maimon", "efratmaim5@gmail.com"),
-        new("Galia Ben-David", "galiaben6@gmail.com"),
-        new("Haim Revivo", "haimreviv7@gmail.com"),
-        new("Inbal Shmueli", "inbalshmu8@gmail.com"),
-        new("Kobi Amar", "kobiamar_9@gmail.com"),
-        new("Liron Peretz", "lironperez0@gmail.com"),
-        new("Maayan Alon", "maayanalon1@gmail.com"),
-        new("Netanel Vardi", "netanelvar2@gmail.com"),
-        new("Ofri Cohen", "ofricohen3@gmail.com"),
-        new("Paz Levin", "pazlevin_4@gmail.com"),
-        new("Rina Barak", "rinabarak_5@gmail.com"),
-        new("Shai Turgeman", "shaiturge6@gmail.com"),
-        new("Tamar Keren", "tamarkere7@gmail.com"),
-        new("Uriel Gal", "urielgal_8@gmail.com"),
-        new("Yael Harpaz", "yaelharpa9@gmail.com"),
-        new("Zeev Kaduri", "zeevkadu20@gmail.com")
+        new("Amiad Cohen", "amiadcohen1@gmail.com", 312548967),
+new("Barak Giladi", "barakgilad2@gmail.com", 329233274),
+new("Carmel Tzarfati", "carmeltzar3@gmail.com", 204586391),
+new("Daniel Shahar", "danielsha4@gmail.com", 318746259),
+new("Efrat Maimon", "efratmaim5@gmail.com", 275913684),
+new("Galia Ben-David", "galiaben6@gmail.com", 306482715),
+new("Haim Revivo", "haimreviv7@gmail.com", 298574163),
+new("Inbal Shmueli", "inbalshmu8@gmail.com", 341982576),
+new("Kobi Amar", "kobiamar_9@gmail.com", 287654931),
+new("Liron Peretz", "lironperez0@gmail.com", 319875246),
+new("Maayan Alon", "maayanalon1@gmail.com", 264913587),
+new("Netanel Vardi", "netanelvar2@gmail.com", 308746915),
+new("Ofri Cohen", "ofricohen3@gmail.com", 295837461),
+new("Paz Levin", "pazlevin_4@gmail.com", 327461598),
+new("Rina Barak", "rinabarak_5@gmail.com", 281964735),
+new("Shai Turgeman", "shaiturge6@gmail.com", 314759286),
+new("Tamar Keren", "tamarkere7@gmail.com", 269485317),
+new("Uriel Gal", "urielgal_8@gmail.com", 302916847),
+new("Yael Harpaz", "yaelharpa9@gmail.com", 289574613),
+new("Zeev Kaduri", "zeevkadu20@gmail.com", 336915284)
+
     };
 
     private static readonly Client[] s_customerDirectory =
@@ -254,7 +255,7 @@ public static class Initialization
     {
         var company = s_knownAddresses[0];
         s_dal!.Config.Clock = DateTime.Now;
-        s_dal.Config.ManagerId = 312548967;
+        s_dal.Config.ManagerId = 123456;
         s_dal.Config.ManagerPassword = "Sarona123";
         s_dal.Config.CompanyAddress = "מתחם שרונה, תל אביב-יפו";
         s_dal.Config.Latitude = 32.0688;
