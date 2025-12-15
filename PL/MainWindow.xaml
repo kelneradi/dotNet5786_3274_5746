@@ -5,7 +5,6 @@
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
    
 
-
         <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
