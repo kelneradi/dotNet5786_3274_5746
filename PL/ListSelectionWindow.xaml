@@ -7,6 +7,9 @@
         mc:Ignorable="d"
         Title="Window1" Height="450" Width="800">
     <Grid>
-        
+        <Button Content="Couriers list" HorizontalAlignment="Left" Margin="484,181,0,0" VerticalAlignment="Top" Height="101" Width="182" Click="btnCouriers_Click"/>
+        <Button Content="Orders list" HorizontalAlignment="Left" Margin="176,181,0,0" VerticalAlignment="Top" Height="101" Width="182" Click="btnOrders_Click"/>
+
+
     </Grid>
 </Window>

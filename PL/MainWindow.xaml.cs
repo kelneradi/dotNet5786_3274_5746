@@ -1,6 +1,5 @@
 ﻿using BlApi;
 using PL.Courier;
-using PL.Delivery;
 using PL.Order;
 using System;
 using System.Windows;
@@ -115,7 +114,9 @@ namespace PL
                 try
                 {
                     s_bl.Admin.InitializeDB();
-                    
+ 
+
+
                     MessageBox.Show("Database initialization completed successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 catch (Exception ex)
@@ -165,17 +166,7 @@ namespace PL
             
             switch (selectionWindow.SelectedListType)
             {
-                case ListType.Deliveries:
-                    try
-                    {
-                        
-                        new DeliveryListWindow().Show();
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show($"Could not open Deliveries List: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                    }
-                    break;
+                
 
                 case ListType.Orders:
                     try
