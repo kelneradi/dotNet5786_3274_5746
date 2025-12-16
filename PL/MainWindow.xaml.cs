@@ -86,6 +86,21 @@ namespace PL
             s_bl.Admin.RemoveClockObserver(ClockObserver);
             s_bl.Admin.RemoveConfigObserver(ConfigObserver);
         }
+        private void btnInitializeDataBase_Click(object sender, RoutedEventArgs e)
+        {
+            s_bl.Admin.InitializeDB();
+        }
+
+        private void btnResetDataBase_Click(object sender, RoutedEventArgs e)
+        {
+            s_bl.Admin.ResetDB();
+        }
+
+        private void btnShowLists_Click(object sender, RoutedEventArgs e)
+        {
+            new PL.Order.OrderListWindow().Show();
+            new PL.Courier.CourierListWindow().Show();
+        }
 
 
     }
