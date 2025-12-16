@@ -1,6 +1,5 @@
 ﻿using BlApi;
 using PL.Courier;
-using PL.Delivery;
 using PL.Order;
 using System;
 using System.Windows;
@@ -165,17 +164,7 @@ namespace PL
             
             switch (selectionWindow.SelectedListType)
             {
-                case ListType.Deliveries:
-                    try
-                    {
-                        
-                        new DeliveryListWindow().Show();
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show($"Could not open Deliveries List: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                    }
-                    break;
+                
 
                 case ListType.Orders:
                     try
