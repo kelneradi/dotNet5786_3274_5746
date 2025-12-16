@@ -1,27 +1,55 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
+using BlApi;
 
 namespace PL.Courier
 {
-    /// <summary>
-    /// Interaction logic for CourierListWindow.xaml
-    /// </summary>
     public partial class CourierListWindow : Window
     {
+        // BL access point
+        static readonly IBl s_bl = Factory.Get();
+
+        // DP list used as ItemsSource for the DataGrid
+        public IEnumerable<BO.CourierInList> CourierList
+        {
+            get => (IEnumerable<BO.CourierInList>)GetValue(CourierListProperty);
+            set => SetValue(CourierListProperty, value);
+        }
+
+        public static readonly DependencyProperty CourierListProperty =
+            DependencyProperty.Register(
+                "CourierList",
+                typeof(IEnumerable<BO.CourierInList>),
+                typeof(CourierListWindow),
+                new PropertyMetadata(null));
+
+        // Constructor: initializes UI components
         public CourierListWindow()
         {
             InitializeComponent();
+        }
+
+        // Loaded event: loads data and registers list observer
+        private void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            LoadCourierList();
+            s_bl.Couriers.AddObserver(LoadCourierList);
+        }
+
+        // Loads the list from BL and refreshes the DataGrid binding
+        private void LoadCourierList()
+        {
+            Dispatcher.Invoke(() =>
+            {
+                CourierList = s_bl.Couriers.ReadAll(0);
+            });
+        }
+
+        // Closed event: unregisters observer to avoid memory leaks
+        private void Window_Closed(object sender, EventArgs e)
+        {
+            s_bl.Couriers.RemoveObserver(LoadCourierList);
         }
     }
 }

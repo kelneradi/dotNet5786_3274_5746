@@ -10,10 +10,11 @@ namespace BlImplementation;
 
 internal class AdminImplementation : IAdmin
 {
-    public void ForwardClock(DateTime clock)
+    public void ForwardClock(TimeSpan clock)
     {
-        AdminManager.UpdateClock(clock);
+        AdminManager.UpdateClock(AdminManager.Now.Add(clock));
     }
+
 
     public DateTime GetClock() => AdminManager.Now;
 
