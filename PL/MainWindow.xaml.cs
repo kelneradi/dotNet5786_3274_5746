@@ -1,6 +1,11 @@
-﻿using System;
+﻿using BlApi;
+using PL.Courier;
+using PL.Delivery;
+using PL.Order;
+using System;
 using System.Windows;
-using BlApi;
+using System.Windows.Input;
+using static PL.Enums;
 
 
 namespace PL
@@ -81,27 +86,144 @@ namespace PL
             s_bl.Admin.ForwardClock(TimeSpan.FromDays(365));
         }
 
-        private void OnMainWindowClosed(object sender, EventArgs e)
+        private void Window_Closed(object sender, EventArgs e)
         {
             s_bl.Admin.RemoveClockObserver(ClockObserver);
             s_bl.Admin.RemoveConfigObserver(ConfigObserver);
         }
+        private void CloseAllChildWindows()
+        {
+            
+            foreach (Window window in Application.Current.Windows.Cast<Window>().ToList())
+            {
+                if (window != this)
+                {
+                    window.Close();
+                }
+            }
+        }
+
         private void btnInitializeDataBase_Click(object sender, RoutedEventArgs e)
         {
-            s_bl.Admin.InitializeDB();
+            
+            MessageBoxResult result = MessageBox.Show("Are you sure you want to initialize the database? This action will create initial data.",
+                                                      "Confirm Initialization", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (result == MessageBoxResult.Yes)
+            {
+                CloseAllChildWindows();
+                Mouse.OverrideCursor = Cursors.Wait; 
+                try
+                {
+                    s_bl.Admin.InitializeDB();
+                    
+                    MessageBox.Show("Database initialization completed successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                catch (Exception ex)
+                {
+                    
+                    MessageBox.Show($"Error initializing database: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                finally
+                {
+                    Mouse.OverrideCursor = null; 
+                }
+            }
         }
 
         private void btnResetDataBase_Click(object sender, RoutedEventArgs e)
         {
-            s_bl.Admin.ResetDB();
+            
+            MessageBoxResult result = MessageBox.Show("Are you sure you want to reset the database? This action will clear all data!",
+                                                      "Confirm Reset", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (result == MessageBoxResult.Yes)
+            {
+                CloseAllChildWindows();
+                Mouse.OverrideCursor = Cursors.Wait; 
+                try
+                {
+                    s_bl.Admin.ResetDB();
+                    
+                    MessageBox.Show("Database reset completed successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                catch (Exception ex)
+                {
+                    
+                    MessageBox.Show($"Error resetting database: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                finally
+                {
+                    Mouse.OverrideCursor = null; 
+                }
+            }
         }
-
         private void btnShowLists_Click(object sender, RoutedEventArgs e)
         {
-            new PL.Order.OrderListWindow().Show();
-            new PL.Courier.CourierListWindow().Show();
+            
+            ListSelectionWindow selectionWindow = new ListSelectionWindow();
+            selectionWindow.ShowDialog();
+
+            
+            switch (selectionWindow.SelectedListType)
+            {
+                case ListType.Deliveries:
+                    try
+                    {
+                        
+                        new DeliveryListWindow().Show();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"Could not open Deliveries List: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+                    break;
+
+                case ListType.Orders:
+                    try
+                    {
+                        
+                        new OrderListWindow().Show();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"Could not open Orders List: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+                    break;
+
+                case ListType.Couriers:
+                    try
+                    {
+                        
+                        new CourierListWindow().Show();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"Could not open Couriers List: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+                    break;
+
+                case ListType.None:
+                    
+                    break;
+
+                default:
+                    MessageBox.Show("Unexpected list selection value.", "System Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    break;
+            }
         }
 
+        private void btnUpdateConfig_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                s_bl.Admin.SetConfig(Configuration);
 
+                MessageBox.Show("Configuration values updated successfully.", "Configuration Update", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                
+                MessageBox.Show($"Error updating configuration: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
     }
 }
