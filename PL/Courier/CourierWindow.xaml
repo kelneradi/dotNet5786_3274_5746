@@ -2,9 +2,30 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:pl="clr-namespace:PL;assembly=PL"
-        Title="Courier Details" Height="600" Width="450">
+        Title="Courier Details" Height="650" Width="500"
+        DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
 
-    <Grid Margin="10">
+    <Window.Resources>
+        <Style TargetType="Label">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="6,4"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="6,4"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="6,4"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -19,60 +40,52 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
 
-        <Label Content="Courier ID:" Grid.Row="0" Grid.Column="0" Margin="3"/>
-        <TextBlock Text="{Binding CurrentCourier.Id}" Grid.Row="0" Grid.Column="1" Margin="5" VerticalAlignment="Center"/>
+        <Label Content="Courier ID:" Grid.Row="0" Grid.Column="0"/>
+        <TextBlock Text="{Binding CurrentCourier.Id}" Grid.Row="0" Grid.Column="1" Margin="10,0" VerticalAlignment="Center"/>
 
-        <Label Content="Full Name:" Grid.Row="1" Grid.Column="0" Margin="3"/>
-        <TextBox Grid.Row="1" Grid.Column="1" Margin="3" 
-                 Text="{Binding CurrentCourier.FullName, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
+        <Label Content="Full Name:" Grid.Row="1" Grid.Column="0"/>
+        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding CurrentCourier.FullName, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
 
-        <Label Content="Phone:" Grid.Row="2" Grid.Column="0" Margin="3"/>
-        <TextBox Grid.Row="2" Grid.Column="1" Margin="3" 
-                 Text="{Binding CurrentCourier.Phone, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
+        <Label Content="Phone:" Grid.Row="2" Grid.Column="0"/>
+        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding CurrentCourier.Phone, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
 
-        <Label Content="Email:" Grid.Row="3" Grid.Column="0" Margin="3"/>
-        <TextBox Grid.Row="3" Grid.Column="1" Margin="3" 
-                 Text="{Binding CurrentCourier.Mail, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
+        <Label Content="Email:" Grid.Row="3" Grid.Column="0"/>
+        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding CurrentCourier.Mail, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
 
-        <Label Content="Password:" Grid.Row="4" Grid.Column="0" Margin="3"/>
-        <TextBox Grid.Row="4" Grid.Column="1" Margin="3" 
-                 Text="{Binding CurrentCourier.Password, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
+        <Label Content="Password:" Grid.Row="4" Grid.Column="0"/>
+        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding CurrentCourier.Password, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
 
-        <Label Content="Is Active:" Grid.Row="5" Grid.Column="0" Margin="3"/>
-        <CheckBox Grid.Row="5" Grid.Column="1" Margin="5" VerticalAlignment="Center"
-                  IsChecked="{Binding CurrentCourier.Active, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
+        <Label Content="Is Active:" Grid.Row="5" Grid.Column="0"/>
+        <CheckBox Grid.Row="5" Grid.Column="1" IsChecked="{Binding CurrentCourier.Active, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
 
-        <Label Content="Shipping Type:" Grid.Row="6" Grid.Column="0" Margin="3"/>
-        <ComboBox Grid.Row="6" Grid.Column="1" Margin="3"
+        <Label Content="Shipping Type:" Grid.Row="6" Grid.Column="0"/>
+        <ComboBox Grid.Row="6" Grid.Column="1" 
                   ItemsSource="{Binding Source={StaticResource ShippingTypesCollectionKey}}"
                   SelectedValue="{Binding CurrentCourier.ShippingType, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
 
-        <Label Content="Max Distance:" Grid.Row="7" Grid.Column="0" Margin="3"/>
-        <TextBox Grid.Row="7" Grid.Column="1" Margin="3" 
-                 Text="{Binding CurrentCourier.MaximumPersonalDistanceForDelivery, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
+        <Label Content="Max Distance:" Grid.Row="7" Grid.Column="0"/>
+        <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding CurrentCourier.MaximumPersonalDistanceForDelivery, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
 
-        <Label Content="Start Work:" Grid.Row="8" Grid.Column="0" Margin="3"/>
-        <DatePicker Grid.Row="8" Grid.Column="1" Margin="3"
-                    SelectedDate="{Binding CurrentCourier.StartWork, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
+        <Label Content="Start Work:" Grid.Row="8" Grid.Column="0"/>
+        <DatePicker Grid.Row="8" Grid.Column="1" SelectedDate="{Binding CurrentCourier.StartWork, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
 
-        <Label Content="Role:" Grid.Row="9" Grid.Column="0" Margin="3"/>
-        <ComboBox Grid.Row="9" Grid.Column="1" Margin="3"
+        <Label Content="Role:" Grid.Row="9" Grid.Column="0"/>
+        <ComboBox Grid.Row="9" Grid.Column="1" 
                   ItemsSource="{Binding Source={StaticResource UserRoleCollectionKey}}"
                   SelectedValue="{Binding CurrentCourier.Role, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
 
-        <Label Content="Manager Status:" Grid.Row="10" Grid.Column="0" Margin="3"/>
-        <CheckBox Grid.Row="10" Grid.Column="1" Margin="5" IsEnabled="False"
-                  IsChecked="{Binding CurrentCourier.IsAdmin, Mode=OneWay}"/>
+        <Label Content="Manager Status:" Grid.Row="10" Grid.Column="0"/>
+        <CheckBox Grid.Row="10" Grid.Column="1" IsEnabled="False" IsChecked="{Binding CurrentCourier.IsAdmin, Mode=OneWay}"/>
 
-        <Label Content="Active Order ID:" Grid.Row="11" Grid.Column="0" Margin="3"/>
-        <TextBlock Text="{Binding CurrentCourier.CurrentOrder.OrderId, TargetNullValue='None'}" 
-                   Grid.Row="11" Grid.Column="1" Margin="5" VerticalAlignment="Center"/>
+        <Label Content="Active Order ID:" Grid.Row="11" Grid.Column="0"/>
+        <TextBlock Text="{Binding CurrentCourier.CurrentOrder.OrderId, TargetNullValue='None'}" Grid.Row="11" Grid.Column="1" Margin="10,0" VerticalAlignment="Center"/>
 
+        <Button Grid.Row="13" Grid.ColumnSpan="2"
+                HorizontalAlignment="Center" MinWidth="150" Height="35"
+                Content="{Binding ButtonText}"
+                Click="btnAddUpdate_Click"/>
     </Grid>
 </Window>
