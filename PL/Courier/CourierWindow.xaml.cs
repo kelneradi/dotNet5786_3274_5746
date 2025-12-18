@@ -1,34 +1,49 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
+﻿using System.Windows;
+using CourierBO = BO.Courier;
 
 namespace PL.Courier
 {
-    /// <summary>
-    /// Interaction logic for CourierWindow.xaml
-    /// </summary>
     public partial class CourierWindow : Window
     {
-        private int courierId;
-
-        public CourierWindow()
+        //  Dependency Property: CurrentCourier 
+        public CourierBO CurrentCourier
         {
-            InitializeComponent();
+            get => (CourierBO)GetValue(CurrentCourierProperty);
+            set => SetValue(CurrentCourierProperty, value);
         }
 
-        public CourierWindow(int courierId)
+        public static readonly DependencyProperty CurrentCourierProperty =
+            DependencyProperty.Register(
+                nameof(CurrentCourier),
+                typeof(CourierBO),
+                typeof(CourierWindow)
+            );
+
+        // Dependency Property: ButtonText 
+        public string ButtonText
         {
-            this.courierId = courierId;
+            get => (string)GetValue(ButtonTextProperty);
+            set => SetValue(ButtonTextProperty, value);
+        }
+
+        public static readonly DependencyProperty ButtonTextProperty =
+            DependencyProperty.Register(
+                nameof(ButtonText),
+                typeof(string),
+                typeof(CourierWindow)
+            );
+
+        public CourierWindow(int id = 0)
+        {
+            ButtonText = id == 0 ? "Add" : "Update";
+            InitializeComponent();
+
+            CurrentCourier = new CourierBO();
+        }
+
+        private void btnAddUpdate_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
         }
     }
 }
