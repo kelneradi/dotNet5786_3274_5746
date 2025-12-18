@@ -1,34 +1,52 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
+using BO;
+using BlApi;
 
 namespace PL.Courier
 {
-    /// <summary>
-    /// Interaction logic for CourierWindow.xaml
-    /// </summary>
     public partial class CourierWindow : Window
     {
-        private int courierId;
+        
+        static readonly IBl s_bl = Factory.Get();
 
-        public CourierWindow()
+        
+        public BO.Courier? CurrentCourier
         {
-            InitializeComponent();
+            get { return (BO.Courier?)GetValue(CurrentCourierProperty); }
+            set { SetValue(CurrentCourierProperty, value); }
         }
 
-        public CourierWindow(int courierId)
+        public static readonly DependencyProperty CurrentCourierProperty =
+            DependencyProperty.Register("CurrentCourier", typeof(BO.Courier), typeof(CourierWindow), new PropertyMetadata(null));
+
+        
+        public CourierWindow(int id = 0)
         {
-            this.courierId = courierId;
+            InitializeComponent();
+
+            try
+            {
+                CurrentCourier = (id != 0)
+                    ? s_bl.Couriers.Read(id,id)
+                    : new BO.Courier()
+                    {
+                        Id = 0,
+                        FullName = "",
+                        Phone = "",
+                        Mail = "",
+                        Active = true,
+                        Password = "",
+                        ShippingType = ShippingType.Foot,
+                        StartWork = DateTime.Now,
+                        Role = UserRole.Courier
+                    };
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading data: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                this.Close();
+            }
         }
     }
 }
