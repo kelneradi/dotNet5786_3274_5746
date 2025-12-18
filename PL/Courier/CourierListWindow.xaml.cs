@@ -1,7 +1,10 @@
-﻿using System;
+﻿using BlApi;
+using BO;
+using System;
 using System.Collections.Generic;
 using System.Windows;
-using BlApi;
+using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace PL.Courier
 {
@@ -24,20 +27,20 @@ namespace PL.Courier
                 typeof(CourierListWindow),
                 new PropertyMetadata(null));
 
-        // Constructor: initializes UI components
+       
         public CourierListWindow()
         {
             InitializeComponent();
         }
 
-        // Loaded event: loads data and registers list observer
+        
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             LoadCourierList();
             s_bl.Couriers.AddObserver(LoadCourierList);
         }
 
-        // Loads the list from BL and refreshes the DataGrid binding
+        
         private void LoadCourierList()
         {
             Dispatcher.Invoke(() =>
@@ -46,10 +49,35 @@ namespace PL.Courier
             });
         }
 
-        // Closed event: unregisters observer to avoid memory leaks
+        
         private void Window_Closed(object sender, EventArgs e)
         {
             s_bl.Couriers.RemoveObserver(LoadCourierList);
+        }
+        private void btnAddCourier_Click(object sender, RoutedEventArgs e)
+        {
+            new CourierWindow().ShowDialog();
+        }
+        private void CourierDataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            
+            if (sender is DataGrid dg && dg.SelectedItem is CourierInList selectedCourier)
+            {
+                try
+                {
+                    
+                    int courierId = selectedCourier.Id;
+
+                   
+                    
+                    new CourierWindow(courierId).Show();
+                }
+                catch (Exception ex)
+                {
+                    
+                    MessageBox.Show($"Error opening courier details: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
         }
     }
 }

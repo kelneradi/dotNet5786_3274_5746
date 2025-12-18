@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using BlApi;
 
@@ -7,10 +8,8 @@ namespace PL.Order
 {
     public partial class OrderListWindow : Window
     {
-        // BL access point (singleton factory)
         static readonly IBl s_bl = Factory.Get();
 
-        // DP list used as ItemsSource for the DataGrid
         public IEnumerable<BO.OrderInList> OrderList
         {
             get => (IEnumerable<BO.OrderInList>)GetValue(OrderListProperty);
@@ -18,27 +17,39 @@ namespace PL.Order
         }
 
         public static readonly DependencyProperty OrderListProperty =
-            DependencyProperty.Register(
-                "OrderList",
+            DependencyProperty.Register(nameof(OrderList),
                 typeof(IEnumerable<BO.OrderInList>),
-                typeof(OrderListWindow),
-                new PropertyMetadata(null));
+                typeof(OrderListWindow));
 
-        // Constructor: initializes UI components
+        public BO.OrderStatus? SelectedOrderStatus
+        {
+            get => (BO.OrderStatus?)GetValue(SelectedOrderStatusProperty);
+            set => SetValue(SelectedOrderStatusProperty, value);
+        }
+
+        public static readonly DependencyProperty SelectedOrderStatusProperty =
+            DependencyProperty.Register(nameof(SelectedOrderStatus),
+                typeof(BO.OrderStatus?),
+                typeof(OrderListWindow),
+                new PropertyMetadata(null, OnFilterChanged));
+
         public OrderListWindow()
         {
             InitializeComponent();
         }
 
-        // Loaded event: loads data and registers list observer
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            LoadOrderList();
-            s_bl.Orders.AddObserver(LoadOrderList);
+            LoadOrders();
+            s_bl.Orders.AddObserver(LoadOrders);
         }
 
-        // Loads the list from BL and refreshes the DataGrid binding
-        private void LoadOrderList()
+        private void Window_Closed(object sender, EventArgs e)
+        {
+            s_bl.Orders.RemoveObserver(LoadOrders);
+        }
+
+        private void LoadOrders()
         {
             Dispatcher.Invoke(() =>
             {
@@ -46,12 +57,19 @@ namespace PL.Order
             });
         }
 
-        /// Removes the observer when the window is closed.
-        private void Window_Closed(object sender, EventArgs e)
+        private static void OnFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            s_bl.Orders.RemoveObserver(LoadOrderList);
+            if (d is OrderListWindow window)
+                window.ApplyFilter();
         }
-        
 
+        private void ApplyFilter()
+        {
+            if (SelectedOrderStatus == null)
+                OrderList = s_bl.Orders.ReadAll(0);
+            else
+                OrderList = s_bl.Orders.ReadAll(0)
+                    .Where(o => o.OrderStatus == SelectedOrderStatus);
+        }
     }
 }

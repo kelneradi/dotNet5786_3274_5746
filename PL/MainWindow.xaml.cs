@@ -114,7 +114,9 @@ namespace PL
                 try
                 {
                     s_bl.Admin.InitializeDB();
-                    
+ 
+
+
                     MessageBox.Show("Database initialization completed successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 catch (Exception ex)
