@@ -2,6 +2,7 @@
 using BO;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -10,74 +11,114 @@ namespace PL.Courier
 {
     public partial class CourierListWindow : Window
     {
-        // BL access point
-        static readonly IBl s_bl = Factory.Get();
+        // Admin ID for permission validation
+        private readonly int _adminId;
 
-        // DP list used as ItemsSource for the DataGrid
-        public IEnumerable<BO.CourierInList> CourierList
+        // BL access
+        private static readonly IBl s_bl = Factory.Get();
+
+        // DataGrid ItemsSource
+        public IEnumerable<CourierInList> CourierList
         {
-            get => (IEnumerable<BO.CourierInList>)GetValue(CourierListProperty);
+            get => (IEnumerable<CourierInList>)GetValue(CourierListProperty);
             set => SetValue(CourierListProperty, value);
         }
 
         public static readonly DependencyProperty CourierListProperty =
             DependencyProperty.Register(
-                "CourierList",
-                typeof(IEnumerable<BO.CourierInList>),
+                nameof(CourierList),
+                typeof(IEnumerable<CourierInList>),
                 typeof(CourierListWindow),
                 new PropertyMetadata(null));
 
-       
-        public CourierListWindow()
+        // Constructor with adminId
+        public CourierListWindow(int adminId)
         {
             InitializeComponent();
+            _adminId = adminId;
         }
 
-        
+        // Load data and register observer
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             LoadCourierList();
             s_bl.Couriers.AddObserver(LoadCourierList);
         }
 
-        
+        // Read all couriers
         private void LoadCourierList()
         {
             Dispatcher.Invoke(() =>
             {
-                CourierList = s_bl.Couriers.ReadAll(0);
+                CourierList = s_bl.Couriers.ReadAll(_adminId);
             });
         }
 
-        
+        // Remove observer
         private void Window_Closed(object sender, EventArgs e)
         {
             s_bl.Couriers.RemoveObserver(LoadCourierList);
         }
+
+        // Open add courier window
         private void btnAddCourier_Click(object sender, RoutedEventArgs e)
         {
-            new CourierWindow().ShowDialog();
+            try
+            {
+                new CourierWindow(_adminId).ShowDialog();
+                LoadCourierList();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
+
+        // Open courier details on double click
         private void CourierDataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
-            
-            if (sender is DataGrid dg && dg.SelectedItem is CourierInList selectedCourier)
+            if (sender is DataGrid dg && dg.SelectedItem is CourierInList courier)
             {
                 try
                 {
-                    
-                    int courierId = selectedCourier.Id;
-
-                   
-                    
-                    new CourierWindow(courierId).Show();
+                    new CourierWindow(0).ShowDialog(); // 0 = Add
+                    LoadCourierList();
                 }
                 catch (Exception ex)
                 {
-                    
-                    MessageBox.Show($"Error opening courier details: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }
+        // Called when shipping type filter changes
+        private void CmbShippingTypeFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            LoadCourierList();
+        }
+
+        // Delete courier by ID
+        private void BtnDeleteCourier_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.Tag is int courierId)
+            {
+                try
+                {
+                    if (MessageBox.Show(
+                        $"Delete courier {courierId}?",
+                        "Confirm Delete",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning) == MessageBoxResult.Yes)
+                    {
+                        s_bl.Couriers.DeleteCourier(_adminId, courierId);
+                        LoadCourierList();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+        }
+
     }
 }

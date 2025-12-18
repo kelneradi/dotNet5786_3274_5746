@@ -1,22 +1,13 @@
 ﻿<Window x:Class="PL.Courier.CourierListWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        
-        xmlns:pl="clr-namespace:PL;assembly=PL" 
-        
+        xmlns:pl="clr-namespace:PL;assembly=PL"
         Title="Courier List"
         Height="500"
         Width="900"
-        
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}"
         Loaded="Window_Loaded"
         Closed="Window_Closed">
-
-   <!-- <Window.Resources>
-        <ObjectDataProvider x:Key="ShippingTypeSource"
-                            ObjectType="{x:Type pl:ShippingTypeSource}"
-                            MethodName="GetValues" />
-    </Window.Resources>-->
 
     <Grid Margin="10">
         <Grid.RowDefinitions>
@@ -24,31 +15,87 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
+        <!-- Filter section and Add button -->
         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-            <TextBlock Text="Filter By Shipping Type:"
-                       VerticalAlignment="Center"
+            <StackPanel Orientation="Horizontal" Margin="0,0,20,0">
+                <Label Content="Filter By Shipping Type:" 
+                       VerticalAlignment="Center" 
                        Margin="0,0,10,0"/>
-
-           <!-- <ComboBox Width="200"
-          ItemsSource="{StaticResource ShippingTypesCollectionKey}"
-                      
-                      IsEditable="False"
-                      
-                      SelectedItem="{Binding SelectedShippingTypeFilter, Mode=TwoWay}"/>-->
+                <ComboBox x:Name="cmbShippingTypeFilter" 
+                          Width="150" 
+                          SelectionChanged="CmbShippingTypeFilter_SelectionChanged">
+                    <ComboBoxItem Content="All" Tag="{x:Null}"/>
+                    <ComboBoxItem Content="Car" Tag="Car"/>
+                    <ComboBoxItem Content="Motorcycle" Tag="Motorcycle"/>
+                    <ComboBoxItem Content="Bike" Tag="Bike"/>
+                    <ComboBoxItem Content="Foot" Tag="Foot"/>
+                </ComboBox>
+            </StackPanel>
+            <Button Content="Add Courier" 
+                    Click="btnAddCourier_Click"
+                    Width="120" Height="30"
+                    HorizontalAlignment="Right"/>
         </StackPanel>
 
+        <!-- Couriers table -->
         <DataGrid Grid.Row="1"
                   ItemsSource="{Binding CourierList}"
                   AutoGenerateColumns="False"
                   IsReadOnly="True"
+                  CanUserAddRows="False"
+                  ScrollViewer.VerticalScrollBarVisibility="Auto"
                   MouseDoubleClick="CourierDataGrid_MouseDoubleClick">
+
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Courier ID" Binding="{Binding Id}"/>
-                <DataGridTextColumn Header="Full Name" Binding="{Binding FullName}"/>
-                <DataGridCheckBoxColumn Header="Active" Binding="{Binding Active}"/>
-                <DataGridTextColumn Header="Shipping Type" Binding="{Binding ShippingType}"/>
-                <DataGridTextColumn Header="Start Work" Binding="{Binding StartWork}"/>
-                <DataGridTextColumn Header="Order ID" Binding="{Binding CurrentOrderId}"/>
+
+                <!-- Courier unique ID -->
+                <DataGridTextColumn
+                    Header="Courier ID"
+                    Binding="{Binding Id}"
+                    Width="*" />
+
+                <!-- Courier full name -->
+                <DataGridTextColumn
+                    Header="Full Name"
+                    Binding="{Binding FullName}"
+                    Width="2*" />
+
+                <!-- Active / inactive status -->
+                <DataGridCheckBoxColumn
+                    Header="Active"
+                    Binding="{Binding Active}"
+                    Width="*" />
+
+                <!-- Delivery method -->
+                <DataGridTextColumn
+                    Header="Shipping Type"
+                    Binding="{Binding ShippingType}"
+                    Width="*" />
+
+                <!-- Work start time -->
+                <DataGridTextColumn
+                    Header="Start Work"
+                    Binding="{Binding StartWork, StringFormat=dd/MM/yyyy HH:mm}"
+                    Width="2*" />
+
+                <!-- Current order (if exists) -->
+                <DataGridTextColumn
+                    Header="Order ID"
+                    Binding="{Binding CurrentOrderId}"
+                    Width="*" />
+
+                <!-- Delete button column -->
+                <DataGridTemplateColumn Header="Actions" Width="Auto">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="Delete" 
+                                    Click="BtnDeleteCourier_Click"
+                                    Tag="{Binding Id}"
+                                    Padding="5,2"
+                                    Margin="2"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
 
             </DataGrid.Columns>
         </DataGrid>

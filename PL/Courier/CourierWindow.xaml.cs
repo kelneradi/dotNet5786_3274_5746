@@ -23,6 +23,7 @@ namespace PL.Courier
         
         public CourierWindow(int id = 0)
         {
+            ButtonText = id == 0 ? "Add" : "Update";
             InitializeComponent();
 
             try

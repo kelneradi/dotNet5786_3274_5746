@@ -31,11 +31,36 @@
 
             <Separator Grid.Row="1" VerticalAlignment="Top" Margin="20,0,20,0"/>
 
-            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,20">
-                <Button Content="Initialize Database" Click="btnInitializeDataBase_Click" Width="150" Height="40" Margin="15,0" />
-                <Button Content="Reset Database" Click="btnResetDataBase_Click" Width="150" Height="40" Margin="15,0" />
-                <Button Content="Show All Lists" Click="btnShowLists_Click" Width="150" Height="40" Margin="15,0"/>
+            <StackPanel Grid.Row="1"
+            Orientation="Horizontal"
+            HorizontalAlignment="Center"
+            Margin="0,20,0,20">
+
+                <Button Content="Initialize Database"
+            Click="btnInitializeDataBase_Click"
+            Width="150"
+            Height="40"
+            Margin="15,0" />
+
+                <Button Content="Reset Database"
+            Click="btnResetDataBase_Click"
+            Width="150"
+            Height="40"
+            Margin="15,0" />
+
+                <Button Content="Handle Orders"
+            Click="btnHandleOrders_Click"
+            Width="150"
+            Height="40"
+            Margin="15,0"/>
+
+                <Button Content="Handle Couriers"
+            Click="btnHandleCouriers_Click"
+            Width="150"
+            Height="40"
+            Margin="15,0"/>
             </StackPanel>
+
 
             <Separator Grid.Row="2" VerticalAlignment="Top" Margin="20,0,20,0"/>
 

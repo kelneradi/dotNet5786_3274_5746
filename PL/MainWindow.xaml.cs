@@ -157,50 +157,30 @@ namespace PL
                 }
             }
         }
-        private void btnShowLists_Click(object sender, RoutedEventArgs e)
+        private void btnHandleOrders_Click(object sender, RoutedEventArgs e)
         {
-            
-            ListSelectionWindow selectionWindow = new ListSelectionWindow();
-            selectionWindow.ShowDialog();
-
-            
-            switch (selectionWindow.SelectedListType)
+            try
             {
-                
-
-                case ListType.Orders:
-                    try
-                    {
-                        
-                        new OrderListWindow().Show();
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show($"Could not open Orders List: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                    }
-                    break;
-
-                case ListType.Couriers:
-                    try
-                    {
-                        
-                        new CourierListWindow().Show();
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show($"Could not open Couriers List: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                    }
-                    break;
-
-                case ListType.None:
-                    
-                    break;
-
-                default:
-                    MessageBox.Show("Unexpected list selection value.", "System Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                    break;
+                new OrderListWindow().Show();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Could not open Orders List: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
+
+        private void btnHandleCouriers_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                new CourierListWindow(Configuration.ManagerId).Show();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Could not open Couriers List: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
 
         private void btnUpdateConfig_Click(object sender, RoutedEventArgs e)
         {
