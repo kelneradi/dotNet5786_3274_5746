@@ -63,9 +63,10 @@
         <CheckBox Grid.Row="5" Grid.Column="1" IsChecked="{Binding CurrentCourier.Active, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
 
         <Label Content="Shipping Type:" Grid.Row="6" Grid.Column="0"/>
-        <ComboBox Grid.Row="6" Grid.Column="1" 
-                  ItemsSource="{Binding Source={StaticResource ShippingTypesCollectionKey}}"
-                  SelectedValue="{Binding CurrentCourier.ShippingType, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
+       
+        <ComboBox Grid.Row="6" Grid.Column="1"
+          ItemsSource="{Binding Source={StaticResource ShippingTypesCollectionKey}}"
+          SelectedValue="{Binding CurrentCourier.ShippingType, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
 
         <Label Content="Max Distance:" Grid.Row="7" Grid.Column="0"/>
         <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding CurrentCourier.MaximumPersonalDistanceForDelivery, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>

@@ -74,14 +74,14 @@ namespace PL.Courier
             }
         }
 
-        // Open courier details on double click
+        
         private void CourierDataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             if (sender is DataGrid dg && dg.SelectedItem is CourierInList courier)
             {
                 try
                 {
-                    new CourierWindow(0).ShowDialog(); // 0 = Add
+                    new CourierWindow(0).ShowDialog(); 
                     LoadCourierList();
                 }
                 catch (Exception ex)
@@ -118,7 +118,9 @@ namespace PL.Courier
                     MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
+            
         }
+        public BO.CourierInList? SelectedCourse { get; set; }
 
     }
 }
