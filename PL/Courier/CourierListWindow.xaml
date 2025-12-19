@@ -45,6 +45,7 @@
                   CanUserAddRows="False"
                   ScrollViewer.VerticalScrollBarVisibility="Auto"
                   MouseDoubleClick="CourierDataGrid_MouseDoubleClick">
+            
 
             <DataGrid.Columns>
 
@@ -69,7 +70,7 @@
                 <!-- Delivery method -->
                 <DataGridTextColumn
                     Header="Shipping Type"
-                    Binding="{Binding ShippingType}"
+                    Binding="{Binding ShippingTypeSource}"
                     Width="*" />
 
                 <!-- Work start time -->

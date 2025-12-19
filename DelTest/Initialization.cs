@@ -255,7 +255,7 @@ new("Zeev Kaduri", "zeevkadu20@gmail.com", 336915284)
     {
         var company = s_knownAddresses[0];
         s_dal!.Config.Clock = DateTime.Now;
-        s_dal.Config.ManagerId = 123456;
+        s_dal.Config.ManagerId = 12345674;
         s_dal.Config.ManagerPassword = "Sarona123";
         s_dal.Config.CompanyAddress = "מתחם שרונה, תל אביב-יפו";
         s_dal.Config.Latitude = 32.0688;

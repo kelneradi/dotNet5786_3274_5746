@@ -10,7 +10,7 @@ namespace PL
     {
         public enum ListType { None, Deliveries, Orders, Couriers }
     }
-    public static class ShippingTypeSource
+    public  class ShippingTypeSource
     {
         public static IEnumerable GetValues() =>
             Enum.GetValues(typeof(BO.ShippingType)).Cast<BO.ShippingType>();

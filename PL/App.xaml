@@ -1,19 +1,24 @@
 ﻿<Application x:Class="PL.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             
-             xmlns:pl="clr-namespace:PL;assembly=PL"
-             
+             xmlns:pl="clr-namespace:PL"
              StartupUri="MainWindow.xaml">
 
-    <!--<Application.Resources>
-
+    <Application.Resources>
         <ObjectDataProvider x:Key="ShippingTypesCollectionKey"
                             ObjectType="{x:Type pl:ShippingTypeSource}"
                             MethodName="GetValues" />
 
+        <ObjectDataProvider x:Key="UserRoleCollectionKey"
+                            ObjectType="{x:Type pl:UserRoleSource}"
+                            MethodName="GetValues" />
+
+        <ObjectDataProvider x:Key="CourierListSortByCollectionKey"
+                            ObjectType="{x:Type pl:CourierListSortBySource}"
+                            MethodName="GetValues" />
+
         <ObjectDataProvider x:Key="OrderStatusCollectionKey"
-                            ObjectType="{x:Type pl:OrderStatusSource}"
+                            ObjectType="{x:Type pl:OrderStatusCollection}"
                             MethodName="GetValues" />
 
         <ObjectDataProvider x:Key="DeliveryCompletionTypeCollectionKey"
@@ -28,14 +33,6 @@
                             ObjectType="{x:Type pl:ScheduleStatusSource}"
                             MethodName="GetValues" />
 
-        <ObjectDataProvider x:Key="UserRoleCollectionKey"
-                            ObjectType="{x:Type pl:UserRoleSource}"
-                            MethodName="GetValues" />
-
-        <ObjectDataProvider x:Key="CourierListSortByCollectionKey"
-                            ObjectType="{x:Type pl:CourierListSortBySource}"
-                            MethodName="GetValues" />
-
         <ObjectDataProvider x:Key="OrderInListPropertyCollectionKey"
                             ObjectType="{x:Type pl:OrderInListPropertySource}"
                             MethodName="GetValues" />
@@ -48,5 +45,5 @@
                             ObjectType="{x:Type pl:ClosedDeliverySortBySource}"
                             MethodName="GetValues" />
 
-    </Application.Resources>-->
+    </Application.Resources>
 </Application>
