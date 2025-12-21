@@ -6,7 +6,6 @@
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
 
     <Window.Resources>
-        <!-- DRY - עיצוב גורף -->
         <Style TargetType="Label">
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Margin" Value="6,4"/>
@@ -45,7 +44,21 @@
         </Grid.RowDefinitions>
 
         <Label Content="Courier ID:" Grid.Row="0" Grid.Column="0"/>
-        <TextBlock Text="{Binding CurrentCourier.Id}" Grid.Row="0" Grid.Column="1" Margin="10,0" VerticalAlignment="Center"/>
+
+        <TextBox Grid.Row="0" Grid.Column="1"
+         Text="{Binding CurrentCourier.Id, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+            <TextBox.Style>
+                <Style TargetType="TextBox">
+                    <Setter Property="IsReadOnly" Value="False"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ButtonText}" Value="Update">
+                            <Setter Property="IsReadOnly" Value="True"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBox.Style>
+        </TextBox>
+
 
         <Label Content="Full Name:" Grid.Row="1" Grid.Column="0"/>
         <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding CurrentCourier.FullName, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>

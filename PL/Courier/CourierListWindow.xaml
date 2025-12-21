@@ -40,6 +40,8 @@
         <!-- Couriers table -->
         <DataGrid Grid.Row="1"
                   ItemsSource="{Binding CourierList}"
+                  SelectedItem="{Binding SelectedCourier}"
+
                   AutoGenerateColumns="False"
                   IsReadOnly="True"
                   CanUserAddRows="False"

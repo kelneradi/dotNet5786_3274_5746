@@ -9,7 +9,7 @@ namespace PL.Courier
     {
         static readonly IBl s_bl = Factory.Get();
 
-        
+        private readonly int _managerId;      
         public BO.Courier? CurrentCourier
         {
             get => (BO.Courier?)GetValue(CurrentCourierProperty);
@@ -29,38 +29,42 @@ namespace PL.Courier
         public static readonly DependencyProperty ButtonTextProperty =
             DependencyProperty.Register(nameof(ButtonText), typeof(string), typeof(CourierWindow));
 
-        public CourierWindow(int id = 0)
-        {
+        public CourierWindow(int managerId, int courierId = 0)
+{
+
+
+          _managerId = managerId;
+
+           ButtonText = courierId == 0 ? "Add" : "Update";
+
             InitializeComponent();
-            
-            ButtonText = id == 0 ? "Add" : "Update";
 
             try
+           {
+           if (courierId != 0)
+           {
+            CurrentCourier = s_bl.Couriers.Read(managerId, courierId);
+           }
+           else
+           {
+            CurrentCourier = new BO.Courier
             {
-                if (id != 0)
-                {
-                    
-                    CurrentCourier = s_bl.Couriers.Read(id, id);
-                }
-                else
-                {
-                    
-                    CurrentCourier = new BO.Courier()
-                    {
-                        Id = 0,
-                        Active = true,
-                        StartWork = DateTime.Now,
-                        Role = UserRole.Courier,
-                        ShippingType = ShippingType.Foot
-                    };
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error loading data: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                this.Close();
-            }
+                Id = 0,
+                Active = true,
+                StartWork = DateTime.Now,
+                Role = UserRole.Courier,
+                ShippingType = ShippingType.Foot
+            };
         }
+    }
+    catch (Exception ex)
+    {
+        MessageBox.Show($"Error loading data: {ex.Message}", "Error",
+            MessageBoxButton.OK, MessageBoxImage.Error);
+        Close();
+    }
+}
+
         public BO.Config Configuration
         {
             get { return (BO.Config)GetValue(ConfigurationProperty); }
@@ -77,12 +81,12 @@ namespace PL.Courier
             {
                 if (ButtonText == "Add")
                 {
-                    s_bl.Couriers.AddCourier(Configuration.ManagerId,CurrentCourier!);
+                    s_bl.Couriers.AddCourier(_managerId, CurrentCourier!);
                     MessageBox.Show("Courier added successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 else
                 {
-                    s_bl.Couriers.UpdateCourier(Configuration.ManagerId, CurrentCourier!);
+                    s_bl.Couriers.UpdateCourier(_managerId, CurrentCourier!);
                     MessageBox.Show("Courier updated successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 this.Close(); 

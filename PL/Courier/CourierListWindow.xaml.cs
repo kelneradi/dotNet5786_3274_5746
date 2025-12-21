@@ -65,7 +65,8 @@ namespace PL.Courier
         {
             try
             {
-                new CourierWindow(_adminId).ShowDialog();
+                new CourierWindow(_adminId).ShowDialog(); // Add
+
                 LoadCourierList();
             }
             catch (Exception ex)
@@ -74,14 +75,14 @@ namespace PL.Courier
             }
         }
 
-        
+
         private void CourierDataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
-            if (sender is DataGrid dg && dg.SelectedItem is CourierInList courier)
+            if (SelectedCourier != null)
             {
                 try
                 {
-                    new CourierWindow(0).ShowDialog(); 
+                    new CourierWindow(_adminId, SelectedCourier.Id).ShowDialog();
                     LoadCourierList();
                 }
                 catch (Exception ex)
@@ -90,6 +91,8 @@ namespace PL.Courier
                 }
             }
         }
+
+
         // Called when shipping type filter changes
         private void CmbShippingTypeFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -120,7 +123,8 @@ namespace PL.Courier
             }
             
         }
-        public BO.CourierInList? SelectedCourse { get; set; }
+        public BO.CourierInList? SelectedCourier { get; set; }
+
 
     }
 }
