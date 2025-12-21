@@ -48,11 +48,20 @@ namespace PL.Courier
         // Read all couriers
         private void LoadCourierList()
         {
-            Dispatcher.Invoke(() =>
+            var list = s_bl.Couriers.ReadAll(_adminId);
+
+            if (cmbShippingTypeFilter.SelectedItem is ComboBoxItem item &&
+                item.Tag is string tag &&
+                Enum.TryParse<ShippingType>(tag, out var shippingType))
             {
-                CourierList = s_bl.Couriers.ReadAll(_adminId);
-            });
+                list = list.Where(c => c.ShippingType == shippingType);
+            }
+
+            CourierList = list;
         }
+
+
+
 
         // Remove observer
         private void Window_Closed(object sender, EventArgs e)
@@ -67,7 +76,7 @@ namespace PL.Courier
             {
                 new CourierWindow(_adminId).ShowDialog(); // Add
 
-                LoadCourierList();
+                
             }
             catch (Exception ex)
             {
@@ -83,7 +92,7 @@ namespace PL.Courier
                 try
                 {
                     new CourierWindow(_adminId, SelectedCourier.Id).ShowDialog();
-                    LoadCourierList();
+                    
                 }
                 catch (Exception ex)
                 {
@@ -113,7 +122,6 @@ namespace PL.Courier
                         MessageBoxImage.Warning) == MessageBoxResult.Yes)
                     {
                         s_bl.Couriers.DeleteCourier(_adminId, courierId);
-                        LoadCourierList();
                     }
                 }
                 catch (Exception ex)
@@ -123,6 +131,7 @@ namespace PL.Courier
             }
             
         }
+
         public BO.CourierInList? SelectedCourier { get; set; }
 
 
