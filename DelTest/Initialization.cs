@@ -347,7 +347,9 @@ new("Zeev Kaduri", "zeevkadu20@gmail.com", 336915284)
 
             DateTime createdAt = s_dal!.Config!.Clock
                 .AddDays(-s_random.Next(0, 90))
-                .AddHours(-s_random.Next(0, 12));
+                .AddHours(-s_random.Next(0, 48))
+                .AddMinutes(-s_random.Next(0, 60));
+
 
             var seededOrder = new Order(
                 Id: 0,
