@@ -23,5 +23,8 @@ namespace PL.Order
         {
             InitializeComponent();
         }
+        public BO.OrderInList? SelctedOrder { get; set; }
+
+
     }
 }

@@ -2,6 +2,7 @@
 using System.Windows;
 using BO;
 using BlApi;
+using Helpers;
 
 namespace PL.Courier
 {
@@ -28,11 +29,13 @@ namespace PL.Courier
 
         public static readonly DependencyProperty ButtonTextProperty =
             DependencyProperty.Register(nameof(ButtonText), typeof(string), typeof(CourierWindow));
-
+        
         public CourierWindow(int id = 0)
         {
             InitializeComponent();
             
+
+
             ButtonText = id == 0 ? "Add" : "Update";
 
             try
