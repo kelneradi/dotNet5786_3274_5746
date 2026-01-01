@@ -2,6 +2,9 @@
 <config>
 	<NextCourierId>1008</NextCourierId>
 	<NextDeliveryId>2000</NextDeliveryId>
-	<Clock>2025-01-01T00:24:00</Clock>
+	<Clock>2026-01-01T22:30:00</Clock>
 	<NextOrderId>1000</NextOrderId>
+	<ManagerId>12345674</ManagerId>
+	<ManagerPassword>Sarona123</ManagerPassword>
+	<MaxCompanyDeliveryDistance>50</MaxCompanyDeliveryDistance>
 </config>

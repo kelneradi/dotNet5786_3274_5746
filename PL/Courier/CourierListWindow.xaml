@@ -9,6 +9,72 @@
         Loaded="Window_Loaded"
         Closed="Window_Closed">
 
+    <Window.Resources>
+        
+        <SolidColorBrush x:Key="PrimaryColor" Color="#2C3E50"/>
+        <SolidColorBrush x:Key="AccentColor" Color="#3498DB"/>
+        <SolidColorBrush x:Key="DangerColor" Color="#E74C3C"/>
+        <SolidColorBrush x:Key="BackgroundColor" Color="#F4F6F7"/>
+
+        <!-- Label -->
+        <Style TargetType="Label">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryColor}"/>
+            <Setter Property="Margin" Value="6,4"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- TextBox -->
+        <Style TargetType="TextBox">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="Margin" Value="6,4"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <!-- ComboBox -->
+        <Style TargetType="ComboBox">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="Margin" Value="6,4"/>
+        </Style>
+
+        <!-- Button-->
+        <Style TargetType="Button">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="6"/>
+            <Setter Property="Background" Value="{StaticResource AccentColor}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        
+        <!--  DataGrid -->
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="RowBackground" Value="#F8F9F9"/>
+            <Setter Property="AlternatingRowBackground" Value="#ECF0F1"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <!--  Header -->
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="{StaticResource PrimaryColor}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="8"/>
+        </Style>
+
+
+    </Window.Resources>
+
+
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -21,7 +87,7 @@
                 <Label Content="Filter By Shipping Type:" 
                        VerticalAlignment="Center" 
                        Margin="0,0,10,0"/>
-                <ComboBox x:Name="cmbShippingTypeFilter" 
+                <ComboBox x:Name="cmbShippingTypeFilter"
                           Width="150" 
                           SelectionChanged="CmbShippingTypeFilter_SelectionChanged">
                     <ComboBoxItem Content="All" Tag="{x:Null}"/>
@@ -40,6 +106,8 @@
         <!-- Couriers table -->
         <DataGrid Grid.Row="1"
                   ItemsSource="{Binding CourierList}"
+                  SelectedItem="{Binding SelectedCourier}"
+
                   AutoGenerateColumns="False"
                   IsReadOnly="True"
                   CanUserAddRows="False"
@@ -89,11 +157,14 @@
                 <DataGridTemplateColumn Header="Actions" Width="Auto">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Button Content="Delete" 
-                                    Click="BtnDeleteCourier_Click"
-                                    Tag="{Binding Id}"
-                                    Padding="5,2"
-                                    Margin="2"/>
+                            <Button Content="Delete"
+                               Click="BtnDeleteCourier_Click"
+                               Tag="{Binding Id}"
+                               Padding="6,3"
+                               Margin="2"
+                               Background="{StaticResource DangerColor}"
+                               Foreground="White"/>
+
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
