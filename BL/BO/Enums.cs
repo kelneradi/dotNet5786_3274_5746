@@ -17,6 +17,14 @@ namespace BO
         RequesterNotFound,
         Failed
     }
+    public enum TimeUnit
+    {
+        Minute,
+        Hour,
+        Day,
+        Month,
+        Year
+    }
 
     public enum OrderType
     {
