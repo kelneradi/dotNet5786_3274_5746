@@ -70,7 +70,7 @@ namespace PL
 
                 if (config != null && enteredId == config.ManagerId && enteredPassword == config.ManagerPassword)
                 {
-                    new MainWindow().Show();
+                    new MainWindow1().Show();
                     this.Close();
                     return;
                 }

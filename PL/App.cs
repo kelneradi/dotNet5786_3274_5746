@@ -11,7 +11,8 @@ namespace PL
 
             Factory.Get().Admin.InitializeDB();
 
-            new Login().Show();
+            
         }
+
     }
 }

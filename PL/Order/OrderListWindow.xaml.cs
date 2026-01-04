@@ -6,8 +6,11 @@ using BlApi;
 
 namespace PL.Order
 {
+
     public partial class OrderListWindow : Window
     {
+        private const int ADMIN_ID = 12345674; /// זה לא טוב!!
+
         static readonly IBl s_bl = Factory.Get();
 
         public IEnumerable<BO.OrderInList> OrderList
@@ -51,11 +54,23 @@ namespace PL.Order
 
         private void LoadOrders()
         {
-            Dispatcher.Invoke(() =>
+            try
             {
-                OrderList = s_bl.Orders.ReadAll(0);
-            });
+                Dispatcher.Invoke(() =>
+                {
+                    OrderList = s_bl.Orders.ReadAll(ADMIN_ID);
+                });
+            }
+            catch (BO.BLUnauthorizedException)
+            {
+                MessageBox.Show(
+                    "You do not have permission to view the orders list.",
+                    "Access Denied",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
         }
+
 
         private static void OnFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
@@ -65,11 +80,24 @@ namespace PL.Order
 
         private void ApplyFilter()
         {
-            if (SelectedOrderStatus == null)
-                OrderList = s_bl.Orders.ReadAll(0);
-            else
-                OrderList = s_bl.Orders.ReadAll(0)
-                    .Where(o => o.OrderStatus == SelectedOrderStatus);
+            try
+            {
+                if (SelectedOrderStatus == null)
+                    OrderList = s_bl.Orders.ReadAll(ADMIN_ID);
+                else
+                    OrderList = s_bl.Orders.ReadAll(ADMIN_ID)
+                        .Where(o => o.OrderStatus == SelectedOrderStatus);
+            }
+            catch (BO.BLUnauthorizedException)
+            {
+                MessageBox.Show(
+                    "You do not have permission to filter the orders.",
+                    "Access Denied",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
         }
+
+
     }
 }

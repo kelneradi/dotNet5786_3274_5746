@@ -3,36 +3,91 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pl="clr-namespace:PL">
 
+
     <Application.Resources>
-        <ObjectDataProvider x:Key="ShippingTypesCollectionKey"
-                            ObjectType="{x:Type pl:ShippingTypeSource}"
-                            MethodName="GetValues" />
-        <ObjectDataProvider x:Key="UserRoleCollectionKey"
-                            ObjectType="{x:Type pl:UserRoleSource}"
-                            MethodName="GetValues" />
-        <ObjectDataProvider x:Key="CourierListSortByCollectionKey"
-                            ObjectType="{x:Type pl:CourierListSortBySource}"
-                            MethodName="GetValues" />
-        <ObjectDataProvider x:Key="OrderStatusCollectionKey"
-                            ObjectType="{x:Type pl:OrderStatusCollection}"
-                            MethodName="GetValues" />
-        <ObjectDataProvider x:Key="DeliveryCompletionTypeCollectionKey"
-                            ObjectType="{x:Type pl:DeliveryCompletionTypeSource}"
-                            MethodName="GetValues" />
-        <ObjectDataProvider x:Key="OrderTypeCollectionKey"
-                            ObjectType="{x:Type pl:OrderTypeSource}"
-                            MethodName="GetValues" />
-        <ObjectDataProvider x:Key="ScheduleStatusCollectionKey"
-                            ObjectType="{x:Type pl:ScheduleStatusSource}"
-                            MethodName="GetValues" />
-        <ObjectDataProvider x:Key="OrderInListPropertyCollectionKey"
-                            ObjectType="{x:Type pl:OrderInListPropertySource}"
-                            MethodName="GetValues" />
-        <ObjectDataProvider x:Key="OpenOrderSortByCollectionKey"
-                            ObjectType="{x:Type pl:OpenOrderSortBySource}"
-                            MethodName="GetValues" />
-        <ObjectDataProvider x:Key="ClosedDeliverySortByCollectionKey"
-                            ObjectType="{x:Type pl:ClosedDeliverySortBySource}"
-                            MethodName="GetValues" />
+        <ObjectDataProvider x:Key="ShippingTypesCollectionKey" ObjectType="{x:Type pl:ShippingTypeSource}" MethodName="GetValues" />
+        <ObjectDataProvider x:Key="UserRoleCollectionKey" ObjectType="{x:Type pl:UserRoleSource}" MethodName="GetValues" />
+        <ObjectDataProvider x:Key="CourierListSortByCollectionKey" ObjectType="{x:Type pl:CourierListSortBySource}" MethodName="GetValues" />
+        <ObjectDataProvider x:Key="OrderStatusCollectionKey" ObjectType="{x:Type pl:OrderStatusCollection}" MethodName="GetValues" />
+        <ObjectDataProvider x:Key="DeliveryCompletionTypeCollectionKey" ObjectType="{x:Type pl:DeliveryCompletionTypeSource}" MethodName="GetValues" />
+        <ObjectDataProvider x:Key="OrderTypeCollectionKey" ObjectType="{x:Type pl:OrderTypeSource}" MethodName="GetValues" />
+        <ObjectDataProvider x:Key="ScheduleStatusCollectionKey" ObjectType="{x:Type pl:ScheduleStatusSource}" MethodName="GetValues" />
+        <ObjectDataProvider x:Key="OrderInListPropertyCollectionKey" ObjectType="{x:Type pl:OrderInListPropertySource}" MethodName="GetValues" />
+        <ObjectDataProvider x:Key="OpenOrderSortByCollectionKey" ObjectType="{x:Type pl:OpenOrderSortBySource}" MethodName="GetValues" />
+        <ObjectDataProvider x:Key="ClosedDeliverySortByCollectionKey" ObjectType="{x:Type pl:ClosedDeliverySortBySource}" MethodName="GetValues" />
+
+        <LinearGradientBrush x:Key="MainCoffeeBackground" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#FF1A120B" Offset="0"/>
+            <GradientStop Color="#FF3C2A21" Offset="1"/>
+        </LinearGradientBrush>
+
+        <SolidColorBrush x:Key="CoffeeGold" Color="#D4A373"/>
+        <SolidColorBrush x:Key="CoffeeCream" Color="#FAEDCD"/>
+        <SolidColorBrush x:Key="CoffeeAccent" Color="#B86B4B"/>
+
+        <Style x:Key="ModernCoffeeButton" TargetType="Button">
+            <Setter Property="Height" Value="52"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" CornerRadius="26" Background="{StaticResource CoffeeAccent}">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.45"/>
+                            </Border.Effect>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#A05A3D"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CoffeeSecondaryButton" TargetType="Button">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="{StaticResource CoffeeCream}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" CornerRadius="19" BorderThickness="1" BorderBrush="{StaticResource CoffeeGold}" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#20FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="RowHeight" Value="50"/>
+            <Setter Property="GridLinesVisibility" Value="None"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="RowBackground" Value="#15FFFFFF"/>
+            <Setter Property="AlternatingRowBackground" Value="#25FFFFFF"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource CoffeeGold}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="10"/>
+        </Style>
+
     </Application.Resources>
 </Application>

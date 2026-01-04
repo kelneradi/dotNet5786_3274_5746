@@ -13,13 +13,13 @@ public static class Initialization
 {
     private static readonly Random s_random = new();
 
-   // private static ICourier? s_courierDal;
-   // private static IDelivery? s_deliveryDal;
-   // private static IOrder? s_orderDal;
-   // private static IConfig? s_configDal;
-   private static IDal? s_dal;//Stage2
+    // private static ICourier? s_courierDal;
+    // private static IDelivery? s_deliveryDal;
+    // private static IOrder? s_orderDal;
+    // private static IConfig? s_configDal;
+    private static IDal? s_dal;//Stage2
 
-    private record CourierSeed(string FullName, string Email,int ID);
+    private record CourierSeed(string FullName, string Email, int ID);
     private record Client(string FullName, string PhoneNumber);
     private record Address(string FullAddress, double Latitude, double Longitude);
 
@@ -228,7 +228,7 @@ new("Zeev Kaduri", "zeevkadu20@gmail.com", 336915284)
         PopulateCouriers();
         PopulateOrders();
     }
-   
+
 
     //private static void AttachDalObjects(IDal dal) {
     //    //s_courierDal = courierDal ?? throw new NullReferenceException("DAL object can not be null!");
@@ -236,9 +236,9 @@ new("Zeev Kaduri", "zeevkadu20@gmail.com", 336915284)
     //   // s_deliveryDal = deliveryDal ?? throw new NullReferenceException("DAL object can not be null!");
     //   // s_configDal = configDal ?? throw new NullReferenceException("DAL object can not be null!");
     //    s_dal = dal ?? throw new NullReferenceException("DAL object can not be null!");//Stage 2
-    
 
-    
+
+
 
 
 
@@ -347,7 +347,9 @@ new("Zeev Kaduri", "zeevkadu20@gmail.com", 336915284)
 
             DateTime createdAt = s_dal!.Config!.Clock
                 .AddDays(-s_random.Next(0, 90))
-                .AddHours(-s_random.Next(0, 12));
+                .AddHours(-s_random.Next(0, 48))
+                .AddMinutes(-s_random.Next(0, 60));
+
 
             var seededOrder = new Order(
                 Id: 0,
