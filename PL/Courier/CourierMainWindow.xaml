@@ -79,10 +79,14 @@
                     <TextBlock Text="No active delivery"
                                Foreground="Gray"
                                FontStyle="Italic"
-                               Visibility="{Binding CurrentCourier.CurrentOrder, Converter={StaticResource NullToVisibilityConverter}}"/>
+                                Visibility="{Binding CurrentCourier.CurrentOrder,
+                                Converter={StaticResource NullToVisibilityConverter}}" />
 
                     <!-- If has order -->
-                    <StackPanel DataContext="{Binding CurrentCourier.CurrentOrder}">
+                    <StackPanel DataContext="{Binding CurrentCourier.CurrentOrder}"
+            Visibility="{Binding CurrentCourier.CurrentOrder,
+                         Converter={StaticResource NullToVisibilityConverter},
+                         ConverterParameter=Invert}">
                         <Label Content="{Binding OrderId, StringFormat='Order #{0}'}"/>
                         <TextBlock Text="{Binding CustomerName}"/>
                         <TextBlock Text="{Binding ScheduleStatus}"/>

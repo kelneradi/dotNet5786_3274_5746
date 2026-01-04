@@ -70,8 +70,12 @@ namespace PL
 
                 if (config != null && enteredId == config.ManagerId && enteredPassword == config.ManagerPassword)
                 {
-                    new MainWindow().Show();
+                    var main = new MainWindow();
+                    Application.Current.MainWindow = main;
+                    main.Show();
                     this.Close();
+
+
                     return;
                 }
 
@@ -84,7 +88,9 @@ namespace PL
 
                 if (courier != null)
                 {
-                    new CourierWindow(courier.Id).Show();
+                    var courierWindow = new CourierWindow(courier.Id);
+                    Application.Current.MainWindow = courierWindow;
+                    courierWindow.Show();
                     this.Close();
                 }
                 else

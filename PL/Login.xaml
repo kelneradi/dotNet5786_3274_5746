@@ -19,9 +19,9 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
-                        <Border Background="{TemplateBinding Background}" 
-                                CornerRadius="12" 
-                                BorderThickness="1" 
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="12"
+                                BorderThickness="1"
                                 BorderBrush="{TemplateBinding BorderBrush}">
                             <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="5,0"/>
                         </Border>
@@ -38,9 +38,9 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="PasswordBox">
-                        <Border Background="{TemplateBinding Background}" 
-                                CornerRadius="12" 
-                                BorderThickness="1" 
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="12"
+                                BorderThickness="1"
                                 BorderBrush="{TemplateBinding BorderBrush}">
                             <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="5,0"/>
                         </Border>
@@ -74,7 +74,7 @@
 
     <Border CornerRadius="30" ClipToBounds="True">
         <Grid>
-            <Image Source="C:\Users\kelne\OneDrive\Desktop\download (1).jfif" Stretch="UniformToFill"/>
+            <Image Source="C:\Users\efrat\Downloads\Gemini_Generated_Image_bsyzelbsyzelbsyz.png" Stretch="UniformToFill"/>
 
             <Border Background="#60000000"/>
 
@@ -118,18 +118,18 @@
                     <Label Content="Password" Foreground="White" FontSize="12" Margin="0,15,0,0"/>
                     <PasswordBox x:Name="txtPassword" Style="{StaticResource ModernPasswordBox}" Height="45" Margin="0,5"/>
 
-                    <Button Content="Login" 
-                            Style="{StaticResource CoffeeButtonStyle}" 
-                            Height="50" Width="220" 
-                            Margin="0,45,0,0" 
+                    <Button Content="Login"
+                            Style="{StaticResource CoffeeButtonStyle}"
+                            Height="50" Width="220"
+                            Margin="0,45,0,0"
                             Click="LoginButton_Click"/>
 
-                    <Button Content="Exit App" 
-                            Style="{StaticResource CoffeeButtonStyle}" 
-                            Background="#FF5D4037" 
-                            Height="40" Width="160" 
-                            FontSize="14" 
-                            Margin="0,15,0,0" 
+                    <Button Content="Exit App"
+                            Style="{StaticResource CoffeeButtonStyle}"
+                            Background="#FF5D4037"
+                            Height="40" Width="160"
+                            FontSize="14"
+                            Margin="0,15,0,0"
                             Click="Exit_Click"/>
                 </StackPanel>
             </Border>

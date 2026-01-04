@@ -7,10 +7,18 @@ namespace PL.Converters
 {
     public class NullToVisibilityConverter : IValueConverter
     {
+        // parameter="Invert" => null -> Collapsed, not null -> Visible
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-            => value == null ? Visibility.Visible : Visibility.Collapsed;
+        {
+            bool invert = (parameter as string)?.Equals("Invert", StringComparison.OrdinalIgnoreCase) == true;
+            bool isNull = value is null;
 
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-            => throw new NotImplementedException();
+            if (invert) isNull = !isNull;
+
+            return isNull ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+            throw new NotImplementedException();
     }
 }
