@@ -6,7 +6,7 @@ namespace BO
     public class Config
     {
 
-        public int ManagerId { get; set; }
+    public int ManagerId { get; set; }
 
     public string ManagerPassword { get; set; } = string.Empty;
 
