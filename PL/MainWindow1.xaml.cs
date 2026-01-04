@@ -62,28 +62,29 @@ namespace PL
 
         private void btnAddOneMinute_Click(object sender, RoutedEventArgs e)
         {
-            s_bl.Admin.ForwardClock(TimeSpan.FromMinutes(1));
+            s_bl.Admin.ForwardClock(BO.TimeUnit.Minute);
         }
 
         private void btnAddOneHour_Click(object sender, RoutedEventArgs e)
         {
-            s_bl.Admin.ForwardClock(TimeSpan.FromHours(1));
+            s_bl.Admin.ForwardClock(BO.TimeUnit.Hour);
         }
 
         private void btnAddOneDay_Click(object sender, RoutedEventArgs e)
         {
-            s_bl.Admin.ForwardClock(TimeSpan.FromDays(1));
+            s_bl.Admin.ForwardClock(BO.TimeUnit.Day);
         }
 
         private void btnAddOneMonth_Click(object sender, RoutedEventArgs e)
         {
-            s_bl.Admin.ForwardClock(TimeSpan.FromDays(30));
+            s_bl.Admin.ForwardClock(BO.TimeUnit.Month);
         }
 
         private void btnAddOneYear_Click(object sender, RoutedEventArgs e)
         {
-            s_bl.Admin.ForwardClock(TimeSpan.FromDays(365));
+            s_bl.Admin.ForwardClock(BO.TimeUnit.Year);
         }
+
 
         private void Window_Closed(object sender, EventArgs e)
         {

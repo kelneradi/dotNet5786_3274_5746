@@ -4,60 +4,50 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="Order Details" Height="650" Width="550"
-        WindowStartupLocation="CenterScreen">
+        Title="Order"
+        Height="450"
+        Width="500"
+        DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid Margin="25">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
 
-            <TextBlock Text="ORDER DETAILS" Grid.Row="0" Grid.ColumnSpan="2" 
-                       FontSize="20" FontWeight="Bold" Margin="0,0,0,15" HorizontalAlignment="Center"/>
+        <!-- Customer Name -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,10">
+            <TextBlock Text="Customer Name"/>
+            <TextBox Text="{Binding Order.CustomerName}"/>
+        </StackPanel>
 
-            <Label Content="Order ID:" Grid.Row="1" Grid.Column="0" Margin="5"/>
-            <TextBlock Text="{Binding ID}" Grid.Row="1" Grid.Column="1" Margin="5" FontWeight="SemiBold"/>
+        <!-- Phone -->
+        <StackPanel Grid.Row="1" Margin="0,0,0,10">
+            <TextBlock Text="Customer Phone"/>
+            <TextBox Text="{Binding Order.CustomerPhone}"/>
+        </StackPanel>
 
-            <Label Content="Order Date:" Grid.Row="2" Grid.Column="0" Margin="5"/>
-            <TextBlock Text="{Binding OrderDate, StringFormat='dd/MM/yyyy HH:mm'}" Grid.Row="2" Grid.Column="1" Margin="5"/>
+        <!-- Address -->
+        <StackPanel Grid.Row="2" Margin="0,0,0,10">
+            <TextBlock Text="Address"/>
+            <TextBox Text="{Binding Order.Address}"/>
+        </StackPanel>
 
-            <Label Content="Status:" Grid.Row="3" Grid.Column="0" Margin="5"/>
-            <TextBlock Text="{Binding Status}" Grid.Row="3" Grid.Column="1" Margin="5"/>
+        <!-- Order Type -->
+        <StackPanel Grid.Row="3" Margin="0,0,0,10">
+            <TextBlock Text="Order Type"/>
+           <ComboBox ItemsSource="{Binding OrderTypes}"
+          SelectedItem="{Binding Order.Type}"
+          Height="25"/>
+        </StackPanel>
 
-            <Label Content="Shipping Type:" Grid.Row="4" Grid.Column="0" Margin="5" FontWeight="Bold"/>
-            <TextBlock Text="{Binding ShippingType}" Grid.Row="4" Grid.Column="1" Margin="5"/>
-
-            <Label Content="Customer Name:" Grid.Row="5" Grid.Column="0" Margin="5"/>
-            <TextBox Text="{Binding CustomerName}" Grid.Row="5" Grid.Column="1" Margin="5"/>
-
-            <Label Content="Delivery Address:" Grid.Row="6" Grid.Column="0" Margin="5"/>
-            <TextBox Text="{Binding DeliveryAddress}" Grid.Row="6" Grid.Column="1" Margin="5"/>
-
-            <Label Content="Total Price:" Grid.Row="8" Grid.Column="0" Margin="5" FontWeight="Bold"/>
-            <TextBlock Text="{Binding TotalPrice, StringFormat=C2}" Grid.Row="8" Grid.Column="1" Margin="5" Foreground="DarkGreen" FontWeight="Bold"/>
-
-            <TextBlock Text="Items in Order:" Grid.Row="9" Grid.ColumnSpan="2" FontWeight="SemiBold" Margin="0,15,0,5"/>
-
-            <DataGrid Grid.Row="10" Grid.ColumnSpan="2" ItemsSource="{Binding ItemsList}" 
-                      AutoGenerateColumns="True" IsReadOnly="True" Height="150" Margin="0,5,0,15"/>
-
-            
-
-        </Grid>
-    </ScrollViewer>
+        <!-- Save -->
+        <Button Grid.Row="4"
+                Content="Save"
+                Height="35"
+                Click="Save_Click"/>
+    </Grid>
 </Window>

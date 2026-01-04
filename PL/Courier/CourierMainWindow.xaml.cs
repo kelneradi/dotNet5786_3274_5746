@@ -1,23 +1,27 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 using System.Windows;
 using BO;
 using PL.Order;
 
 namespace PL.Courier;
 
-/// <summary>
-/// Interaction logic for CourierMainWindow.xaml
-/// </summary>
-public partial class CourierMainWindow : Window
-{
+    /// <summary>
+    /// Interaction logic for CourierMainWindow.xaml
+    /// </summary>
+    public partial class CourierMainWindow : Window
+    {
     private static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
 
     private int courierId;
     private int askerId;
 
     public CourierMainWindow(int corierId, int askerId)
-    {
-        InitializeComponent();
+        {
+            InitializeComponent();
         DataContext = this;
         this.courierId = corierId;
         this.askerId = askerId;

@@ -156,6 +156,20 @@ public static class AdminManager //stage 4
         if (configChanged) // stage 5
             ConfigUpdatedObservers?.Invoke(); // stage 5
     }
+    public static void ForwardClock(BO.TimeUnit unit)
+    {
+        DateTime newTime = unit switch
+        {
+            BO.TimeUnit.Minute => Now.AddMinutes(1),
+            BO.TimeUnit.Hour => Now.AddHours(1),
+            BO.TimeUnit.Day => Now.AddDays(1),
+            BO.TimeUnit.Month => Now.AddMonths(1),
+            BO.TimeUnit.Year => Now.AddYears(1),
+            _ => Now
+        };
+
+        UpdateClock(newTime);
+    }
 
     public static void ResetDB() //stage 4-7
     {
@@ -176,6 +190,7 @@ public static class AdminManager //stage 4
             AdminManager.SetConfig(AdminManager.GetConfig()); //stage 5 - needed for update the PL
         }
     }
+
 
     #endregion Stage 4-7
 
