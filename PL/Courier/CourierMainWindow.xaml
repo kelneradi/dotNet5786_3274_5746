@@ -4,6 +4,7 @@
         Title="Courier Dashboard"
         Height="720"
         Width="520"
+        
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         DataContext="{Binding RelativeSource={RelativeSource Self}}">
