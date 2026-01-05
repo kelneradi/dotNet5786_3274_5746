@@ -4,6 +4,8 @@
     xmlns:conv="clr-namespace:PL.Converters">
 
     <conv:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+    <conv:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+    <conv:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter"/>
     <conv:OrderStatusToBrushConverter x:Key="OrderStatusToBrushConverter"/>
     <conv:ScheduleStatusToBrushConverter x:Key="ScheduleStatusToBrushConverter"/>
 

@@ -5,121 +5,165 @@
         Height="720"
         Width="520"
         WindowStartupLocation="CenterScreen"
-        Background="#FAF7F2"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         DataContext="{Binding RelativeSource={RelativeSource Self}}">
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="20">
+    <Window.Resources>
+        <Style x:Key="GlassCard" TargetType="Border">
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#45FFFFFF" Offset="0"/>
+                        <GradientStop Color="#15FFFFFF" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="BorderBrush" Value="#70FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="Padding" Value="16"/>
+            <Setter Property="Margin" Value="0,0,0,20"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="20" Color="Black" Opacity="0.3" ShadowDepth="0"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-            <!-- ===== Header ===== -->
-            <TextBlock Text="Welcome Courier 👋"
-                       FontSize="26"
-                       FontWeight="Bold"
-                       Foreground="#3C2A21"
-                       HorizontalAlignment="Center"/>
+        <Style x:Key="CoffeeButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#FF3E2723"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="20">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#FF5D4037"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-            <TextBlock Text="{Binding CurrentCourier.FullName}"
-                       FontSize="16"
-                       Foreground="#6B4F3F"
-                       HorizontalAlignment="Center"
-                       Margin="0,5,0,20"/>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#30FFFFFF"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#80FFFFFF"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Margin" Value="0,2,0,8"/>
+        </Style>
+    </Window.Resources>
 
-            <!-- ===== Profile Card ===== -->
-            <Border CornerRadius="16"
-                    Padding="16"
-                    Background="White"
-                    Margin="0,0,0,20">
-                <StackPanel>
+    <Border CornerRadius="30" ClipToBounds="True">
+        <Grid>
+            <Image Source="C:\Users\kelne\Downloads\coffee beans on wooden background.jfif" Stretch="UniformToFill"/>
 
-                    <TextBlock Text="My Profile"
-                               FontSize="18"
+            <Border Background="#70000000"/>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="25">
+
+                    <TextBlock Text="Welcome Courier 👋"
+                               FontSize="26"
                                FontWeight="Bold"
-                               Margin="0,0,0,10"/>
+                               Foreground="White"
+                               HorizontalAlignment="Center">
+                        <TextBlock.Effect>
+                            <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.5"/>
+                        </TextBlock.Effect>
+                    </TextBlock>
 
-                    <Label Content="Courier ID"/>
-                    <TextBox Text="{Binding CurrentCourier.Id}" IsReadOnly="True"/>
+                    <TextBlock Text="{Binding CurrentCourier.FullName}"
+                               FontSize="16"
+                               Foreground="#D7CCC8"
+                               HorizontalAlignment="Center"
+                               Margin="0,5,0,25"/>
 
-                    <Label Content="Phone"/>
-                    <TextBox Text="{Binding CurrentCourier.Phone, Mode=TwoWay}"/>
+                    <Border Style="{StaticResource GlassCard}">
+                        <StackPanel>
+                            <TextBlock Text="My Profile" Foreground="White" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
 
-                    <Label Content="Email"/>
-                    <TextBox Text="{Binding CurrentCourier.Mail, Mode=TwoWay}"/>
+                            <Label Content="Courier ID" Foreground="#E0E0E0"/>
+                            <TextBox Text="{Binding CurrentCourier.Id}" IsReadOnly="True" Opacity="0.7"/>
 
-                    <Label Content="Shipping Type"/>
-                    <ComboBox ItemsSource="{Binding Source={StaticResource ShippingTypesCollectionKey}}"
-                              SelectedItem="{Binding CurrentCourier.ShippingType, Mode=TwoWay}"/>
+                            <Label Content="Phone" Foreground="#E0E0E0"/>
+                            <TextBox Text="{Binding CurrentCourier.Phone, Mode=TwoWay}"/>
 
-                    <Label Content="Max Air Distance (km)"/>
-                    <TextBox Text="{Binding CurrentCourier.MaximumPersonalDistanceForDelivery, Mode=TwoWay}"/>
+                            <Label Content="Email" Foreground="#E0E0E0"/>
+                            <TextBox Text="{Binding CurrentCourier.Mail, Mode=TwoWay}"/>
 
-                    <CheckBox Content="Active"
-                              IsChecked="{Binding CurrentCourier.Active}"
-                              Margin="0,10,0,0"/>
+                            <Label Content="Shipping Type" Foreground="#E0E0E0"/>
+                            <ComboBox ItemsSource="{Binding Source={StaticResource ShippingTypesCollectionKey}}"
+                                      SelectedItem="{Binding CurrentCourier.ShippingType, Mode=TwoWay}"
+                                      Margin="0,2,0,10"/>
 
-                    <Button Content="Update Profile"
-                            Margin="0,15,0,0"
-                            Height="36"
-                            Click="UpdateProfile_Click"/>
+                            <CheckBox Content="Active" Foreground="White"
+                                      IsChecked="{Binding CurrentCourier.Active}"
+                                      Margin="0,10,0,0"/>
+
+                            <Button Content="Update Profile"
+                                    Style="{StaticResource CoffeeButtonStyle}"
+                                    Margin="0,15,0,0"
+                                    Click="BtnUpdateProfile_Click"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource GlassCard}">
+                        <StackPanel>
+                            <TextBlock Text="Current Delivery" Foreground="White" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+
+                            <TextBlock Text="No active delivery"
+                                       Foreground="#B0B0B0"
+                                       FontStyle="Italic"
+                                       Visibility="{Binding IsOrderActive, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
+
+                            <StackPanel Visibility="{Binding IsOrderActive, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <Border Background="#40FFFFFF" CornerRadius="10" Padding="10" Margin="0,5">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding CurrentOrder.OrderId, StringFormat='Order #{0}'}" Foreground="#FFB74D" FontWeight="Bold" FontSize="16"/>
+                                        <TextBlock Text="{Binding CurrentOrder.OrdererName}" Foreground="White" FontSize="14"/>
+                                        <TextBlock Text="{Binding CurrentOrder.ScheduleStatus}" Foreground="#D1D1D1" FontSize="12"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Button Content="Finish Delivery"
+                                        Style="{StaticResource CoffeeButtonStyle}"
+                                        Background="#2E7D32"
+                                        Margin="0,10,0,0"
+                                        Click="BtnFinishOrder_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <UniformGrid Columns="2" Margin="0,10,0,0">
+                        <Button Content="New Order"
+                                Style="{StaticResource CoffeeButtonStyle}"
+                                Margin="5"
+                                Click="BtnPickOrder_Click"/>
+
+                        <Button Content="History"
+                                Style="{StaticResource CoffeeButtonStyle}"
+                                Margin="5"
+                                Click="BtnHistory_Click"/>
+                    </UniformGrid>
+
+                    <Button Content="Logout"
+                            Style="{StaticResource CoffeeButtonStyle}"
+                            Background="#FF5D4037"
+                            Width="120"
+                            Margin="0,30,0,10"
+                            Click="Logout_Click"/>
+
                 </StackPanel>
-            </Border>
-
-            <!-- ===== Current Order Card ===== -->
-            <Border CornerRadius="16"
-                    Padding="16"
-                    Background="White"
-                    Margin="0,0,0,20">
-                <StackPanel>
-
-                    <TextBlock Text="Current Delivery"
-                               FontSize="18"
-                               FontWeight="Bold"
-                               Margin="0,0,0,10"/>
-
-                    <!-- If no order -->
-                    <TextBlock Text="No active delivery"
-                               Foreground="Gray"
-                               FontStyle="Italic"
-                                Visibility="{Binding CurrentCourier.CurrentOrder,
-                                Converter={StaticResource NullToVisibilityConverter}}" />
-
-                    <!-- If has order -->
-                    <StackPanel DataContext="{Binding CurrentCourier.CurrentOrder}"
-            Visibility="{Binding CurrentCourier.CurrentOrder,
-                         Converter={StaticResource NullToVisibilityConverter},
-                         ConverterParameter=Invert}">
-                        <Label Content="{Binding OrderId, StringFormat='Order #{0}'}"/>
-                        <TextBlock Text="{Binding CustomerName}"/>
-                        <TextBlock Text="{Binding ScheduleStatus}"/>
-                        <TextBlock Text="{Binding TimeRemaining}"/>
-
-                        <Button Content="Finish Delivery"
-                                Margin="0,10,0,0"
-                                Click="FinishDelivery_Click"/>
-                    </StackPanel>
-
-                </StackPanel>
-            </Border>
-
-            <!-- ===== Navigation Buttons ===== -->
-            <StackPanel Orientation="Horizontal"
-                        HorizontalAlignment="Center"
-                        Margin="0,10,0,0">
-
-                <Button Content="Choose New Order"
-                        Width="160"
-                        Margin="5"
-                        Click="ChooseOrder_Click"/>
-
-                <Button Content="Delivery History"
-                        Width="160"
-                        Margin="5"
-                        Click="History_Click"/>
-            </StackPanel>
-
-            <Button Content="Logout"
-                    Margin="0,20,0,0"
-                    Click="Logout_Click"/>
-
-        </StackPanel>
-    </ScrollViewer>
+            </ScrollViewer>
+        </Grid>
+    </Border>
 </Window>
