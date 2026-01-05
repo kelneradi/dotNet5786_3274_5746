@@ -12,5 +12,6 @@ namespace BlApi
         ICourier Couriers { get; }
         IOrder Orders { get; }
         IAdmin Admin { get; }
+       
     }
 }

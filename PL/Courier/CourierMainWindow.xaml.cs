@@ -9,19 +9,19 @@ using PL.Order;
 
 namespace PL.Courier;
 
-    /// <summary>
-    /// Interaction logic for CourierMainWindow.xaml
-    /// </summary>
-    public partial class CourierMainWindow : Window
-    {
+/// <summary>
+/// Interaction logic for CourierMainWindow.xaml
+/// </summary>
+public partial class CourierMainWindow : Window
+{
     private static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
 
     private int courierId;
     private int askerId;
 
     public CourierMainWindow(int corierId, int askerId)
-        {
-            InitializeComponent();
+    {
+        InitializeComponent();
         DataContext = this;
         this.courierId = corierId;
         this.askerId = askerId;
@@ -65,12 +65,12 @@ namespace PL.Courier;
     {
         try
         {
-            s_bl.Courier.UpdateDataOfCourier(askerId, CurrentCourier);
-            MessageBox.Show("Your profile details have been successfully updated in the system.", "Update Successful", MessageBoxButton.OK, MessageBoxImage.Information);
+            s_bl.Couriers.UpdateCourier(askerId, CurrentCourier);
+            MessageBox.Show("Profile changes have been saved successfully.", "Update Confirmed", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Failed to update profile: {ex.Message}", "Update Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show($"Failed to update profile: {ex.Message}", "Database Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -78,7 +78,7 @@ namespace PL.Courier;
     {
         if (IsOrderActive)
         {
-            MessageBox.Show("You cannot select a new order while another delivery is currently in progress. Please complete your current task first.", "Action Restricted", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Action Denied: You cannot accept a new order while a delivery is in progress.", "Operational Constraint", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         else
         {
@@ -92,28 +92,28 @@ namespace PL.Courier;
     {
         if (CurrentOrder == null) return;
 
-        // Optional: Adding a confirmation before finishing
-        var result = MessageBox.Show("Are you sure you want to mark this delivery as completed?", "Confirm Completion", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        var result = MessageBox.Show("Are you sure you want to mark this task as completed?", "Confirm Completion", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (result == MessageBoxResult.No) return;
 
         try
         {
-            s_bl.Courier.RemoveObserver(courierId, ObservCourier);
+           
+            s_bl.Couriers.RemoveObserver(courierId, ObservCourier);
 
-            s_bl.Order.EndTreatmentOfOrder(askerId, courierId, CurrentOrder.OrderId);
+            s_bl.Orders.CompleteDelivery(askerId, courierId, CurrentOrder.OrderId);
 
             IsOrderActive = false;
             CurrentOrder = null;
 
-            MessageBox.Show("Order has been successfully delivered and logged in the system.", "Delivery Completed", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("Delivery successfully finalized and logged.", "Process Complete", MessageBoxButton.OK, MessageBoxImage.Information);
 
             RefreshScreen();
-            s_bl.Courier.AddObserver(courierId, ObservCourier);
+            s_bl.Couriers.AddObserver(courierId, ObservCourier);
         }
         catch (Exception ex)
         {
-            s_bl.Courier.AddObserver(courierId, ObservCourier);
-            MessageBox.Show($"An error occurred while finalizing the order: {ex.Message}", "Execution Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            s_bl.Couriers.AddObserver(courierId, ObservCourier);
+            MessageBox.Show($"Completion failed: {ex.Message}", "System Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -121,9 +121,21 @@ namespace PL.Courier;
     {
         new CourierHistoryWindow(askerId, courierId).Show();
     }
+
+   
+    private void Logout_Click(object sender, RoutedEventArgs e)
+    {
+        
+        new PL.Login().Show();
+
+        
+        this.Close();
+    }
+
     #endregion Button Event Handlers
 
     #region Observer Pattern
+
     private void ObservCourier()
     {
         Dispatcher.Invoke(() => RefreshScreen());
@@ -131,12 +143,12 @@ namespace PL.Courier;
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
-        s_bl.Courier.AddObserver(courierId, ObservCourier);
+        s_bl.Couriers.AddObserver(courierId, ObservCourier);
     }
 
     private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
     {
-        s_bl.Courier.RemoveObserver(courierId, ObservCourier);
+        s_bl.Couriers.RemoveObserver(courierId, ObservCourier);
     }
     #endregion Observer Pattern
 
@@ -144,7 +156,7 @@ namespace PL.Courier;
     {
         try
         {
-            BO.Courier? BLCourier = s_bl.Courier.Read(askerId, courierId);
+            BO.Courier? BLCourier = s_bl.Couriers.Read(askerId, courierId);
 
             if (BLCourier != null)
             {
@@ -155,7 +167,7 @@ namespace PL.Courier;
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"Refresh Error: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"Data Sync Error: {ex.Message}");
         }
     }
 }

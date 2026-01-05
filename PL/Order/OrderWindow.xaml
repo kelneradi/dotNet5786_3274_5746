@@ -1,53 +1,39 @@
 ﻿<Window x:Class="PL.Order.OrderWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d"
-        Title="Order"
-        Height="450"
-        Width="500"
+        Title="Order Details" Height="500" Width="400"
+        WindowStartupLocation="CenterScreen" Background="#1A120B"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
 
-    <Grid Margin="10">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+    <Grid Margin="20">
+        <Border Style="{StaticResource GlassCardStyle}" Padding="20">
+            <StackPanel>
+                <TextBlock Text="Order Information" FontSize="24" FontWeight="Bold" 
+                           Foreground="White" HorizontalAlignment="Center" Margin="0,0,0,20"/>
 
-        <!-- Customer Name -->
-        <StackPanel Grid.Row="0" Margin="0,0,0,10">
-            <TextBlock Text="Customer Name"/>
-            <TextBox Text="{Binding Order.CustomerName}"/>
-        </StackPanel>
+                <StackPanel Margin="0,0,0,15">
+                    <Label Content="Customer Name:" Foreground="{StaticResource CoffeeGold}"/>
+                    <TextBox Text="{Binding CurrentOrder.CustomerName, Mode=TwoWay}" 
+                             Background="#30FFFFFF" Foreground="White" BorderThickness="1" BorderBrush="#50FFFFFF" Padding="5"/>
+                </StackPanel>
 
-        <!-- Phone -->
-        <StackPanel Grid.Row="1" Margin="0,0,0,10">
-            <TextBlock Text="Customer Phone"/>
-            <TextBox Text="{Binding Order.CustomerPhone}"/>
-        </StackPanel>
+                <StackPanel Margin="0,0,0,15">
+                    <Label Content="Order Status:" Foreground="{StaticResource CoffeeGold}"/>
+                    <ComboBox ItemsSource="{Binding Source={StaticResource OrderStatusCollectionKey}}" 
+                              SelectedValue="{Binding CurrentOrder.OrderStatus}" Height="30"/>
+                </StackPanel>
 
-        <!-- Address -->
-        <StackPanel Grid.Row="2" Margin="0,0,0,10">
-            <TextBlock Text="Address"/>
-            <TextBox Text="{Binding Order.Address}"/>
-        </StackPanel>
+                <StackPanel Margin="0,0,0,15">
+                    <Label Content="Order Type:" Foreground="{StaticResource CoffeeGold}"/>
+                    <ComboBox ItemsSource="{Binding Source={StaticResource OrderTypeCollectionKey}}" 
+                              SelectedValue="{Binding CurrentOrder.Type}" Height="30"/>
+                </StackPanel>
 
-        <!-- Order Type -->
-        <StackPanel Grid.Row="3" Margin="0,0,0,10">
-            <TextBlock Text="Order Type"/>
-           <ComboBox ItemsSource="{Binding OrderTypes}"
-          SelectedItem="{Binding Order.Type}"
-          Height="25"/>
-        </StackPanel>
-
-        <!-- Save -->
-        <Button Grid.Row="4"
-                Content="Save"
-                Height="35"
-                Click="Save_Click"/>
+                <UniformGrid Columns="2" Margin="0,20,0,0">
+                    <Button Content="Save" Style="{StaticResource ModernCoffeeButton}" Margin="5" Click="Save_Click"/>
+                    <Button Content="Cancel" Style="{StaticResource CoffeeSecondaryButton}" Margin="5" Click="Cancel_Click"/>
+                </UniformGrid>
+            </StackPanel>
+        </Border>
     </Grid>
 </Window>

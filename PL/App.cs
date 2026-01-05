@@ -10,8 +10,8 @@ namespace PL
             base.OnStartup(e);
 
             Factory.Get().Admin.InitializeDB();
+          
 
-            
         }
 
     }
