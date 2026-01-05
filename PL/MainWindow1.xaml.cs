@@ -9,7 +9,7 @@ using static PL.Enums;
 
 namespace PL
 {
-    public partial class MainWindow : Window
+    public partial class MainWindow1 : Window
     {
         static readonly IBl s_bl = Factory.Get();
 
@@ -19,7 +19,7 @@ namespace PL
             set { SetValue(CurrentTimeProperty, value); }
         }
         public static readonly DependencyProperty CurrentTimeProperty =
-            DependencyProperty.Register("CurrentTime", typeof(DateTime), typeof(MainWindow));
+            DependencyProperty.Register("CurrentTime", typeof(DateTime), typeof(MainWindow1));
 
 
         public BO.Config Configuration
@@ -28,7 +28,7 @@ namespace PL
             set { SetValue(ConfigurationProperty, value); }
         }
         public static readonly DependencyProperty ConfigurationProperty =
-            DependencyProperty.Register("Configuration", typeof(BO.Config), typeof(MainWindow), new PropertyMetadata(new BO.Config()));
+            DependencyProperty.Register("Configuration", typeof(BO.Config), typeof(MainWindow1), new PropertyMetadata(new BO.Config()));
 
 
         public void ClockObserver()

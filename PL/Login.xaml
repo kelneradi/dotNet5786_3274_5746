@@ -74,7 +74,7 @@
 
     <Border CornerRadius="30" ClipToBounds="True">
         <Grid>
-            <Image Source="C:\Users\efrat\Downloads\Gemini_Generated_Image_bsyzelbsyzelbsyz.png" Stretch="UniformToFill"/>
+            <Image Source="C:\Users\kelne\Downloads\Gemini_Generated_Image_bsyzelbsyzelbsyz.png" Stretch="UniformToFill"/>
 
             <Border Background="#60000000"/>
 

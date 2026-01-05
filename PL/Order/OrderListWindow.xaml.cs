@@ -10,7 +10,7 @@ namespace PL.Order
     /// </summary>
     public partial class OrderListWindow : Window
     {
-        private static readonly IBl s_bl = Factory.Get();
+        static readonly IBl s_bl = Factory.Get();
 
         private const int ADMIN_ID = 12345674;
 
@@ -108,26 +108,25 @@ namespace PL.Order
 
         private void LoadOrders()
         {
-            try
+            Dispatcher.Invoke(() =>
             {
-                OrderList = s_bl.Orders.ReadAll(ADMIN_ID);
-            }
-            catch (BO.BLUnauthorizedException)
-            {
-                MessageBox.Show(
-                    "You do not have permission to view the orders list.",
-                    "Access denied",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    ex.Message,
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
+                OrderList = s_bl.Orders.ReadAll(0);
+            });
+        }
+
+        private static void OnFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is OrderListWindow window)
+                window.ApplyFilter();
+        }
+
+        private void ApplyFilter()
+        {
+            if (SelectedOrderStatus == null)
+                OrderList = s_bl.Orders.ReadAll(0);
+            else
+                OrderList = s_bl.Orders.ReadAll(0)
+                    .Where(o => o.OrderStatus == SelectedOrderStatus);
         }
     }
 }
