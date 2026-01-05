@@ -13,40 +13,82 @@
 
             <SolidColorBrush x:Key="CoffeeGold" Color="#D4A373"/>
             <SolidColorBrush x:Key="CoffeeAccent" Color="#B86B4B"/>
+            <SolidColorBrush x:Key="DarkCoffee" Color="#3E2723"/>
 
             <ObjectDataProvider x:Key="ShippingTypesCollectionKey" ObjectType="{x:Type pl:ShippingTypeSource}" MethodName="GetValues" />
             <ObjectDataProvider x:Key="OrderStatusCollectionKey" ObjectType="{x:Type pl:OrderStatusCollection}" MethodName="GetValues" />
             <ObjectDataProvider x:Key="OrderTypeCollectionKey" ObjectType="{x:Type pl:OrderTypeSource}" MethodName="GetValues" />
 
             <Style x:Key="GlassCardStyle" TargetType="Border">
-                <Setter Property="Background" Value="White"/>
-                <Setter Property="CornerRadius" Value="10"/>
-                <Setter Property="BorderBrush" Value="LightGray"/>
+                <Setter Property="Background" Value="#45000000"/>
+                <Setter Property="CornerRadius" Value="25"/>
                 <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="BorderBrush" Value="#50FFFFFF"/>
+                <Setter Property="Padding" Value="20"/>
+                <Setter Property="Margin" Value="10"/>
             </Style>
 
-            <Style x:Key="ModernCoffeeButton" TargetType="Button">
-                <Setter Property="Background" Value="#3E2723"/>
-                <Setter Property="Foreground" Value="White"/>
-                <Setter Property="Height" Value="40"/>
-            </Style>
-
-            <Style x:Key="CoffeeSecondaryButton" TargetType="Button">
-                <Setter Property="Background" Value="Transparent"/>
-                <Setter Property="BorderBrush" Value="#3E2723"/>
-                <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="Height" Value="35"/>
-            </Style>
             <Style x:Key="ModernTextBoxStyle" TargetType="TextBox">
                 <Setter Property="Background" Value="#30FFFFFF"/>
                 <Setter Property="Foreground" Value="White"/>
-                <Setter Property="BorderBrush" Value="{StaticResource CoffeeGold}"/>
+                <Setter Property="BorderBrush" Value="#80FFFFFF"/>
                 <Setter Property="Padding" Value="8,5"/>
-                <Setter Property="Margin" Value="0,0,0,12"/>
-                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="TextBox">
+                            <Border Background="{TemplateBinding Background}" 
+                                    CornerRadius="12" 
+                                    BorderThickness="1" 
+                                    BorderBrush="{TemplateBinding BorderBrush}">
+                                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="10,0"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="TextBox" BasedOn="{StaticResource ModernTextBoxStyle}"/>
+
+            <Style x:Key="ModernCoffeeButton" TargetType="Button">
+                <Setter Property="Background" Value="{StaticResource DarkCoffee}"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="Height" Value="45"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="22">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="border" Property="Background" Value="#FF5D4037"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="CoffeeButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernCoffeeButton}"/>
+
+            <Style x:Key="CoffeeSecondaryButton" TargetType="Button">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="BorderBrush" Value="{StaticResource CoffeeGold}"/>
+                <Setter Property="BorderThickness" Value="1.5"/>
+                <Setter Property="Height" Value="40"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="border" Background="{TemplateBinding Background}" 
+                                    CornerRadius="20" BorderThickness="{TemplateBinding BorderThickness}" 
+                                    BorderBrush="{TemplateBinding BorderBrush}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
 
-            <Style TargetType="TextBox" BasedOn="{StaticResource ModernTextBoxStyle}"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>
