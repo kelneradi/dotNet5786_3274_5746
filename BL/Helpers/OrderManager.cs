@@ -148,9 +148,9 @@ namespace BL.Helpers
                 from o in orders
                 let last = lastDelivery.TryGetValue(o.Id, out var ld) ? ld : null
                 let status = ComputeOrderStatus(o)
-                let deadline = o.CreatedAt + cfg.MaxDeliveryTime          // CreatedAt + שעה (לפי ה־Config שלך)
-                let airDistance = ComputeAirDistance(o)                    // מרחק אווירי מהחברה להזמנה
-                                                                           // אם ההזמנה כבר סופקה – אין "זמן שנותר"; אחרת – כמה נשאר עד הדד־ליין
+                let deadline = o.CreatedAt + cfg.MaxDeliveryTime        
+                let airDistance = ComputeAirDistance(o)                  
+                                                                         
                 let rawTimeRemaining =
                     (status == BO.OrderStatus.Delivered && last?.EndDelivery != null)
                         ? TimeSpan.Zero

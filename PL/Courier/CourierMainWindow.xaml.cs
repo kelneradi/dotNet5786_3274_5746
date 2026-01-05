@@ -97,7 +97,7 @@ public partial class CourierMainWindow : Window
 
         try
         {
-
+           
             s_bl.Couriers.RemoveObserver(courierId, ObservCourier);
 
             s_bl.Orders.CompleteDelivery(askerId, courierId, CurrentOrder.OrderId);
@@ -122,13 +122,13 @@ public partial class CourierMainWindow : Window
         new CourierHistoryWindow(askerId, courierId).Show();
     }
 
-
+   
     private void Logout_Click(object sender, RoutedEventArgs e)
     {
-
+        
         new PL.Login().Show();
 
-
+        
         this.Close();
     }
 

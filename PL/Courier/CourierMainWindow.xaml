@@ -136,7 +136,7 @@
 
                                 <Button Content="Finish Delivery"
                                         Style="{StaticResource CoffeeButtonStyle}"
-                                        Background="#2E7D32"
+                                        Background="#2E7D32" 
                                         Margin="0,10,0,0"
                                         Click="BtnFinishOrder_Click"/>
                             </StackPanel>

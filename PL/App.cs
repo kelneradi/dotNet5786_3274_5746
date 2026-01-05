@@ -1,7 +1,8 @@
 ﻿
 
+            Factory.Get().Admin.InitializeDB();
+          
 
-            
         }
 
     }

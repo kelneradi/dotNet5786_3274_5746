@@ -78,5 +78,10 @@ namespace PL.Order
                     MessageBoxImage.Error);
             }
         }
+
+        private void Cancel_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
     }
 }

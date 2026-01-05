@@ -17,55 +17,38 @@ namespace PL
         }
 
         public static readonly DependencyProperty ConfigurationProperty =
-            DependencyProperty.Register(
-                "Configuration",
-                typeof(BO.Config),
-                typeof(Login),
-                new PropertyMetadata(null)
-            );
-
-        public void ConfigObserver()
-        {
-            Dispatcher.Invoke(() =>
-            {
-                Configuration = s_bl.Admin.GetConfig();
-            });
-        }
+            DependencyProperty.Register("Configuration", typeof(BO.Config), typeof(Login), new PropertyMetadata(null));
 
         public Login()
         {
             InitializeComponent();
+            LoadConfig();
 
+            MouseDown += (s, e) => { if (e.LeftButton == MouseButtonState.Pressed) DragMove(); };
+        }
+
+        private void LoadConfig()
+        {
             try
             {
                 Configuration = s_bl.Admin.GetConfig();
-                s_bl.Admin.AddConfigObserver(ConfigObserver);
             }
-            catch (Exception ex)
+            catch
             {
-                MessageBox.Show($"Initialization error: {ex.Message}");
             }
-
-            MouseDown += (s, e) =>
-            {
-                if (e.LeftButton == MouseButtonState.Pressed)
-                    DragMove();
-            };
-        }
-
-        protected override void OnClosed(EventArgs e)
-        {
-            s_bl.Admin.RemoveConfigObserver(ConfigObserver);
-            base.OnClosed(e);
         }
 
         private void LoginButton_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                if (!int.TryParse(txtManagerId.Text, out int enteredId)) return;
-                string enteredPassword = txtPassword.Password;
+                if (!int.TryParse(txtManagerId.Text, out int enteredId))
+                {
+                    MessageBox.Show("Please enter a valid numeric ID.");
+                    return;
+                }
 
+                string enteredPassword = txtPassword.Password;
                 var config = s_bl.Admin.GetConfig();
 
                 if (config != null && enteredId == config.ManagerId && enteredPassword == config.ManagerPassword)
@@ -82,25 +65,26 @@ namespace PL
                 {
                     courier = s_bl.Couriers.Read(enteredId, enteredId);
                 }
-                catch { }
+                catch (Exception)
+                {
+                }
 
                 if (courier != null)
                 {
-                    var courierWindow = new CourierWindow(courier.Id);
-                    Application.Current.MainWindow = courierWindow;
-                    courierWindow.Show();
+                    new CourierMainWindow(courier.Id, courier.Id).Show();
                     this.Close();
                 }
                 else
                 {
-                    MessageBox.Show("Invalid ID or Password.");
+                    MessageBox.Show("Invalid ID or Password. Please try again.");
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                MessageBox.Show($"System Error: {ex.Message}");
             }
         }
+
         private void Exit_Click(object sender, RoutedEventArgs e)
         {
             Application.Current.Shutdown();

@@ -7,97 +7,46 @@
 
     <Application.Resources>
         <ResourceDictionary>
-            <conv:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
-            <conv:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
-            <conv:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter"/>
-            <conv:OrderStatusToBrushConverter x:Key="OrderStatusToBrushConverter"/>
-
+            <conv:BooleanToVisibilityConverter x:Key="BoolToVis"/>
+            <conv:InverseBooleanToVisibilityConverter x:Key="InvBoolToVis"/>
+            <conv:OrderStatusToBrushConverter x:Key="StatusToBrush"/>
 
             <SolidColorBrush x:Key="CoffeeGold" Color="#D4A373"/>
-            <SolidColorBrush x:Key="CoffeeCream" Color="#FAEDCD"/>
             <SolidColorBrush x:Key="CoffeeAccent" Color="#B86B4B"/>
-
-            <LinearGradientBrush x:Key="MainCoffeeBackground" StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#FF1A120B" Offset="0"/>
-                <GradientStop Color="#FF3C2A21" Offset="1"/>
-            </LinearGradientBrush>
 
             <ObjectDataProvider x:Key="ShippingTypesCollectionKey" ObjectType="{x:Type pl:ShippingTypeSource}" MethodName="GetValues" />
             <ObjectDataProvider x:Key="OrderStatusCollectionKey" ObjectType="{x:Type pl:OrderStatusCollection}" MethodName="GetValues" />
             <ObjectDataProvider x:Key="OrderTypeCollectionKey" ObjectType="{x:Type pl:OrderTypeSource}" MethodName="GetValues" />
-            <ObjectDataProvider x:Key="ScheduleStatusCollectionKey" ObjectType="{x:Type pl:ScheduleStatusSource}" MethodName="GetValues" />
-            <ObjectDataProvider x:Key="ClosedDeliverySortByCollectionKey" ObjectType="{x:Type pl:ClosedDeliverySortBySource}" MethodName="GetValues" />
 
             <Style x:Key="GlassCardStyle" TargetType="Border">
-                <Setter Property="Background">
-                    <Setter.Value>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#45FFFFFF" Offset="0"/>
-                            <GradientStop Color="#15FFFFFF" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Setter.Value>
-                </Setter>
-                <Setter Property="BorderBrush" Value="#70FFFFFF"/>
-                <Setter Property="BorderThickness" Value="1.5"/>
-                <Setter Property="CornerRadius" Value="20"/>
-                <Setter Property="Effect">
-                    <Setter.Value>
-                        <DropShadowEffect BlurRadius="15" Color="Black" Opacity="0.3" ShadowDepth="2"/>
-                    </Setter.Value>
-                </Setter>
+                <Setter Property="Background" Value="White"/>
+                <Setter Property="CornerRadius" Value="10"/>
+                <Setter Property="BorderBrush" Value="LightGray"/>
+                <Setter Property="BorderThickness" Value="1"/>
             </Style>
 
             <Style x:Key="ModernCoffeeButton" TargetType="Button">
-                <Setter Property="Height" Value="52"/>
-                <Setter Property="FontSize" Value="16"/>
-                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="Background" Value="#3E2723"/>
                 <Setter Property="Foreground" Value="White"/>
-                <Setter Property="Cursor" Value="Hand"/>
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="Button">
-                            <Border x:Name="border" CornerRadius="26" Background="{StaticResource CoffeeAccent}">
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="border" Property="Background" Value="#A05A3D"/>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
+                <Setter Property="Height" Value="40"/>
             </Style>
 
             <Style x:Key="CoffeeSecondaryButton" TargetType="Button">
-                <Setter Property="Height" Value="38"/>
-                <Setter Property="Foreground" Value="{StaticResource CoffeeCream}"/>
-                <Setter Property="Cursor" Value="Hand"/>
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="Button">
-                            <Border x:Name="border" CornerRadius="19" BorderThickness="1" BorderBrush="{StaticResource CoffeeGold}" Background="Transparent">
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="border" Property="Background" Value="#20FFFFFF"/>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Style>
-
-            <Style TargetType="DataGrid">
                 <Setter Property="Background" Value="Transparent"/>
-                <Setter Property="RowBackground" Value="#15FFFFFF"/>
-                <Setter Property="AlternatingRowBackground" Value="#25FFFFFF"/>
+                <Setter Property="BorderBrush" Value="#3E2723"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Height" Value="35"/>
+            </Style>
+            <Style x:Key="ModernTextBoxStyle" TargetType="TextBox">
+                <Setter Property="Background" Value="#30FFFFFF"/>
                 <Setter Property="Foreground" Value="White"/>
-                <Setter Property="HeadersVisibility" Value="Column"/>
-                <Setter Property="GridLinesVisibility" Value="None"/>
+                <Setter Property="BorderBrush" Value="{StaticResource CoffeeGold}"/>
+                <Setter Property="Padding" Value="8,5"/>
+                <Setter Property="Margin" Value="0,0,0,12"/>
+                <Setter Property="BorderThickness" Value="1"/>
             </Style>
 
+            <Style TargetType="TextBox" BasedOn="{StaticResource ModernTextBoxStyle}"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>
