@@ -26,6 +26,11 @@ public partial class CourierMainWindow : Window
         RefreshScreen();
     }
 
+    public CourierMainWindow(int enteredId)
+    {
+        EnteredId = enteredId;
+    }
+
     #region Dependency Properties
     public BO.Courier CurrentCourier
     {
@@ -50,6 +55,8 @@ public partial class CourierMainWindow : Window
         get { return (bool)GetValue(IsOrderActiveProperty); }
         set { SetValue(IsOrderActiveProperty, value); }
     }
+
+    public int EnteredId { get; }
 
     public static readonly DependencyProperty IsOrderActiveProperty =
         DependencyProperty.Register("IsOrderActive", typeof(bool), typeof(CourierMainWindow), new PropertyMetadata(false));

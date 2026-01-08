@@ -50,18 +50,25 @@ namespace Helpers
 
         internal static bool IsIsraeliValidId(string id)
         {
-            string cleaned = new string(id.Where(char.IsDigit).ToArray()).PadLeft(9, '0');
-            if (!long.TryParse(cleaned, out _) || cleaned.Length != 9) return false;
+           
+            string cleaned = new string(id.Where(char.IsDigit).ToArray());
+            if (cleaned.Length > 9 || string.IsNullOrEmpty(cleaned)) return false;
+            cleaned = cleaned.PadLeft(9, '0');
 
             int sum = 0;
             for (int i = 0; i < 9; i++)
             {
                 int digit = cleaned[i] - '0';
+
+               
                 int factor = (i % 2 == 0) ? 1 : 2;
-                int value = digit * factor;
-                if (value > 9) value = 1 + (value % 10);
-                sum += value;
+                int res = digit * factor;
+
+               
+                sum += res > 9 ? res - 9 : res;
             }
+
+           
             return sum % 10 == 0;
         }
 

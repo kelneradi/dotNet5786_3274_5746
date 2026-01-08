@@ -16,6 +16,7 @@
             <Setter Property="BorderBrush" Value="#80FFFFFF"/>
             <Setter Property="Padding" Value="10"/>
             <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Validation.ErrorTemplate" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
@@ -100,13 +101,19 @@
 
                     <Label Content="User ID" Foreground="White" FontSize="12" Margin="0,5,0,0"/>
                     <Grid Margin="0,5">
-                        <TextBox x:Name="txtManagerId" Style="{StaticResource ModernTextBox}"/>
+                        <TextBox x:Name="txtManagerId" 
+                                 Style="{StaticResource ModernTextBox}"
+                                 Text="{Binding enteredId, UpdateSourceTrigger=PropertyChanged}"/>
+
                         <TextBlock IsHitTestVisible="False" Text="Enter User ID..." VerticalAlignment="Center" HorizontalAlignment="Left" Margin="15,0,0,0" Foreground="#80FFFFFF" FontSize="14">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Visibility" Value="Collapsed"/>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding Text, ElementName=txtManagerId}" Value="">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Text, ElementName=txtManagerId}" Value="{x:Null}">
                                             <Setter Property="Visibility" Value="Visible"/>
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -116,7 +123,9 @@
                     </Grid>
 
                     <Label Content="Password" Foreground="White" FontSize="12" Margin="0,15,0,0"/>
-                    <PasswordBox x:Name="txtPassword" Style="{StaticResource ModernPasswordBox}" Height="45" Margin="0,5"/>
+                    <PasswordBox x:Name="txtPassword" 
+                                 Style="{StaticResource ModernPasswordBox}" 
+                                 Height="45" Margin="0,5"/>
 
                     <Button Content="Login" 
                             Style="{StaticResource CoffeeButtonStyle}" 

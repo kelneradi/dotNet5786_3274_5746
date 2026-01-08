@@ -19,32 +19,32 @@ public static class Initialization
     // private static IConfig? s_configDal;
     private static IDal? s_dal;//Stage2
 
-    private record CourierSeed(string FullName, string Email, int ID);
+    private record CourierSeed(string FullName, string Email, int ID, UserRole courier);
     private record Client(string FullName, string PhoneNumber);
     private record Address(string FullAddress, double Latitude, double Longitude);
 
     private static readonly CourierSeed[] s_courierProfiles =
         {
-        new("Amiad Cohen", "amiadcohen1@gmail.com", 312548967),
-new("Barak Giladi", "barakgilad2@gmail.com", 329233274),
-new("Carmel Tzarfati", "carmeltzar3@gmail.com", 204586391),
-new("Daniel Shahar", "danielsha4@gmail.com", 318746259),
-new("Efrat Maimon", "efratmaim5@gmail.com", 275913684),
-new("Galia Ben-David", "galiaben6@gmail.com", 306482715),
-new("Haim Revivo", "haimreviv7@gmail.com", 298574163),
-new("Inbal Shmueli", "inbalshmu8@gmail.com", 341982576),
-new("Kobi Amar", "kobiamar_9@gmail.com", 287654931),
-new("Liron Peretz", "lironperez0@gmail.com", 319875246),
-new("Maayan Alon", "maayanalon1@gmail.com", 264913587),
-new("Netanel Vardi", "netanelvar2@gmail.com", 308746915),
-new("Ofri Cohen", "ofricohen3@gmail.com", 295837461),
-new("Paz Levin", "pazlevin_4@gmail.com", 327461598),
-new("Rina Barak", "rinabarak_5@gmail.com", 281964735),
-new("Shai Turgeman", "shaiturge6@gmail.com", 314759286),
-new("Tamar Keren", "tamarkere7@gmail.com", 269485317),
-new("Uriel Gal", "urielgal_8@gmail.com", 302916847),
-new("Yael Harpaz", "yaelharpa9@gmail.com", 289574613),
-new("Zeev Kaduri", "zeevkadu20@gmail.com", 336915284)
+        new("Amiad Cohen", "amiadcohen1@gmail.com", 312548967,UserRole.Courier),
+new("Barak Giladi", "barakgilad2@gmail.com", 329233274,UserRole.Courier),
+new("Carmel Tzarfati", "carmeltzar3@gmail.com", 204586391,UserRole.Courier),
+new("Daniel Shahar", "danielsha4@gmail.com", 318746259,UserRole.Courier),
+new("Efrat Maimon", "efratmaim5@gmail.com", 275913684,UserRole.Courier),
+new("Galia Ben-David", "galiaben6@gmail.com", 306482715,UserRole.Courier),
+new("Haim Revivo", "haimreviv7@gmail.com", 298574163,UserRole.Courier),
+new("Inbal Shmueli", "inbalshmu8@gmail.com", 341982576,UserRole.Courier),
+new("Kobi Amar", "kobiamar_9@gmail.com", 287654931,UserRole.Courier),
+new("Liron Peretz", "lironperez0@gmail.com", 319875246,UserRole.Courier),
+new("Maayan Alon", "maayanalon1@gmail.com", 264913587,UserRole.Courier),
+new("Netanel Vardi", "netanelvar2@gmail.com", 308746915,UserRole.Courier),
+new("Ofri Cohen", "ofricohen3@gmail.com", 295837461,UserRole.Courier),
+new("Paz Levin", "pazlevin_4@gmail.com", 327461598,UserRole.Courier),
+new("Rina Barak", "rinabarak_5@gmail.com", 281964735,UserRole.Courier),
+new("Shai Turgeman", "shaiturge6@gmail.com", 314759286,UserRole.Courier),
+new("Tamar Keren", "tamarkere7@gmail.com", 269485317,UserRole.Courier),
+new("Uriel Gal", "urielgal_8@gmail.com", 302916847,UserRole.Courier),
+new("Yael Harpaz", "yaelharpa9@gmail.com", 289574613,UserRole.Courier),
+new("Zeev Kaduri", "zeevkadu20@gmail.com", 336915284,UserRole.Courier)
 
     };
 
@@ -255,8 +255,8 @@ new("Zeev Kaduri", "zeevkadu20@gmail.com", 336915284)
     {
         var company = s_knownAddresses[0];
         s_dal!.Config.Clock = DateTime.Now;
-        s_dal.Config.ManagerId = 12345674;
-        s_dal.Config.ManagerPassword = "Sarona123";
+        s_dal.Config.ManagerId = 216085746;
+        s_dal.Config.ManagerPassword = "123456";
         s_dal.Config.CompanyAddress = "מתחם שרונה, תל אביב-יפו";
         s_dal.Config.Latitude = 32.0688;
         s_dal.Config.Longitude = 34.7865;
