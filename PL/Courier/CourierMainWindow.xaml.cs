@@ -9,22 +9,19 @@ using PL.Order;
 
 namespace PL.Courier;
 
-/// <summary>
-/// Interaction logic for CourierMainWindow.xaml
-/// </summary>
 public partial class CourierMainWindow : Window
 {
     private static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
 
     private int courierId;
-    private int askerId;
+    private int requesterId;
 
     public CourierMainWindow(int corierId, int askerId)
     {
         InitializeComponent();
         DataContext = this;
         this.courierId = corierId;
-        this.askerId = askerId;
+        this.requesterId = askerId;
 
         RefreshScreen();
     }
@@ -65,7 +62,7 @@ public partial class CourierMainWindow : Window
     {
         try
         {
-            s_bl.Couriers.UpdateCourier(askerId, CurrentCourier);
+            s_bl.Couriers.UpdateCourier(requesterId, CurrentCourier);
             MessageBox.Show("Profile changes have been saved successfully.", "Update Confirmed", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
@@ -82,7 +79,7 @@ public partial class CourierMainWindow : Window
         }
         else
         {
-            OpenOrdersWindow openOrdersWindow = new OpenOrdersWindow(askerId, courierId);
+            OpenOrdersWindow openOrdersWindow = new OpenOrdersWindow(requesterId, courierId);
             openOrdersWindow.ShowDialog();
             RefreshScreen();
         }
@@ -100,7 +97,7 @@ public partial class CourierMainWindow : Window
            
             s_bl.Couriers.RemoveObserver(courierId, ObservCourier);
 
-            s_bl.Orders.CompleteDelivery(askerId, courierId, CurrentOrder.OrderId);
+            s_bl.Orders.CompleteDelivery(requesterId, courierId, CurrentOrder.OrderId);
 
             IsOrderActive = false;
             CurrentOrder = null;
@@ -119,7 +116,7 @@ public partial class CourierMainWindow : Window
 
     private void BtnHistory_Click(object sender, RoutedEventArgs e)
     {
-        new CourierHistoryWindow(askerId, courierId).Show();
+        new CourierHistoryWindow(requesterId, courierId).Show();
     }
 
    
@@ -156,7 +153,7 @@ public partial class CourierMainWindow : Window
     {
         try
         {
-            BO.Courier? BLCourier = s_bl.Couriers.Read(askerId, courierId);
+            BO.Courier? BLCourier = s_bl.Couriers.Read(requesterId, courierId);
 
             if (BLCourier != null)
             {
