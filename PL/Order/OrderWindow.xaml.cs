@@ -1,87 +1,98 @@
-﻿using System;
+﻿using BlApi;
+using System;
 using System.Windows;
-using BlApi;
 
 namespace PL.Order
 {
-    /// <summary>
-    /// Interaction logic for OrderWindow.xaml
-    /// </summary>
     public partial class OrderWindow : Window
     {
         private static readonly IBl s_bl = Factory.Get();
-
         private readonly int _adminId;
         private readonly bool _isUpdate;
 
-        /// <summary>
-        /// Order being added or updated.
-        /// </summary>
-        public BO.Order Order { get; set; }
-        public Array OrderTypes => Enum.GetValues(typeof(BO.OrderType));
-
-        /// <summary>
-        /// Constructor for adding a new order.
-        /// </summary>
-        public OrderWindow(int adminId)
+        
+        public BO.Order? CurrentOrder
         {
-            _adminId = adminId;
-            _isUpdate = false;
-
-            Order = new BO.Order();
-
-            InitializeComponent();
+            get => (BO.Order?)GetValue(CurrentOrderProperty);
+            set => SetValue(CurrentOrderProperty, value);
         }
 
-        /// <summary>
-        /// Constructor for updating an existing order.
-        /// </summary>
-        public OrderWindow(int adminId, BO.Order order)
+        public static readonly DependencyProperty CurrentOrderProperty =
+            DependencyProperty.Register(nameof(CurrentOrder), typeof(BO.Order), typeof(OrderWindow), new PropertyMetadata(null));
+        private int managerId;
+        private BO.Order fullOrder;
+
+        public Array OrderTypes => Enum.GetValues(typeof(BO.OrderType));
+        public Array OrderStatuses => Enum.GetValues(typeof(BO.OrderStatus));
+        public Array ScheduleStatuses => Enum.GetValues(typeof(BO.ScheduleStatus));
+
+        public OrderWindow(int adminId, int orderId = 0)
         {
             _adminId = adminId;
-            _isUpdate = true;
 
-            Order = order;
-
+           
             InitializeComponent();
+
+            if (orderId == 0)
+            {
+                _isUpdate = false;
+                CurrentOrder = new BO.Order { CreatedAt = DateTime.Now };
+            }
+            else
+            {
+                _isUpdate = true;
+                try
+                {
+                    
+                    CurrentOrder = s_bl.Orders.Read(adminId, orderId);
+
+                    
+                    if (CurrentOrder == null)
+                    {
+                        MessageBox.Show("Order not found!");
+                        Close();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Failed to load: {ex.Message}");
+                    Close();
+                }
+            }
+
+            
+            this.DataContext = this;
+        }
+        public OrderWindow(int managerId, BO.Order fullOrder)
+        {
+            this.managerId = managerId;
+            this.fullOrder = fullOrder;
         }
 
         private void Save_Click(object sender, RoutedEventArgs e)
         {
             try
             {
+                if (CurrentOrder == null) return;
+
                 if (_isUpdate)
                 {
-                    s_bl.Orders.UpdateOrder(_adminId, Order);
+                    s_bl.Orders.UpdateOrder(_adminId, CurrentOrder);
+                    MessageBox.Show("Order updated successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 else
                 {
-                    s_bl.Orders.AddOrder(_adminId, Order);
+                    s_bl.Orders.AddOrder(_adminId, CurrentOrder);
+                    MessageBox.Show("Order added successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
-
-                Close(); 
-            }
-            catch (BO.BLUnauthorizedException)
-            {
-                MessageBox.Show(
-                    "You do not have permission to perform this action.",
-                    "Access denied",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    ex.Message,
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
-        private void Cancel_Click(object sender, RoutedEventArgs e)
-        {
-            Close();
-        }
+        private void Cancel_Click(object sender, RoutedEventArgs e) => Close();
     }
 }

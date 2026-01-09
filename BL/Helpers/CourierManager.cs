@@ -9,7 +9,7 @@ using System.Net.Mail;
 
 namespace Helpers
 {
-    internal static class CourierManager
+    public static class CourierManager
     {
         internal static ObserverManager Observers = new(); // stage 5
 
@@ -45,33 +45,34 @@ namespace Helpers
 
         // ---------- ID validation helpers ----------
 
-        internal static bool IsIsraeliValidId(int id) =>
+        public static bool IsIsraeliValidId(int id) =>
             IsIsraeliValidId(id.ToString());
 
         internal static bool IsIsraeliValidId(string id)
         {
            
             string cleaned = new string(id.Where(char.IsDigit).ToArray());
-            if (cleaned.Length > 9 || string.IsNullOrEmpty(cleaned)) return false;
+
+            
+            if (string.IsNullOrEmpty(cleaned) || cleaned.Length > 9) return false;
+
+            
             cleaned = cleaned.PadLeft(9, '0');
 
             int sum = 0;
             for (int i = 0; i < 9; i++)
             {
                 int digit = cleaned[i] - '0';
-
-               
+                
                 int factor = (i % 2 == 0) ? 1 : 2;
                 int res = digit * factor;
 
-               
-                sum += res > 9 ? res - 9 : res;
+                
+                sum += res > 9 ? (res / 10) + (res % 10) : res;
             }
 
-           
             return sum % 10 == 0;
         }
-
         internal static void ValidateCourierFormat(BO.Courier c)
         {
             if (!IsIsraeliValidId(c.Id))

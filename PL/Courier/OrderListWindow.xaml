@@ -94,7 +94,7 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border CornerRadius="10" Padding="8,3" HorizontalAlignment="Center"
-                                                Background="{Binding OrderStatus, Converter={StaticResource OrderStatusToBrushConverter}}">
+                                                Background="{Binding OrderStatus, Converter={StaticResource StatusToBrush}}">
                                             <TextBlock Text="{Binding OrderStatus}" Foreground="Black" FontWeight="Bold" FontSize="11"/>
                                         </Border>
                                     </DataTemplate>

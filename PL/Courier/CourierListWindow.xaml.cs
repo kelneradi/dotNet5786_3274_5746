@@ -48,16 +48,17 @@ namespace PL.Courier
         // Read all couriers
         private void LoadCourierList()
         {
+            
             var list = s_bl.Couriers.ReadAll(_adminId);
 
-            if (cmbShippingTypeFilter.SelectedItem is ComboBoxItem item &&
-                item.Tag is string tag &&
-                Enum.TryParse<ShippingType>(tag, out var shippingType))
+            
+            if (cmbShippingTypeFilter.SelectedItem is ShippingType shippingType)
             {
                 list = list.Where(c => c.ShippingType == shippingType);
             }
 
-            CourierList = list;
+            
+            CourierList = list.ToList(); 
         }
 
 

@@ -28,7 +28,7 @@
 
                             <Separator Width="1" Height="30" Margin="20,0" Background="#40FFFFFF"/>
 
-                            <Label Content="Vehicle Type:" Foreground="{StaticResource CoffeeCream}" 
+                            <Label Content="Shipping Type:" Foreground="{StaticResource CoffeeCream}" 
                                    VerticalAlignment="Center" FontSize="14"/>
 
                             <ComboBox x:Name="cmbShippingTypeFilter" Width="180" Height="35" 
@@ -74,7 +74,7 @@
                         </DataGrid.Resources>
 
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="120">
+                            <DataGridTextColumn Header="👤 ID " Binding="{Binding Id}" Width="120">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -94,7 +94,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Header="Vehicle" Binding="{Binding ShippingType}" Width="150">
+                            <DataGridTextColumn Header="Shipping type" Binding="{Binding ShippingType}" Width="150">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="HorizontalAlignment" Value="Center"/>
