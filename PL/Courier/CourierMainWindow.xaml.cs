@@ -16,15 +16,15 @@ public partial class CourierMainWindow : Window
     private int courierId;
     private int requesterId;
 
-    public CourierMainWindow(int corierId, int askerId)
+    public CourierMainWindow(int corierId)
     {
         InitializeComponent();
         DataContext = this;
         this.courierId = corierId;
-        this.requesterId = askerId;
-
+        this.requesterId = corierId;
         RefreshScreen();
     }
+
 
     #region Dependency Properties
     public BO.Courier CurrentCourier
@@ -50,6 +50,8 @@ public partial class CourierMainWindow : Window
         get { return (bool)GetValue(IsOrderActiveProperty); }
         set { SetValue(IsOrderActiveProperty, value); }
     }
+
+    public int EnteredId { get; }
 
     public static readonly DependencyProperty IsOrderActiveProperty =
         DependencyProperty.Register("IsOrderActive", typeof(bool), typeof(CourierMainWindow), new PropertyMetadata(false));
@@ -94,7 +96,7 @@ public partial class CourierMainWindow : Window
 
         try
         {
-           
+
             s_bl.Couriers.RemoveObserver(courierId, ObservCourier);
 
             s_bl.Orders.CompleteDelivery(requesterId, courierId, CurrentOrder.OrderId);
@@ -119,13 +121,13 @@ public partial class CourierMainWindow : Window
         new CourierHistoryWindow(requesterId, courierId).Show();
     }
 
-   
+
     private void Logout_Click(object sender, RoutedEventArgs e)
     {
-        
+
         new PL.Login().Show();
 
-        
+
         this.Close();
     }
 
@@ -153,13 +155,19 @@ public partial class CourierMainWindow : Window
     {
         try
         {
+            
             BO.Courier? BLCourier = s_bl.Couriers.Read(requesterId, courierId);
 
             if (BLCourier != null)
             {
+                
                 CurrentCourier = BLCourier;
                 CurrentOrder = BLCourier.CurrentOrder;
+
+               
                 IsOrderActive = (CurrentOrder != null);
+
+                System.Diagnostics.Debug.WriteLine($"Refresh: OrderActive={IsOrderActive}, OrderId={CurrentOrder?.OrderId}");
             }
         }
         catch (Exception ex)

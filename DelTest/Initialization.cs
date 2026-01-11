@@ -19,34 +19,34 @@ public static class Initialization
     // private static IConfig? s_configDal;
     private static IDal? s_dal;//Stage2
 
-    private record CourierSeed(string FullName, string Email, int ID);
+    private record CourierSeed(string FullName, string Email, int ID, UserRole courier, bool V);
     private record Client(string FullName, string PhoneNumber);
     private record Address(string FullAddress, double Latitude, double Longitude);
 
     private static readonly CourierSeed[] s_courierProfiles =
-        {
-        new("Amiad Cohen", "amiadcohen1@gmail.com", 312548967),
-new("Barak Giladi", "barakgilad2@gmail.com", 329233274),
-new("Carmel Tzarfati", "carmeltzar3@gmail.com", 204586391),
-new("Daniel Shahar", "danielsha4@gmail.com", 318746259),
-new("Efrat Maimon", "efratmaim5@gmail.com", 275913684),
-new("Galia Ben-David", "galiaben6@gmail.com", 306482715),
-new("Haim Revivo", "haimreviv7@gmail.com", 298574163),
-new("Inbal Shmueli", "inbalshmu8@gmail.com", 341982576),
-new("Kobi Amar", "kobiamar_9@gmail.com", 287654931),
-new("Liron Peretz", "lironperez0@gmail.com", 319875246),
-new("Maayan Alon", "maayanalon1@gmail.com", 264913587),
-new("Netanel Vardi", "netanelvar2@gmail.com", 308746915),
-new("Ofri Cohen", "ofricohen3@gmail.com", 295837461),
-new("Paz Levin", "pazlevin_4@gmail.com", 327461598),
-new("Rina Barak", "rinabarak_5@gmail.com", 281964735),
-new("Shai Turgeman", "shaiturge6@gmail.com", 314759286),
-new("Tamar Keren", "tamarkere7@gmail.com", 269485317),
-new("Uriel Gal", "urielgal_8@gmail.com", 302916847),
-new("Yael Harpaz", "yaelharpa9@gmail.com", 289574613),
-new("Zeev Kaduri", "zeevkadu20@gmail.com", 336915284)
+ {
+    new("Amiad Cohen", "amiadcohen1@gmail.com", 314785244, UserRole.Courier, true),
+    new("Barak Giladi", "barakgilad2@gmail.com", 305412871, UserRole.Courier, true),
+    new("Carmel Tzarfati", "carmeltzar3@gmail.com", 216095746, UserRole.Courier, true),
+    new("Daniel Shahar", "danielsha4@gmail.com", 318746252, UserRole.Courier, true),
+    new("Efrat Maimon", "efratmaim5@gmail.com", 275913689, UserRole.Courier, true),
+    new("Galia Ben-David", "galiaben6@gmail.com", 306482715, UserRole.Courier, true),
+    new("Haim Revivo", "haimreviv7@gmail.com", 298574163, UserRole.Courier, true),
+    new("Inbal Shmueli", "inbalshmu8@gmail.com", 341982574, UserRole.Courier, true),
+    new("Kobi Amar", "kobiamar_9@gmail.com", 287654932, UserRole.Courier, true),
+    new("Liron Peretz", "lironperez0@gmail.com", 319875249, UserRole.Courier, true),
+    new("Maayan Alon", "maayanalon1@gmail.com", 264913583, UserRole.Courier, true),
+    new("Netanel Vardi", "netanelvar2@gmail.com", 308746914, UserRole.Courier, true),
+    new("Ofri Cohen", "ofricohen3@gmail.com", 295837466, UserRole.Courier, true),
+    new("Paz Levin", "pazlevin_4@gmail.com", 327461598, UserRole.Courier, false),
+    new("Rina Barak", "rinabarak_5@gmail.com", 281964733, UserRole.Courier, true),
+    new("Shai Turgeman", "shaiturge6@gmail.com", 314759281, UserRole.Courier, true),
+    new("Tamar Keren", "tamarkere7@gmail.com", 269485311, UserRole.Courier, true),
+    new("Uriel Gal", "urielgal_8@gmail.com", 302916847, UserRole.Courier, true),
+    new("Yael Harpaz", "yaelharpa9@gmail.com", 217489776, UserRole.Courier, false),//Ohad
+    new("Zeev Kaduri", "zeevkadu20@gmail.com", 204586390, UserRole.Courier, true) 
+};
 
-    };
 
     private static readonly Client[] s_customerDirectory =
       {
@@ -253,10 +253,9 @@ new("Zeev Kaduri", "zeevkadu20@gmail.com", 336915284)
 
     private static void ConfigureCompanyProfile()
     {
-        var company = s_knownAddresses[0];
         s_dal!.Config.Clock = DateTime.Now;
-        s_dal.Config.ManagerId = 12345674;
-        s_dal.Config.ManagerPassword = "Sarona123";
+        s_dal.Config.ManagerId = 216085746;
+        s_dal.Config.ManagerPassword = "12345";
         s_dal.Config.CompanyAddress = "מתחם שרונה, תל אביב-יפו";
         s_dal.Config.Latitude = 32.0688;
         s_dal.Config.Longitude = 34.7865;
@@ -268,20 +267,42 @@ new("Zeev Kaduri", "zeevkadu20@gmail.com", 336915284)
         s_dal.Config.MaxDeliveryTime = new TimeSpan(1, 0, 0);
         s_dal.Config.RiskTime = new TimeSpan(0, 45, 0);
         s_dal.Config.InactiveTime = new TimeSpan(1, 30, 0);
+
+        
+        s_dal.Courier.Create(new Courier(
+            Id:216085746,
+            FullName: "System Manager",
+            Phone: "0500000000",
+            Mail: "manager@system.com",
+            Password: "12345",
+            Active: true,
+            ShippingType: ShippingType.Car,
+            MaximumPersonalDistanceForDelivery: null,
+            StartWork: s_dal.Config.Clock,
+            Role: UserRole.Manager,
+            IsAdmin: true
+        ));
     }
     /// <summary>
     /// Creates seeded couriers with varied distance limits, credentials, and start dates.
     /// </summary>
+    /// <summary>
+    /// Creates seeded couriers using the defined profiles with consistent IDs.
+    /// </summary>
     private static void PopulateCouriers()
     {
-        const int minId = 100_000_000;
-        const int maxId = 999_999_999;
         ShippingType[] shippingOptions = Enum.GetValues(typeof(ShippingType)).Cast<ShippingType>().ToArray();
 
         for (int i = 0; i < s_courierProfiles.Length; i++)
         {
             var profile = s_courierProfiles[i];
-            int id = GenerateUniqueCourierId(minId, maxId);
+
+            
+            int id = profile.ID;
+
+            
+            string password = id.ToString();
+
             ShippingType shippingType = shippingOptions[i % shippingOptions.Length];
 
             double? personalDistance = shippingType switch
@@ -294,16 +315,15 @@ new("Zeev Kaduri", "zeevkadu20@gmail.com", 336915284)
             };
 
             DateTime startWork = s_dal!.Config!.Clock.AddDays(-s_random.Next(90, 720));
-            string phone = $"05{s_random.Next(0, 100000000):00000000}";
-            string password = s_random.Next(10000000, 99999999).ToString();
-            bool active = s_random.NextDouble() > 0.2;
+            string phone = $"05{s_random.Next(10000000, 99999999)}";
+            bool active = s_random.NextDouble() > 0.1;
 
             var courier = new Courier(
                 Id: id,
                 FullName: profile.FullName,
                 Phone: phone,
                 Mail: profile.Email,
-                Password: password,
+                Password: password, 
                 Active: active,
                 ShippingType: shippingType,
                 MaximumPersonalDistanceForDelivery: personalDistance,
@@ -314,19 +334,7 @@ new("Zeev Kaduri", "zeevkadu20@gmail.com", 336915284)
             s_dal!.Courier.Create(courier);
         }
     }
-    /// <summary>
-    /// Produces a random courier identifier that is not yet in use.
-    /// </summary>
-    private static int GenerateUniqueCourierId(int minInclusive, int maxExclusive)
-    {
-        int id;
-        do
-        {
-            id = s_random.Next(minInclusive, maxExclusive);
-        } while (s_dal!.Courier.Read(id) is not null);
 
-        return id;
-    }
     /// <summary>
     /// Generates a fixed batch of orders with diverse clients, addresses, and payloads.
     /// </summary>

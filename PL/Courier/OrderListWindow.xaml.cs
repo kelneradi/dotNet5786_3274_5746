@@ -99,8 +99,9 @@ namespace PL.Order
         {
             if (Configuration != null && (sender as System.Windows.Controls.DataGrid)?.SelectedItem is BO.OrderInList selected)
             {
-                var fullOrder = s_bl.Orders.GetOrder(Configuration.ManagerId, selected.OrderId);
-                new OrderWindow(Configuration.ManagerId, fullOrder).ShowDialog();
+                
+                new OrderWindow(Configuration.ManagerId, selected.OrderId).ShowDialog();
+
             }
         }
 

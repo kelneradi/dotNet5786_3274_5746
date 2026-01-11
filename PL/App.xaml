@@ -10,6 +10,7 @@
             <SolidColorBrush x:Key="CoffeeGold" Color="#D4A373"/>
             <SolidColorBrush x:Key="CoffeeAccent" Color="#B86B4B"/>
             <SolidColorBrush x:Key="DarkCoffee" Color="#3E2723"/>
+            <SolidColorBrush x:Key="CoffeeCream" Color="#F5E0C3"/>
 
             <ObjectDataProvider x:Key="OrderTypeCollectionKey"
                                 ObjectType="{x:Type pl:OrderTypeSource}"

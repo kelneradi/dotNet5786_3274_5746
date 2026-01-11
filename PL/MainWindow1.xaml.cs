@@ -12,7 +12,13 @@ namespace PL
     public partial class MainWindow1 : Window
     {
         static readonly IBl s_bl = Factory.Get();
+        int userId;
 
+        public MainWindow1(int userId)
+        {
+            InitializeComponent();
+            this.userId = userId;
+        }
         public DateTime CurrentTime
         {
             get { return (DateTime)GetValue(CurrentTimeProperty); }

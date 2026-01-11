@@ -8,13 +8,13 @@ namespace PL.Order
 {
     public partial class OpenOrdersWindow : Window
     {
-        // שימוש בממשק ה-BL הראשי שמנתב לפונקציות שכתבת ב-OrderManager
+       
         private static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
 
         private readonly int _askerId;
         private readonly int _courierId;
 
-        // Dependency Property לרשימת ההזמנות - Binding ל-DataGrid ב-XAML
+       
         public IEnumerable<BO.OpenOrderInList> OpenOrders
         {
             get => (IEnumerable<BO.OpenOrderInList>)GetValue(OpenOrdersProperty);
@@ -30,7 +30,7 @@ namespace PL.Order
             _askerId = askerId;
             _courierId = courierId;
 
-            // הגדרת ה-DataContext כדי שה-Binding ב-XAML יעבוד
+            
             this.DataContext = this;
 
             LoadOrders();
