@@ -4,7 +4,6 @@
         Title="Courier Dashboard"
         Height="720"
         Width="520"
-        
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         DataContext="{Binding RelativeSource={RelativeSource Self}}">
@@ -137,7 +136,7 @@
 
                                 <Button Content="Finish Delivery"
                                         Style="{StaticResource CoffeeButtonStyle}"
-                                        Background="#2E7D32" 
+                                        Background="#2E7D32"
                                         Margin="0,10,0,0"
                                         Click="BtnFinishOrder_Click"/>
                             </StackPanel>

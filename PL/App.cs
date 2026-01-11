@@ -1,9 +1,8 @@
-﻿
+﻿using System.Windows;
 
-            Factory.Get().Admin.InitializeDB();
-          
-
-        }
-
+namespace PL
+{
+    public partial class App : Application
+    {
     }
 }
