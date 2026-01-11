@@ -91,5 +91,6 @@ public partial class CourierHistoryWindow : Window
     {
         SelectedOrderType = null;
         SelectedSortBy = null;
+        
     }
 }

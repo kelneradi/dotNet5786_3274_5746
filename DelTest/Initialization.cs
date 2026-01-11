@@ -24,27 +24,27 @@ public static class Initialization
     private record Address(string FullAddress, double Latitude, double Longitude);
 
     private static readonly CourierSeed[] s_courierProfiles =
-{
-    new("Amiad Cohen", "amiadcohen1@gmail.com", 314785240, UserRole.Courier, true),
-    new("Barak Giladi", "barakgilad2@gmail.com", 305412870, UserRole.Courier, true),
-    new("Carmel Tzarfati", "carmeltzar3@gmail.com", 204586390, UserRole.Courier, true),
-    new("Daniel Shahar", "danielsha4@gmail.com", 318746250, UserRole.Courier, true),
-    new("Efrat Maimon", "efratmaim5@gmail.com", 275913680, UserRole.Courier, true),
-    new("Galia Ben-David", "galiaben6@gmail.com", 306482710, UserRole.Courier, true),
-    new("Haim Revivo", "haimreviv7@gmail.com", 298574160, UserRole.Courier, true),
-    new("Inbal Shmueli", "inbalshmu8@gmail.com", 341982570, UserRole.Courier, true),
-    new("Kobi Amar", "kobiamar_9@gmail.com", 287654930, UserRole.Courier, true),
-    new("Liron Peretz", "lironperez0@gmail.com", 319875240, UserRole.Courier, true),
-    new("Maayan Alon", "maayanalon1@gmail.com", 264913580, UserRole.Courier, true),
-    new("Netanel Vardi", "netanelvar2@gmail.com", 308746910, UserRole.Courier, true),
-    new("Ofri Cohen", "ofricohen3@gmail.com", 295837460, UserRole.Courier, true),
-    new("Paz Levin", "pazlevin_4@gmail.com", 327461590, UserRole.Courier, false),
-    new("Rina Barak", "rinabarak_5@gmail.com", 281964730, UserRole.Courier, true),
-    new("Shai Turgeman", "shaiturge6@gmail.com", 314759280, UserRole.Courier, true),
-    new("Tamar Keren", "tamarkere7@gmail.com", 269485310, UserRole.Courier, true),
-    new("Uriel Gal", "urielgal_8@gmail.com", 302916840, UserRole.Courier, true),
-    new("Yael Harpaz", "yaelharpa9@gmail.com", 289574610, UserRole.Courier, false),
-    new("Zeev Kaduri", "zeevkadu20@gmail.com", 204586392, UserRole.Courier, true)
+ {
+    new("Amiad Cohen", "amiadcohen1@gmail.com", 314785244, UserRole.Courier, true),
+    new("Barak Giladi", "barakgilad2@gmail.com", 305412871, UserRole.Courier, true),
+    new("Carmel Tzarfati", "carmeltzar3@gmail.com", 216095746, UserRole.Courier, true),
+    new("Daniel Shahar", "danielsha4@gmail.com", 318746252, UserRole.Courier, true),
+    new("Efrat Maimon", "efratmaim5@gmail.com", 275913689, UserRole.Courier, true),
+    new("Galia Ben-David", "galiaben6@gmail.com", 306482715, UserRole.Courier, true),
+    new("Haim Revivo", "haimreviv7@gmail.com", 298574163, UserRole.Courier, true),
+    new("Inbal Shmueli", "inbalshmu8@gmail.com", 341982574, UserRole.Courier, true),
+    new("Kobi Amar", "kobiamar_9@gmail.com", 287654932, UserRole.Courier, true),
+    new("Liron Peretz", "lironperez0@gmail.com", 319875249, UserRole.Courier, true),
+    new("Maayan Alon", "maayanalon1@gmail.com", 264913583, UserRole.Courier, true),
+    new("Netanel Vardi", "netanelvar2@gmail.com", 308746914, UserRole.Courier, true),
+    new("Ofri Cohen", "ofricohen3@gmail.com", 295837466, UserRole.Courier, true),
+    new("Paz Levin", "pazlevin_4@gmail.com", 327461598, UserRole.Courier, false),
+    new("Rina Barak", "rinabarak_5@gmail.com", 281964733, UserRole.Courier, true),
+    new("Shai Turgeman", "shaiturge6@gmail.com", 314759281, UserRole.Courier, true),
+    new("Tamar Keren", "tamarkere7@gmail.com", 269485311, UserRole.Courier, true),
+    new("Uriel Gal", "urielgal_8@gmail.com", 302916847, UserRole.Courier, true),
+    new("Yael Harpaz", "yaelharpa9@gmail.com", 217489776, UserRole.Courier, false),//Ohad
+    new("Zeev Kaduri", "zeevkadu20@gmail.com", 204586390, UserRole.Courier, true) 
 };
 
 
@@ -286,16 +286,23 @@ public static class Initialization
     /// <summary>
     /// Creates seeded couriers with varied distance limits, credentials, and start dates.
     /// </summary>
+    /// <summary>
+    /// Creates seeded couriers using the defined profiles with consistent IDs.
+    /// </summary>
     private static void PopulateCouriers()
     {
-        const int minId = 100_000_000;
-        const int maxId = 999_999_999;
         ShippingType[] shippingOptions = Enum.GetValues(typeof(ShippingType)).Cast<ShippingType>().ToArray();
 
         for (int i = 0; i < s_courierProfiles.Length; i++)
         {
             var profile = s_courierProfiles[i];
-            int id = GenerateUniqueCourierId(minId, maxId);
+
+            
+            int id = profile.ID;
+
+            
+            string password = id.ToString();
+
             ShippingType shippingType = shippingOptions[i % shippingOptions.Length];
 
             double? personalDistance = shippingType switch
@@ -308,16 +315,15 @@ public static class Initialization
             };
 
             DateTime startWork = s_dal!.Config!.Clock.AddDays(-s_random.Next(90, 720));
-            string phone = $"05{s_random.Next(0, 100000000):00000000}";
-            string password = s_random.Next(10000000, 99999999).ToString();
-            bool active = s_random.NextDouble() > 0.2;
+            string phone = $"05{s_random.Next(10000000, 99999999)}";
+            bool active = s_random.NextDouble() > 0.1;
 
             var courier = new Courier(
                 Id: id,
                 FullName: profile.FullName,
                 Phone: phone,
                 Mail: profile.Email,
-                Password: password,
+                Password: password, 
                 Active: active,
                 ShippingType: shippingType,
                 MaximumPersonalDistanceForDelivery: personalDistance,
@@ -328,19 +334,7 @@ public static class Initialization
             s_dal!.Courier.Create(courier);
         }
     }
-    /// <summary>
-    /// Produces a random courier identifier that is not yet in use.
-    /// </summary>
-    private static int GenerateUniqueCourierId(int minInclusive, int maxExclusive)
-    {
-        int id;
-        do
-        {
-            id = s_random.Next(minInclusive, maxExclusive);
-        } while (s_dal!.Courier.Read(id) is not null);
 
-        return id;
-    }
     /// <summary>
     /// Generates a fixed batch of orders with diverse clients, addresses, and payloads.
     /// </summary>

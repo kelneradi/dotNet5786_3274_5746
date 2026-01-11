@@ -59,11 +59,11 @@ namespace PL
         private void LoginButton_Click(object sender, RoutedEventArgs e)
         {
             enteredPassword = txtPassword.Password;
+            s_bl.Admin.InitializeDB();
 
-            
-            
 
-            
+
+
             if (!Helpers.CourierManager.IsIsraeliValidId(enteredId))
             {
                 MessageBox.Show("The ID entered is not a valid Israeli ID.", "Input Error", MessageBoxButton.OK, MessageBoxImage.Error);

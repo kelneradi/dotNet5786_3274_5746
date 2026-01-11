@@ -123,9 +123,9 @@
                             <TextBlock Text="No active delivery"
                                        Foreground="#B0B0B0"
                                        FontStyle="Italic"
-                                       Visibility="{Binding IsOrderActive, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
+                                       Visibility="{Binding IsOrderActive, Converter={StaticResource InvBoolToVis}}"/>
 
-                            <StackPanel Visibility="{Binding IsOrderActive, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <StackPanel Visibility="{Binding IsOrderActive, Converter={StaticResource BoolToVis}}">
                                 <Border Background="#40FFFFFF" CornerRadius="10" Padding="10" Margin="0,5">
                                     <StackPanel>
                                         <TextBlock Text="{Binding CurrentOrder.OrderId, StringFormat='Order #{0}'}" Foreground="#FFB74D" FontWeight="Bold" FontSize="16"/>
