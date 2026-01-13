@@ -14,7 +14,17 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Images\coffee beans on wooden background.jfif" />
+    <None Remove="Images\Gemini_Generated_Image_bsyzelbsyzelbsyz.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\BL\BL.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\coffee beans on wooden background.jfif" />
+    <Resource Include="Images\Gemini_Generated_Image_bsyzelbsyzelbsyz.png" />
   </ItemGroup>
 
   <ItemGroup>

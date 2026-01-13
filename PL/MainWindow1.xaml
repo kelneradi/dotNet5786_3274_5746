@@ -1,126 +1,133 @@
-﻿<Window x:Class="PL.MainWindow1"
+﻿<!-- Main application window -->
+<Window x:Class="PL.MainWindow1"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Language="he-IL"
         Title="Admin Management Console"
-        Height="850" Width="1050"
+        Height="850"
+        Width="1050"
         WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
         Background="Transparent"
-        WindowStyle="None" AllowsTransparency="True"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}"
         Loaded="MainWindow_Loaded"
         Closed="Window_Closed">
 
-    <Window.Resources>
-        <Style x:Key="GlassLabelStyle" TargetType="Label">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Margin" Value="0,2"/>
-        </Style>
+    <!-- Outer border with rounded corners -->
+    <Border CornerRadius="30"
+            ClipToBounds="True"
+            BorderBrush="{StaticResource CoffeeGold}"
+            BorderThickness="2">
 
-        <Style x:Key="ModernTextBox" TargetType="TextBox">
-            <Setter Property="Background" Value="#30FFFFFF"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#80FFFFFF"/>
-            <Setter Property="Padding" Value="8,4"/>
-            <Setter Property="Margin" Value="5,3"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TextBox">
-                        <Border Background="{TemplateBinding Background}" 
-                                CornerRadius="10" 
-                                BorderThickness="1" 
-                                BorderBrush="{TemplateBinding BorderBrush}">
-                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="5,0"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="CoffeeButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#FF3E2723"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="18">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#FF5D4037"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="GlassCardStyle" TargetType="Border">
-            <Setter Property="Background" Value="#45000000"/>
-            <Setter Property="CornerRadius" Value="25"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#50FFFFFF"/>
-            <Setter Property="Margin" Value="10"/>
-            <Setter Property="Padding" Value="20"/>
-        </Style>
-    </Window.Resources>
-
-    <Border CornerRadius="30" ClipToBounds="True">
         <Grid>
-            <Image Source="C:\Users\kelne\Downloads\coffee beans on wooden background.jfif" 
-                   Stretch="UniformToFill"/>
+            <!-- Background image -->
+            <Image Source="/Images/coffee beans on wooden background.jfif"
+                   Stretch="UniformToFill" />
 
-            <Border Background="#75000000"/>
+            <!-- Dark overlay for readability -->
+            <Border Background="#951A120B" />
 
+            <!-- Scrollable main content -->
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="25">
+                <StackPanel Margin="30">
 
-                    <TextBlock Text="System Admin Dashboard" FontSize="34" FontWeight="Bold" Foreground="White" 
-                               HorizontalAlignment="Center" Margin="0,0,0,25">
-                        <TextBlock.Effect>
-                            <DropShadowEffect BlurRadius="10" Color="Black" Opacity="0.5"/>
-                        </TextBlock.Effect>
-                    </TextBlock>
+                    <!-- Dashboard title -->
+                    <TextBlock Text="System Admin Dashboard"
+                               FontSize="34"
+                               FontWeight="Bold"
+                               Foreground="White"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,25"/>
 
+                    <!-- ===== CURRENT SYSTEM TIME CARD ===== -->
                     <Border Style="{StaticResource GlassCardStyle}">
                         <StackPanel HorizontalAlignment="Center">
-                            <TextBlock Text="CURRENT SYSTEM TIME" Foreground="White" FontSize="14" 
-                                       FontWeight="SemiBold" HorizontalAlignment="Center" Opacity="0.7" Margin="0,0,0,5"/>
 
-                            <TextBlock Text="{Binding CurrentTime, StringFormat='{}{0:dd/MM/yyyy  HH:mm:ss}'}"
-                                       FontSize="60" FontWeight="ExtraBold" Foreground="#D4A373" 
-                                       HorizontalAlignment="Center">
-                                <TextBlock.Effect>
-                                    <DropShadowEffect BlurRadius="15" Color="Black" Opacity="0.8" ShadowDepth="0"/>
-                                </TextBlock.Effect>
-                            </TextBlock>
+                            <!-- Section label -->
+                            <TextBlock Text="CURRENT SYSTEM TIME"
+                                       Foreground="White"
+                                       Opacity="0.7"
+                                       HorizontalAlignment="Center"/>
 
-                            <UniformGrid Columns="5" Margin="0,20,0,0" Width="550">
-                                <Button Content="+1 Min" Click="btnAddOneMinute_Click" Style="{StaticResource CoffeeButtonStyle}" Height="35" Margin="4"/>
-                                <Button Content="+1 Hour" Click="btnAddOneHour_Click" Style="{StaticResource CoffeeButtonStyle}" Height="35" Margin="4"/>
-                                <Button Content="+1 Day" Click="btnAddOneDay_Click" Style="{StaticResource CoffeeButtonStyle}" Height="35" Margin="4"/>
-                                <Button Content="+1 Month" Click="btnAddOneMonth_Click" Style="{StaticResource CoffeeButtonStyle}" Height="35" Margin="4"/>
-                                <Button Content="+1 Year" Click="btnAddOneYear_Click" Style="{StaticResource CoffeeButtonStyle}" Height="35" Margin="4"/>
+                            <!-- Current system time display -->
+                            <TextBlock Text="{Binding CurrentTime, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}"
+                                       FontSize="60"
+                                       FontWeight="ExtraBold"
+                                       Foreground="#D4A373"
+                                       HorizontalAlignment="Center"/>
+
+                            <!-- Time control buttons -->
+                            <UniformGrid Columns="5"
+                                         Margin="0,20,0,0"
+                                         Width="550">
+
+                                <!-- Add one minute -->
+                                <Button Content="+1 Min"
+                                        Click="btnAddOneMinute_Click"
+                                        Style="{StaticResource CoffeeSecondaryButton}"
+                                        Margin="4"/>
+
+                                <!-- Add one hour -->
+                                <Button Content="+1 Hour"
+                                        Click="btnAddOneHour_Click"
+                                        Style="{StaticResource CoffeeSecondaryButton}"
+                                        Margin="4"/>
+
+                                <!-- Add one day -->
+                                <Button Content="+1 Day"
+                                        Click="btnAddOneDay_Click"
+                                        Style="{StaticResource CoffeeSecondaryButton}"
+                                        Margin="4"/>
+
+                                <!-- Add one month -->
+                                <Button Content="+1 Month"
+                                        Click="btnAddOneMonth_Click"
+                                        Style="{StaticResource CoffeeSecondaryButton}"
+                                        Margin="4"/>
+
+                                <!-- Add one year -->
+                                <Button Content="+1 Year"
+                                        Click="btnAddOneYear_Click"
+                                        Style="{StaticResource CoffeeSecondaryButton}"
+                                        Margin="4"/>
                             </UniformGrid>
                         </StackPanel>
                     </Border>
 
-                    <Border Style="{StaticResource GlassCardStyle}">
-                        <StackPanel>
-                            <TextBlock Text="Global Configuration" FontSize="20" Foreground="White" 
-                                       FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+                    <!-- ===== CONFIGURATION SETTINGS CARD ===== -->
+                    <Border Style="{StaticResource GlassCardStyle}" Margin="0,15">
+                        <StackPanel Margin="20">
 
-                            <Grid HorizontalAlignment="Center">
+                            <!-- Configuration section title -->
+                            <TextBlock Text="CONFIGURATION SETTINGS"
+                                       Foreground="#D4A373"
+                                       FontWeight="Bold"
+                                       Margin="0,0,0,15"
+                                       HorizontalAlignment="Center"/>
+
+                            <Grid MaxWidth="550">
+
+                                <!-- Styles for labels and textboxes -->
+                                <Grid.Resources>
+                                    <Style TargetType="Label">
+                                        <Setter Property="Foreground" Value="White"/>
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                        <Setter Property="Margin" Value="0,6"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                    </Style>
+
+                                    <Style TargetType="TextBox"
+                                           BasedOn="{StaticResource ModernTextBoxStyle}">
+                                        <Setter Property="Margin" Value="0,6"/>
+                                    </Style>
+                                </Grid.Resources>
+
+                                <!-- Grid structure -->
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="230"/>
-                                    <ColumnDefinition Width="280"/>
+                                    <ColumnDefinition Width="220"/>
+                                    <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
+
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
@@ -132,66 +139,117 @@
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="80"/>
                                 </Grid.RowDefinitions>
 
-                                <Label Content="Manager ID:" Grid.Row="0" Style="{StaticResource GlassLabelStyle}"/>
-                                <TextBox Grid.Row="0" Grid.Column="1" Style="{StaticResource ModernTextBox}" Text="{Binding Configuration.ManagerId, UpdateSourceTrigger=PropertyChanged}"/>
+                                <!-- Manager ID -->
+                                <Label Content="Manager ID:" Grid.Row="0"/>
+                                <TextBox Grid.Row="0"
+                                         Grid.Column="1"
+                                         Text="{Binding Configuration.ManagerId, Mode=TwoWay}"/>
 
-                                <Label Content="Manager Password:" Grid.Row="1" Style="{StaticResource GlassLabelStyle}"/>
-                                <TextBox Grid.Row="1" Grid.Column="1" Style="{StaticResource ModernTextBox}" Text="{Binding Configuration.ManagerPassword, UpdateSourceTrigger=PropertyChanged}"/>
+                                <!-- Manager password -->
+                                <Label Content="Manager Password:" Grid.Row="1"/>
+                                <TextBox Grid.Row="1"
+                                         Grid.Column="1"
+                                         Text="{Binding Configuration.ManagerPassword, Mode=TwoWay}"/>
 
-                                <Label Content="Company Address:" Grid.Row="2" Style="{StaticResource GlassLabelStyle}"/>
-                                <TextBox Grid.Row="2" Grid.Column="1" Style="{StaticResource ModernTextBox}" Text="{Binding Configuration.CompanyAddress, UpdateSourceTrigger=PropertyChanged}"/>
+                                <!-- Company address -->
+                                <Label Content="Company Address:" Grid.Row="2"/>
+                                <TextBox Grid.Row="2"
+                                         Grid.Column="1"
+                                         Text="{Binding Configuration.CompanyAddress, Mode=TwoWay}"/>
 
-                                <Label Content="Latitude:" Grid.Row="3" Style="{StaticResource GlassLabelStyle}"/>
-                                <TextBox Grid.Row="3" Grid.Column="1" Style="{StaticResource ModernTextBox}" Text="{Binding Configuration.Latitude, UpdateSourceTrigger=PropertyChanged}"/>
+                                <!-- Maximum delivery range -->
+                                <Label Content="Max Range (km):" Grid.Row="3"/>
+                                <TextBox Grid.Row="3"
+                                         Grid.Column="1"
+                                         Text="{Binding Configuration.MaxRange, Mode=TwoWay}"/>
 
-                                <Label Content="Longitude:" Grid.Row="4" Style="{StaticResource GlassLabelStyle}"/>
-                                <TextBox Grid.Row="4" Grid.Column="1" Style="{StaticResource ModernTextBox}" Text="{Binding Configuration.Longitude, UpdateSourceTrigger=PropertyChanged}"/>
+                                <!-- Average car speed -->
+                                <Label Content="Avg. Speed Car (km/h):" Grid.Row="4"/>
+                                <TextBox Grid.Row="4"
+                                         Grid.Column="1"
+                                         Text="{Binding Configuration.AvgSpeedCar, Mode=TwoWay}"/>
 
-                                <Label Content="Max Delivery Distance (km):" Grid.Row="5" Style="{StaticResource GlassLabelStyle}"/>
-                                <TextBox Grid.Row="5" Grid.Column="1" Style="{StaticResource ModernTextBox}" Text="{Binding Configuration.MaxRange, UpdateSourceTrigger=PropertyChanged}"/>
+                                <!-- Average motorcycle speed -->
+                                <Label Content="Avg. Speed Moto (km/h):" Grid.Row="5"/>
+                                <TextBox Grid.Row="5"
+                                         Grid.Column="1"
+                                         Text="{Binding Configuration.AvgSpeedMoto, Mode=TwoWay}"/>
 
-                                <Label Content="Avg. Speed Car (km/h):" Grid.Row="6" Style="{StaticResource GlassLabelStyle}"/>
-                                <TextBox Grid.Row="6" Grid.Column="1" Style="{StaticResource ModernTextBox}" Text="{Binding Configuration.AvgSpeedCar, UpdateSourceTrigger=PropertyChanged}"/>
+                                <!-- Average bike speed -->
+                                <Label Content="Avg. Speed Bike (km/h):" Grid.Row="6"/>
+                                <TextBox Grid.Row="6"
+                                         Grid.Column="1"
+                                         Text="{Binding Configuration.AvgSpeedBike, Mode=TwoWay}"/>
 
-                                <Label Content="Avg. Speed Bike (km/h):" Grid.Row="7" Style="{StaticResource GlassLabelStyle}"/>
-                                <TextBox Grid.Row="7" Grid.Column="1" Style="{StaticResource ModernTextBox}" Text="{Binding Configuration.AvgSpeedBike, UpdateSourceTrigger=PropertyChanged}"/>
+                                <!-- Average walking speed -->
+                                <Label Content="Avg. Speed Walk (km/h):" Grid.Row="7"/>
+                                <TextBox Grid.Row="7"
+                                         Grid.Column="1"
+                                         Text="{Binding Configuration.AvgSpeedWalk, Mode=TwoWay}"/>
 
-                                <Label Content="Avg. Speed Foot (km/h):" Grid.Row="8" Style="{StaticResource GlassLabelStyle}"/>
-                                <TextBox Grid.Row="8" Grid.Column="1" Style="{StaticResource ModernTextBox}" Text="{Binding Configuration.AvgSpeedWalk, UpdateSourceTrigger=PropertyChanged}"/>
+                                <!-- Maximum delivery time -->
+                                <Label Content="Max Delivery Time (min):" Grid.Row="8"/>
+                                <TextBox Grid.Row="8"
+                                         Grid.Column="1"
+                                         Text="{Binding Configuration.MaxDeliveryTime, Mode=TwoWay}"/>
 
-                                <Label Content="Avg. Speed Motocycle (km/h):" Grid.Row="9" Style="{StaticResource GlassLabelStyle}"/>
-                                <TextBox Grid.Row="9" Grid.Column="1" Style="{StaticResource ModernTextBox}" Text="{Binding Configuration.AvgSpeedMoto, UpdateSourceTrigger=PropertyChanged}"/>
-
-                                <Label Content="Max Delivery Time (h):" Grid.Row="10" Style="{StaticResource GlassLabelStyle}"/>
-                                <TextBox Grid.Row="10" Grid.Column="1" Style="{StaticResource ModernTextBox}" Text="{Binding Configuration.MaxDeliveryTime, UpdateSourceTrigger=PropertyChanged}"/>
-
-                                <Label Content="Inactivity Time (h):" Grid.Row="11" Style="{StaticResource GlassLabelStyle}"/>
-                                <TextBox Grid.Row="11" Grid.Column="1" Style="{StaticResource ModernTextBox}" Text="{Binding Configuration.InactiveTime, UpdateSourceTrigger=PropertyChanged}"/>
-
-                                <Button Content="Save Configuration Changes" Grid.Row="12" Grid.ColumnSpan="2" 
-                                        Style="{StaticResource CoffeeButtonStyle}" Width="300" Height="45"
-                                        VerticalAlignment="Bottom" Click="btnUpdateConfig_Click"/>
+                                <!-- Inactive courier time -->
+                                <Label Content="Inactive Time (min):" Grid.Row="9"/>
+                                <TextBox Grid.Row="9"
+                                         Grid.Column="1"
+                                         Text="{Binding Configuration.InactiveTime, Mode=TwoWay}"/>
                             </Grid>
+
+                            <!-- Update configuration button -->
+                            <Button Content="Update Configuration"
+                                    Style="{StaticResource ModernCoffeeButton}"
+                                    Width="280"
+                                    Margin="0,20,0,0"
+                                    Click="btnUpdateConfig_Click"
+                                    HorizontalAlignment="Center"/>
                         </StackPanel>
                     </Border>
 
-                    <Border Style="{StaticResource GlassCardStyle}">
-                        <UniformGrid Columns="4">
-                            <Button Content="Initialize DB" Click="btnInitializeDataBase_Click" Style="{StaticResource CoffeeButtonStyle}" Height="40" Margin="5"/>
-                            <Button Content="Reset DB" Click="btnResetDataBase_Click" Style="{StaticResource CoffeeButtonStyle}" Background="#FF5D4037" Height="40" Margin="5"/>
-                            <Button Content="Orders" Click="btnHandleOrders_Click" Style="{StaticResource CoffeeButtonStyle}" Height="40" Margin="5"/>
-                            <Button Content="Couriers" Click="btnHandleCouriers_Click" Style="{StaticResource CoffeeButtonStyle}" Height="40" Margin="5"/>
-                        </UniformGrid>
-                    </Border>
+                    <!-- ===== ADMIN ACTION BUTTONS ===== -->
+                    <UniformGrid Columns="4" Margin="0,10">
 
-                    <Button Content="Close Console" Style="{StaticResource CoffeeButtonStyle}" 
-                            Background="#90000000" Width="150" Height="40" Margin="0,15,0,0"
-                            Click="Window_Closed"/>
+                        <!-- Initialize database -->
+                        <Button Content="Initialize DB"
+                                Click="btnInitializeDataBase_Click"
+                                Style="{StaticResource ModernCoffeeButton}"
+                                Margin="5"/>
+
+                        <!-- Reset database -->
+                        <Button Content="Reset DB"
+                                Click="btnResetDataBase_Click"
+                                Style="{StaticResource ModernCoffeeButton}"
+                                Margin="5"
+                                BorderBrush="Red"
+                                BorderThickness="1"/>
+
+                        <!-- Orders management -->
+                        <Button Content="Orders"
+                                Click="btnHandleOrders_Click"
+                                Style="{StaticResource ModernCoffeeButton}"
+                                Margin="5"/>
+
+                        <!-- Couriers management -->
+                        <Button Content="Couriers"
+                                Click="btnHandleCouriers_Click"
+                                Style="{StaticResource ModernCoffeeButton}"
+                                Margin="5"/>
+                    </UniformGrid>
+
+                    <!-- Close application -->
+                    <Button Content="Close Dashboard"
+                            Click="btClose_Click"
+                            Style="{StaticResource CoffeeSecondaryButton}"
+                            Width="160"
+                            Height="35"
+                            Margin="0,25,0,0"
+                            HorizontalAlignment="Center"/>
                 </StackPanel>
             </ScrollViewer>
         </Grid>

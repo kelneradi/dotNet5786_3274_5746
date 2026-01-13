@@ -1,4 +1,6 @@
-﻿namespace Dal;
+﻿
+namespace Dal;
+using System.IO;
 
 using DO;
 using System.Xml;

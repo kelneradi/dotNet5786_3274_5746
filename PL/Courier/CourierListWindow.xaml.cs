@@ -5,136 +5,187 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 
 namespace PL.Courier
 {
+    /// <summary>
+    /// Interaction logic for CourierListWindow.xaml.
+    /// Manages the courier fleet display, filtering, and basic actions.
+    /// Implements the Observer pattern for real-time updates from BL.
+    /// </summary>
     public partial class CourierListWindow : Window
     {
-        // Admin ID for permission validation
         private readonly int _adminId;
-
-        // BL access
         private static readonly IBl s_bl = Factory.Get();
 
-        // DataGrid ItemsSource
-        public IEnumerable<CourierInList> CourierList
-        {
-            get => (IEnumerable<CourierInList>)GetValue(CourierListProperty);
-            set => SetValue(CourierListProperty, value);
-        }
-
-        public static readonly DependencyProperty CourierListProperty =
-            DependencyProperty.Register(
-                nameof(CourierList),
-                typeof(IEnumerable<CourierInList>),
-                typeof(CourierListWindow),
-                new PropertyMetadata(null));
-
-        // Constructor with adminId
         public CourierListWindow(int adminId)
         {
             InitializeComponent();
             _adminId = adminId;
         }
 
-        // Load data and register observer
+        #region Dependency Properties
+
+        // The main list bound to the DataGrid
+        public IEnumerable<CourierInList> CourierList
+        {
+            get => (IEnumerable<CourierInList>)GetValue(CourierListProperty);
+            set => SetValue(CourierListProperty, value);
+        }
+        public static readonly DependencyProperty CourierListProperty =
+            DependencyProperty.Register(nameof(CourierList), typeof(IEnumerable<CourierInList>), typeof(CourierListWindow), new PropertyMetadata(null));
+
+        // Filter 1: Vehicle Type (ShippingType Enum)
+        public ShippingType? FilterType
+        {
+            get => (ShippingType?)GetValue(FilterTypeProperty);
+            set => SetValue(FilterTypeProperty, value);
+        }
+        public static readonly DependencyProperty FilterTypeProperty =
+            DependencyProperty.Register(nameof(FilterType), typeof(ShippingType?), typeof(CourierListWindow), new PropertyMetadata(null));
+
+        // Filter 2: Active Status (Nullable bool to support "All", "Active", "Inactive")
+        public bool? FilterIsActive
+        {
+            get => (bool?)GetValue(FilterIsActiveProperty);
+            set => SetValue(FilterIsActiveProperty, value);
+        }
+        public static readonly DependencyProperty FilterIsActiveProperty =
+            DependencyProperty.Register(nameof(FilterIsActive), typeof(bool?), typeof(CourierListWindow), new PropertyMetadata(null));
+
+        // Holds the courier selected in the DataGrid for update/delete actions
+        public CourierInList? SelectedCourier { get; set; }
+
+        #endregion
+
+        #region Initialization & Observer Logic
+
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            // Initial data load
             LoadCourierList();
+
+            // Register this window as an observer to receive automatic updates from BL
+            // This ensures the list refreshes if a courier is added or deleted elsewhere.
             s_bl.Couriers.AddObserver(LoadCourierList);
         }
 
-        // Read all couriers
-        private void LoadCourierList()
-        {
-            
-            var list = s_bl.Couriers.ReadAll(_adminId);
-
-            
-            if (cmbShippingTypeFilter.SelectedItem is ShippingType shippingType)
-            {
-                list = list.Where(c => c.ShippingType == shippingType);
-            }
-
-            
-            CourierList = list.ToList(); 
-        }
-
-
-
-
-        // Remove observer
         private void Window_Closed(object sender, EventArgs e)
         {
+            // Unregister observer to prevent memory leaks and background crashes
             s_bl.Couriers.RemoveObserver(LoadCourierList);
         }
 
-        // Open add courier window
-        private void btnAddCourier_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// Core logic for fetching and filtering the courier list.
+        /// Applies multiple filters (Vehicle Type & Active Status) simultaneously.
+        /// </summary>
+        private void LoadCourierList()
         {
             try
             {
-                new CourierWindow(_adminId).ShowDialog(); // Add
+                // Fetch all couriers from the Business Logic layer
+                var list = s_bl.Couriers.ReadAll(_adminId);
 
-                
+                // Apply Vehicle Type Filter
+                if (FilterType != null)
+                {
+                    list = list.Where(c => c.ShippingType == FilterType);
+                }
+
+                // Apply Active Status Filter
+                if (FilterIsActive != null)
+                {
+                    list = list.Where(c => c.Active == FilterIsActive);
+                }
+
+                // Update the UI-bound property
+                CourierList = list.ToList();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Failed to load couriers: {ex.Message}", "System Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
+        #endregion
 
-        private void CourierDataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        #region UI Event Handlers
+
+        /// <summary>
+        /// Unified handler for both ComboBox filters.
+        /// </summary>
+        private void CmbFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (SelectedCourier != null)
+            // Special handling for the Active Status ComboBox which uses Tags for bool? values
+            if (sender is ComboBox cb && cb.SelectedItem is ComboBoxItem item)
             {
-                try
-                {
-                    new CourierWindow(_adminId, SelectedCourier.Id).ShowDialog();
-                    
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
+                if (item.Tag == null)
+                    FilterIsActive = null;
+                else
+                    FilterIsActive = bool.Parse(item.Tag.ToString());
             }
-        }
 
-
-        // Called when shipping type filter changes
-        private void CmbShippingTypeFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
+            // Refresh the list with the new filter settings
             LoadCourierList();
         }
 
-        // Delete courier by ID
+        /// <summary>
+        /// Resets all filters and shows the full fleet list.
+        /// </summary>
+        private void btnResetFilter_Click(object sender, RoutedEventArgs e)
+        {
+            FilterType = null;
+            FilterIsActive = null;
+            LoadCourierList();
+        }
+
+        private void btnAddCourier_Click(object sender, RoutedEventArgs e)
+        {
+            // Opens the individual courier window in "Add Mode"
+            new CourierWindow(_adminId).ShowDialog();
+        }
+
+        private void CourierDataGrid_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (SelectedCourier != null)
+            {
+                // Opens the individual courier window in "Update Mode" for the selected item
+                new CourierWindow(_adminId, SelectedCourier.Id).ShowDialog();
+            }
+        }
+
         private void BtnDeleteCourier_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Button btn && btn.Tag is int courierId)
             {
-                try
+                var result = MessageBox.Show($"Are you sure you want to delete Courier {courierId}?",
+                                           "Confirm Delete", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+
+                if (result == MessageBoxResult.Yes)
                 {
-                    if (MessageBox.Show(
-                        $"Delete courier {courierId}?",
-                        "Confirm Delete",
-                        MessageBoxButton.YesNo,
-                        MessageBoxImage.Warning) == MessageBoxResult.Yes)
+                    try
                     {
                         s_bl.Couriers.DeleteCourier(_adminId, courierId);
+                        // No need to call LoadCourierList() manually here; 
+                        // the BL's Observer mechanism will trigger it automatically.
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(ex.Message, "Deletion Error", MessageBoxButton.OK, MessageBoxImage.Error);
                     }
                 }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
             }
-            
         }
 
-        public BO.CourierInList? SelectedCourier { get; set; }
+        /// <summary>
+        /// Navigates back to the Admin Management Console.
+        /// </summary>
+        private void btnBack_Click(object sender, RoutedEventArgs e)
+        {
+            this.Close();
+        }
 
-
+        #endregion
     }
 }
