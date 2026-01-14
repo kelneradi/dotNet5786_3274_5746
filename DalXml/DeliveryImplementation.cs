@@ -10,14 +10,17 @@ internal class DeliveryImplementation : IDelivery
 {
     public void Create(Delivery item)
     {
-        List<Delivery> Deliveries = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
+        List<Delivery> deliveries =
+            XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
 
         int newId = Config.NextDeliveryId;
         Delivery copy = item with { Id = newId };
 
-        Deliveries.Add(copy);
-        XMLTools.SaveListToXMLSerializer(Deliveries, Config.s_deliveries_xml);
+        deliveries.Add(copy);
+
+        XMLTools.SaveListToXMLSerializer(deliveries, Config.s_deliveries_xml);
     }
+
 
     public void Delete(int id)
     {

@@ -99,7 +99,12 @@ public partial class CourierMainWindow : Window
 
             s_bl.Couriers.RemoveObserver(courierId, ObservCourier);
 
-            s_bl.Orders.CompleteDelivery(requesterId, courierId, CurrentOrder.OrderId);
+            s_bl.Orders.CompleteDelivery(
+            requesterId,
+            courierId,
+            CurrentOrder.DeliveryId
+            );
+
 
             IsOrderActive = false;
             CurrentOrder = null;

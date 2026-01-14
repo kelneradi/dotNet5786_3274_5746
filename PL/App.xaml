@@ -2,19 +2,23 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pl="clr-namespace:PL"
+             xmlns:conv="clr-namespace:PL.Converters"
              StartupUri="Login.xaml">
 
     <Application.Resources>
         <ResourceDictionary>
+            <conv:BooleanToVisibilityConverter x:Key="BoolToVis"/>
+            <conv:InverseBooleanToVisibilityConverter x:Key="InvBoolToVis"/>
+            <conv:OrderStatusToBrushConverter x:Key="StatusToBrush"/>
 
             <SolidColorBrush x:Key="CoffeeGold" Color="#D4A373"/>
             <SolidColorBrush x:Key="CoffeeAccent" Color="#B86B4B"/>
             <SolidColorBrush x:Key="DarkCoffee" Color="#3E2723"/>
             <SolidColorBrush x:Key="CoffeeCream" Color="#F5E0C3"/>
 
-            <ObjectDataProvider x:Key="OrderTypeCollectionKey"
-                                ObjectType="{x:Type pl:OrderTypeSource}"
-                                MethodName="GetValues"/>
+            <ObjectDataProvider x:Key="ShippingTypesCollectionKey" ObjectType="{x:Type pl:ShippingTypeSource}" MethodName="GetValues" />
+            <ObjectDataProvider x:Key="OrderStatusCollectionKey" ObjectType="{x:Type pl:OrderStatusCollection}" MethodName="GetValues" />
+            <ObjectDataProvider x:Key="OrderTypeCollectionKey" ObjectType="{x:Type pl:OrderTypeSource}" MethodName="GetValues" />
 
             <Style x:Key="GlassCardStyle" TargetType="Border">
                 <Setter Property="Background" Value="#45000000"/>

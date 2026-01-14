@@ -20,8 +20,8 @@ namespace BO
             public string OrdererPhone { get; set; } = " ";
             public DateTime OpenOrder { get; set; }
             public DateTime DeliveryStart { get; set; }
-            public DateTime DeliveryFinish { get; set; }
-            public DateTime EstimatedDeliveryTime { get; set; }
+            public DateTime? DeliveryFinish { get; set; }
+            public DateTime? EstimatedDeliveryTime { get; set; }
             public DateTime MaximumDeliveryTime { get; set; }
             public OrderStatus Status { get; set; }
             public ScheduleStatus ScheduleStatus { get; set; }

@@ -78,8 +78,8 @@ namespace BL.Helpers
                 DO.DeliveryCompletionType.Cancelled => BO.OrderStatus.Cancelled,
                 _ => BO.OrderStatus.Open
             };
-        }      
-        private static BO.ScheduleStatus ComputeScheduleStatus(DO.Order order)
+        }
+        internal static BO.ScheduleStatus ComputeScheduleStatus(DO.Order order)
         {
             var cfg = AdminManager.GetConfig();
             var now = AdminManager.Now;
@@ -351,12 +351,19 @@ namespace BL.Helpers
             var o = _dal.Order.Read(orderId)
                 ?? throw new BO.BLNotFoundException($"Order {orderId} not found.");
 
-            bool active = _dal.Delivery.ReadAll()
+            
+            bool orderHasActiveDelivery = _dal.Delivery.ReadAll()
                 .Any(d => d.OrderId == orderId && d.EndDelivery == null);
 
-            if (active)
+            if (orderHasActiveDelivery)
                 throw new BO.InvalidInputException("Order already has an active delivery.");
 
+            
+            bool courierHasActiveDelivery = _dal.Delivery.ReadAll()
+                .Any(d => d.CourierId == courierId && d.EndDelivery == null);
+
+            if (courierHasActiveDelivery)
+                throw new BO.InvalidInputException("Courier already has an active delivery.");
             _dal.Delivery.Create(new DO.Delivery
             {
                 OrderId = orderId,
@@ -365,10 +372,11 @@ namespace BL.Helpers
                 EndDelivery = null,
                 CompletionType = null
             });
-            Observers.NotifyItemUpdated(orderId);// stage 5
-            Observers.NotifyListUpdated();// stage 5
 
+            Observers.NotifyItemUpdated(orderId);
+            Observers.NotifyListUpdated();
         }
+
         internal static IEnumerable<BO.ClosedDeliveryInList> GetClosedDeliveriesForCourier(
         int requesterId,
         int courierId,

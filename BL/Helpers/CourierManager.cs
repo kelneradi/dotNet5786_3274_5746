@@ -1,4 +1,5 @@
-﻿using BO;
+﻿using BL.Helpers;
+using BO;
 using DalApi;
 using DO;
 using System;
@@ -153,8 +154,44 @@ namespace Helpers
             var c = dal.Courier.Read(id)
                 ?? throw new BO.BLNotFoundException("Courier doesn't exist");
 
-            return c.ToBO();
+            var courier = c.ToBO();
+
+            var activeDelivery = dal.Delivery.ReadAll()
+                .Where(d => d.CourierId == id && d.EndDelivery == null)
+                .OrderByDescending(d => d.StartDelivery)
+                .FirstOrDefault();
+
+            if (activeDelivery != null)
+            {
+                var order = dal.Order.Read(activeDelivery.OrderId)
+                    ?? throw new BO.BLNotFoundException("Order not found");
+
+                courier.CurrentOrder = new BO.OrderInProgress
+                {
+                    DeliveryId = activeDelivery.Id,
+                    OrderId = order.Id,
+                    Type = (BO.OrderType)order.Type,
+                    Description = order.Description,
+                    Address = order.Address,
+                    OrdererName = order.CustomerName,
+                    OrdererPhone = order.CustomerPhone,
+                    OpenOrder = order.CreatedAt,
+                    DeliveryStart = activeDelivery.StartDelivery,
+                    Status = BO.OrderStatus.InProgress,
+                    ShippingType = (BO.ShippingType)c.ShippingType,
+                    time = TimeSpan.Zero,
+                    ScheduleStatus = BO.ScheduleStatus.OnTime,
+                    AirDistance = 0,    
+                    Distance = null,
+                    EstimatedDeliveryTime = order.CreatedAt.AddHours(2),
+                    MaximumDeliveryTime = order.CreatedAt.AddHours(2),
+                };
+            }
+
+            return courier;
         }
+
+
 
         internal static void UpdateCourier(BO.Courier courier)
         {

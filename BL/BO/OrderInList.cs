@@ -12,7 +12,7 @@ namespace BO
         public int OrderId { get; set; }
         public OrderType Type { get; set; }
         public double AirDistance { get; set; }
-        public OrderStatus? OrderStatus { get; set; }
+        public OrderStatus OrderStatus { get; set; }
         public ScheduleStatus ScheduleStatus { get; set; }
         public TimeSpan TimeRemaining { get; set; }
         public TimeSpan TimeUntilCompletion { get; set; }
