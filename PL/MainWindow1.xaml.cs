@@ -18,7 +18,7 @@ namespace PL
 
         public MainWindow1(int userId)
         {
-            InitializeComponent();
+            InitializeComponent(); 
             _userId = userId;
         }
 

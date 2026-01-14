@@ -1,5 +1,7 @@
 ﻿using DalApi;
+using System.Runtime.CompilerServices;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+
 
 namespace Dal;
 

@@ -3,9 +3,11 @@ using DalApi;
 using DO;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 
 internal class CourierImplementation : ICourier
 {
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void Create(Courier item)
     {
         var list = XMLTools.LoadListFromXMLSerializer<Courier>(Config.s_couriers_xml);
@@ -14,25 +16,25 @@ internal class CourierImplementation : ICourier
         list.Add(item);
         XMLTools.SaveListToXMLSerializer(list, Config.s_couriers_xml);
     }
-
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public Courier? Read(int id)
     {
         var list = XMLTools.LoadListFromXMLSerializer<Courier>(Config.s_couriers_xml);
         return list.FirstOrDefault(c => c.Id == id);
     }
-
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public Courier? Read(Func<Courier, bool> filter)
     {
         var list = XMLTools.LoadListFromXMLSerializer<Courier>(Config.s_couriers_xml);
         return list.FirstOrDefault(filter);
     }
-
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public IEnumerable<Courier> ReadAll(Func<Courier, bool>? filter = null)
     {
         var list = XMLTools.LoadListFromXMLSerializer<Courier>(Config.s_couriers_xml);
         return filter == null ? list : list.Where(filter);
     }
-
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void Update(Courier item)
     {
         var list = XMLTools.LoadListFromXMLSerializer<Courier>(Config.s_couriers_xml);
@@ -41,7 +43,7 @@ internal class CourierImplementation : ICourier
         list.Add(item);
         XMLTools.SaveListToXMLSerializer(list, Config.s_couriers_xml);
     }
-
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void Delete(int id)
     {
         var list = XMLTools.LoadListFromXMLSerializer<Courier>(Config.s_couriers_xml);
@@ -49,9 +51,10 @@ internal class CourierImplementation : ICourier
             throw new DalDoesNotExistException($"Courier with ID={id} does Not exist");
         XMLTools.SaveListToXMLSerializer(list, Config.s_couriers_xml);
     }
-
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void DeleteAll()
     {
         XMLTools.SaveListToXMLSerializer(new List<Courier>(), Config.s_couriers_xml);
     }
 }
+
