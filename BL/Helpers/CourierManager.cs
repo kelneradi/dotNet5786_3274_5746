@@ -154,41 +154,23 @@ namespace Helpers
             var c = dal.Courier.Read(id)
                 ?? throw new BO.BLNotFoundException("Courier doesn't exist");
 
-            var courier = c.ToBO();
+            var courierBO = c.ToBO();
 
+           
             var activeDelivery = dal.Delivery.ReadAll()
-                .Where(d => d.CourierId == id && d.EndDelivery == null)
-                .OrderByDescending(d => d.StartDelivery)
-                .FirstOrDefault();
+                .FirstOrDefault(d => d.CourierId == id && d.EndDelivery == null);
 
             if (activeDelivery != null)
             {
-                var order = dal.Order.Read(activeDelivery.OrderId)
-                    ?? throw new BO.BLNotFoundException("Order not found");
-
-                courier.CurrentOrder = new BO.OrderInProgress
+                var orderDO = dal.Order.Read(activeDelivery.OrderId);
+                if (orderDO != null)
                 {
-                    DeliveryId = activeDelivery.Id,
-                    OrderId = order.Id,
-                    Type = (BO.OrderType)order.Type,
-                    Description = order.Description,
-                    Address = order.Address,
-                    OrdererName = order.CustomerName,
-                    OrdererPhone = order.CustomerPhone,
-                    OpenOrder = order.CreatedAt,
-                    DeliveryStart = activeDelivery.StartDelivery,
-                    Status = BO.OrderStatus.InProgress,
-                    ShippingType = (BO.ShippingType)c.ShippingType,
-                    time = TimeSpan.Zero,
-                    ScheduleStatus = BO.ScheduleStatus.OnTime,
-                    AirDistance = 0,    
-                    Distance = null,
-                    EstimatedDeliveryTime = order.CreatedAt.AddHours(2),
-                    MaximumDeliveryTime = order.CreatedAt.AddHours(2),
-                };
+                    
+                    courierBO.CurrentOrder = OrderManager.ToInProgressBO(activeDelivery, orderDO);
+                }
             }
 
-            return courier;
+            return courierBO;
         }
 
 

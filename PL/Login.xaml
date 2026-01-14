@@ -1,81 +1,15 @@
 ﻿<Window x:Class="PL.Login"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d"
         Title="Login" Height="600" Width="450"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         DataContext="{Binding RelativeSource={RelativeSource Self}}">
 
-    <Window.Resources>
-        <Style x:Key="ModernTextBox" TargetType="TextBox">
-            <Setter Property="Background" Value="#30FFFFFF"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#80FFFFFF"/>
-            <Setter Property="Padding" Value="10"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Validation.ErrorTemplate" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TextBox">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="12"
-                                BorderThickness="1"
-                                BorderBrush="{TemplateBinding BorderBrush}">
-                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="5,0"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="ModernPasswordBox" TargetType="PasswordBox">
-            <Setter Property="Background" Value="#30FFFFFF"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#80FFFFFF"/>
-            <Setter Property="Padding" Value="10"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="PasswordBox">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="12"
-                                BorderThickness="1"
-                                BorderBrush="{TemplateBinding BorderBrush}">
-                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="5,0"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="CoffeeButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#FF3E2723"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="18"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="25">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#FF5D4037"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </Window.Resources>
-
     <Border CornerRadius="30" ClipToBounds="True">
         <Grid>
-            <Image Source="C:\Users\kelne\Downloads\Gemini_Generated_Image_bsyzelbsyzelbsyz.png" Stretch="UniformToFill"/>
+            <!--Background image-->
+            <Image Source="\Images\Gemini_Generated_Image_bsyzelbsyzelbsyz.png" Stretch="UniformToFill"/>
 
             <Border Background="#60000000"/>
 
@@ -86,34 +20,26 @@
                         <GradientStop Color="#15FFFFFF" Offset="1"/>
                     </LinearGradientBrush>
                 </Border.Background>
-                <Border.BorderBrush>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#70FFFFFF" Offset="0"/>
-                        <GradientStop Color="#20FFFFFF" Offset="1"/>
-                    </LinearGradientBrush>
-                </Border.BorderBrush>
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="30" Color="Black" Opacity="0.4" ShadowDepth="0"/>
-                </Border.Effect>
 
                 <StackPanel Margin="35" VerticalAlignment="Center">
+                    <!-- Title -->
                     <TextBlock Text="Sign In" FontSize="32" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" Margin="0,0,0,40"/>
-
+                    <!-- TextBox-->
                     <Label Content="User ID" Foreground="White" FontSize="12" Margin="0,5,0,0"/>
                     <Grid Margin="0,5">
-                        <TextBox x:Name="txtManagerId" 
-                                 Style="{StaticResource ModernTextBox}"
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}"
                                  Text="{Binding enteredId, UpdateSourceTrigger=PropertyChanged}"/>
-
+                        <!--PlaceholderText-->
                         <TextBlock IsHitTestVisible="False" Text="Enter User ID..." VerticalAlignment="Center" HorizontalAlignment="Left" Margin="15,0,0,0" Foreground="#80FFFFFF" FontSize="14">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Visibility" Value="Collapsed"/>
+                                    <!--Triggers-->
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Text, ElementName=txtManagerId}" Value="">
+                                        <DataTrigger Binding="{Binding enteredId}" Value="">
                                             <Setter Property="Visibility" Value="Visible"/>
                                         </DataTrigger>
-                                        <DataTrigger Binding="{Binding Text, ElementName=txtManagerId}" Value="{x:Null}">
+                                        <DataTrigger Binding="{Binding enteredId}" Value="{x:Null}">
                                             <Setter Property="Visibility" Value="Visible"/>
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -121,16 +47,17 @@
                             </TextBlock.Style>
                         </TextBlock>
                     </Grid>
-
+                    <!--TextBox-->
                     <Label Content="Password" Foreground="White" FontSize="12" Margin="0,15,0,0"/>
                     <PasswordBox x:Name="txtPassword" 
-                                 Style="{StaticResource ModernPasswordBox}" 
+                                 Style="{StaticResource ModernPasswordBoxStyle}" 
                                  Height="45" Margin="0,5"/>
-
-                    <Button Content="Login"
-                            Style="{StaticResource CoffeeButtonStyle}"
-                            Height="50" Width="220"
-                            Margin="0,45,0,0"
+                    <!--Login and Exit buttons-->
+                    <Button Content="Login" 
+                            Style="{StaticResource CoffeeButtonStyle}" 
+                            Height="50" Width="220" 
+                            FontSize="19" 
+                            Margin="0,45,0,0" 
                             Click="LoginButton_Click"/>
 
                     <Button Content="Exit App"

@@ -1,80 +1,161 @@
-﻿<Window x:Class="PL.Order.OpenOrdersWindow"
+﻿<!-- Window displaying available open orders for delivery -->
+<Window x:Class="PL.Order.OpenOrdersWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Available Orders" Height="640" Width="950"
-        WindowStartupLocation="CenterScreen"
-        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Title="Available Orders"
+        Height="640"
+        Width="1000"
+        WindowStartupLocation="Manual"
+        Top="45"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
 
-    <Border CornerRadius="30" ClipToBounds="True">
+    <!-- Outer rounded border for custom window appearance -->
+    <Border CornerRadius="30"
+            ClipToBounds="True"
+            BorderBrush="{StaticResource CoffeeGold}"
+            BorderThickness="1"
+            Background="Transparent"
+            MouseDown="Window_MouseDown">
+
         <Grid>
-            <Image Source="C:\Users\kelne\Downloads\coffee beans on wooden background.jfif" Stretch="UniformToFill"/>
+
+            <!-- Background image -->
+            <Image Source="/Images/coffee beans on wooden background.jfif"
+                   Stretch="UniformToFill"/>
+
+            <!-- Dark overlay for readability -->
             <Border Background="#95000000"/>
 
+            <!-- Main content container -->
             <Grid Margin="25">
                 <Grid.RowDefinitions>
+                    <!-- Header row -->
                     <RowDefinition Height="Auto"/>
+                    <!-- Orders table row -->
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <Border Style="{StaticResource GlassCardStyle}" Padding="15" Margin="0,0,0,20">
+                <!-- Header card with title and close button -->
+                <Border Style="{StaticResource GlassCardStyle}"
+                        Padding="15"
+                        Margin="0,0,0,20">
+
                     <DockPanel>
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="☕" FontSize="24" Margin="0,0,10,0"/>
-                            <TextBlock Text="Open Orders for Delivery" FontSize="26" FontWeight="ExtraBold" 
-                                     Foreground="{StaticResource CoffeeGold}"/>
+
+                        <!-- Header title and icon -->
+                        <StackPanel Orientation="Horizontal"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="📦"
+                                       FontSize="24"
+                                       Margin="0,0,10,0"/>
+
+                            <TextBlock Text="Available Orders for Delivery"
+                                       FontSize="26"
+                                       FontWeight="ExtraBold" 
+                                       Foreground="{StaticResource CoffeeGold}"/>
                         </StackPanel>
 
-                        <Button Content="Close" Style="{StaticResource CoffeeSecondaryButton}" 
-                                Width="100" Height="35" DockPanel.Dock="Right" 
-                                HorizontalAlignment="Right" Click="BtnClose_Click"/>
+                        <!-- Close window button -->
+                        <Button Content="Close"
+                                Style="{StaticResource CoffeeSecondaryButton}" 
+                                Width="100"
+                                Height="35"
+                                DockPanel.Dock="Right"
+                                HorizontalAlignment="Right"
+                                Click="BtnClose_Click"/>
                     </DockPanel>
                 </Border>
 
-                <Border Grid.Row="1" Style="{StaticResource GlassCardStyle}" Padding="5">
-                    <DataGrid ItemsSource="{Binding OpenOrders}" 
-                              AutoGenerateColumns="False" 
-                              IsReadOnly="True" 
-                              CanUserAddRows="False"
-                              Background="Transparent" BorderThickness="0"
-                              RowBackground="#15FFFFFF" AlternatingRowBackground="#25FFFFFF"
-                              Foreground="White" GridLinesVisibility="None" HeadersVisibility="Column">
+                <!-- Orders list container -->
+                <Border Grid.Row="1"
+                        Style="{StaticResource GlassCardStyle}"
+                        Padding="5">
 
-                        <DataGrid.Resources>
-                            <Style TargetType="DataGridColumnHeader">
-                                <Setter Property="Background" Value="#3E2723"/>
-                                <Setter Property="Foreground" Value="{StaticResource CoffeeGold}"/>
-                                <Setter Property="FontWeight" Value="Bold"/>
-                                <Setter Property="Padding" Value="15,10"/>
-                                <Setter Property="BorderThickness" Value="0,0,0,1"/>
-                                <Setter Property="BorderBrush" Value="{StaticResource CoffeeGold}"/>
-                            </Style>
-                        </DataGrid.Resources>
+                    <!-- DataGrid displaying open orders -->
+                    <DataGrid ItemsSource="{Binding OpenOrders}" 
+                              SelectedItem="{Binding SelectedOrder, Mode=TwoWay}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              Background="Transparent"
+                              BorderThickness="0"
+                              RowBackground="#15FFFFFF"
+                              AlternatingRowBackground="#25FFFFFF"
+                              Foreground="White"
+                              GridLinesVisibility="None"
+                              RowHeight="45">
 
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Order ID" Binding="{Binding OrderId}" Width="100"/>
-                            <DataGridTextColumn Header="Type" Binding="{Binding OrderType}" Width="120"/>
-                            <DataGridTextColumn Header="Address" Binding="{Binding Address}" Width="*"/>
 
-                            <DataGridTextColumn Header="Air Dist." Binding="{Binding AirDistance, StringFormat=\{0:N1\} km}" Width="100"/>
+                            <!-- Order ID column -->
+                            <DataGridTextColumn Header="🆔 ID"
+                                                Binding="{Binding OrderId}"
+                                                Width="80">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                        <Setter Property="Foreground" Value="{StaticResource CoffeeGold}"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
 
-                            <DataGridTextColumn Header="Est. Time" Binding="{Binding EstimatedDeliveryTime}" Width="110"/>
+                            <!-- Order type column -->
+                            <DataGridTextColumn Header="📦 Type"
+                                                Binding="{Binding OrderType}"
+                                                Width="110"/>
 
-                            <DataGridTextColumn Header="Schedule" Binding="{Binding ScheduleStatus}" Width="120"/>
+                            <!-- Delivery address column -->
+                            <DataGridTextColumn Header="📍 Address"
+                                                Binding="{Binding Address}"
+                                                Width="*"/>
 
-                            <DataGridTemplateColumn Header="Action" Width="140">
+                            <!-- Distance from courier column -->
+                            <DataGridTextColumn Header="📏 Distance"
+                                                Binding="{Binding AirDistance, StringFormat={}{0:N1} km}"
+                                                Width="100"/>
+
+                            <!-- Estimated delivery time column -->
+                            <DataGridTextColumn Header="⏱️ Est. Time"
+                                                Binding="{Binding EstimatedDeliveryTime}"
+                                                Width="110"/>
+
+                            <!-- Schedule status column -->
+                            <DataGridTemplateColumn Header="⏳ Schedule"
+                                                    Width="130">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Button Content="📦 Pick Order" 
-                                                Click="BtnPick_Click"
-                                                Tag="{Binding OrderId}"
-                                                Style="{StaticResource CoffeeSecondaryButton}"
-                                                Background="{StaticResource CoffeeAccent}"
-                                                Foreground="White"
-                                                Height="32" Width="110" Margin="5"/>
+                                        <Border CornerRadius="8"
+                                                Padding="5,2"
+                                                HorizontalAlignment="Center"
+                                                Background="{Binding ScheduleStatus, Converter={StaticResource ScheduleStatusToBrushKey}}">
+                                            <TextBlock Text="{Binding ScheduleStatus}"
+                                                       Foreground="Black"
+                                                       FontWeight="Bold"
+                                                       FontSize="11"/>
+                                        </Border>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
+
+                            <!-- Action column: pick order -->
+                            <DataGridTemplateColumn Header="Action"
+                                                    Width="130">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Pick Order"
+                                                Click="BtnPick_Click"
+                                                Style="{StaticResource ModernCoffeeButton}"
+                                                Height="30"
+                                                Width="100"
+                                                FontSize="11"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
                         </DataGrid.Columns>
                     </DataGrid>
                 </Border>

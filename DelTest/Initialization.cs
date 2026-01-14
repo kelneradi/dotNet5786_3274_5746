@@ -26,26 +26,26 @@ public static class Initialization
     private static readonly CourierSeed[] s_courierProfiles =
  {
     new("Amiad Cohen", "amiadcohen1@gmail.com", 356995894, UserRole.Courier, true),
-   new("Barak Giladi", "barakgilad2@gmail.com", 712086172, UserRole.Courier, true),
-   new("Carmel Tzarfati", "carmeltzar3@gmail.com", 424383289, UserRole.Courier, true),
-   new("Daniel Shahar", "danielsha4@gmail.com", 935820761, UserRole.Courier, true),
-   new("Efrat Maimon", "efratmaim5@gmail.com", 823356225, UserRole.Courier, true),
-   new("Galia Ben-David", "galiaben6@gmail.com", 122569056, UserRole.Courier, true),
-   new("Haim Revivo", "haimreviv7@gmail.com", 499507838, UserRole.Courier, true),
-   new("Inbal Shmueli", "inbalshmu8@gmail.com", 568099311, UserRole.Courier, true),
-   new("Kobi Amar", "kobiamar_9@gmail.com", 566881777, UserRole.Courier, true),
-   new("Liron Peretz", "lironperez0@gmail.com", 603320862, UserRole.Courier, true),
-   new("Maayan Alon", "maayanalon1@gmail.com", 895061711, UserRole.Courier, true),
-   new("Netanel Vardi", "netanelvar2@gmail.com", 828202028, UserRole.Courier, true),
-   new("Ofri Cohen", "ofricohen3@gmail.com", 590261079, UserRole.Courier, true),
-   new("Paz Levin", "pazlevin_4@gmail.com", 907316723, UserRole.Courier, false),
-   new("Rina Barak", "rinabarak_5@gmail.com", 504712449, UserRole.Courier, true),
-   new("Shai Turgeman", "shaiturge6@gmail.com", 861962108, UserRole.Courier, true),
-   new("Tamar Keren", "tamarkere7@gmail.com", 475650339, UserRole.Courier, true),
-   new("Uriel Gal", "urielgal_8@gmail.com", 345782577, UserRole.Courier, true),
-   new("Yael Harpaz", "yaelharpa9@gmail.com", 896281342, UserRole.Courier, false), 
-   new("Zeev Kaduri", "zeevkadu20@gmail.com", 328203815, UserRole.Courier, true)
-};
+new("Barak Giladi", "barakgilad2@gmail.com", 712086172, UserRole.Courier, true),
+new("Carmel Tzarfati", "carmeltzar3@gmail.com", 424383289, UserRole.Courier, true),
+new("Daniel Shahar", "danielsha4@gmail.com", 935820761, UserRole.Courier, true),
+new("Efrat Maimon", "efratmaim5@gmail.com", 823356225, UserRole.Courier, true),
+new("Galia Ben-David", "galiaben6@gmail.com", 122569056, UserRole.Courier, true),
+new("Haim Revivo", "haimreviv7@gmail.com", 499507838, UserRole.Courier, true),
+new("Inbal Shmueli", "inbalshmu8@gmail.com", 568099311, UserRole.Courier, true),
+new("Kobi Amar", "kobiamar_9@gmail.com", 566881777, UserRole.Courier, true),
+new("Liron Peretz", "lironperez0@gmail.com", 603320862, UserRole.Courier, true),
+new("Maayan Alon", "maayanalon1@gmail.com", 895061711, UserRole.Courier, true),
+new("Netanel Vardi", "netanelvar2@gmail.com", 828202028, UserRole.Courier, true),
+new("Ofri Cohen", "ofricohen3@gmail.com", 590261079, UserRole.Courier, true),
+new("Paz Levin", "pazlevin_4@gmail.com", 907316723, UserRole.Courier, false),
+new("Rina Barak", "rinabarak_5@gmail.com", 504712449, UserRole.Courier, true),
+new("Shai Turgeman", "shaiturge6@gmail.com", 861962108, UserRole.Courier, true),
+new("Tamar Keren", "tamarkere7@gmail.com", 475650339, UserRole.Courier, true),
+new("Uriel Gal", "urielgal_8@gmail.com", 345782577, UserRole.Courier, true),
+new("Yael Harpaz", "yaelharpa9@gmail.com", 896281342, UserRole.Courier, false),
+new("Zeev Kaduri", "zeevkadu20@gmail.com", 328203815, UserRole.Courier, true)
+    };
 
 
     private static readonly Client[] s_customerDirectory =

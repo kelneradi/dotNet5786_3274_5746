@@ -187,6 +187,35 @@ namespace BL.Helpers
 
             return list;
         }
+        /// <summary>
+        /// Converts Data Objects (Delivery and Order) into a Business Object representing an order in progress.
+        /// Used to populate the courier's active mission dashboard.
+        /// </summary>
+       
+        internal static BO.OrderInProgress ToInProgressBO(DO.Delivery d, DO.Order o)
+        {
+            var cfg = AdminManager.GetConfig();
+            var now = AdminManager.Now;
+
+            return new BO.OrderInProgress
+            {
+                DeliveryId = d.Id,
+                OrderId = o.Id,
+                OrdererName = o.CustomerName,
+                Address = o.Address,
+                ScheduleStatus = ComputeScheduleStatus(o),
+
+                ShippingType = (BO.ShippingType)(int)d.ShippingType,
+
+
+                Type = (BO.OrderType)(int)o.Type,
+                DeliveryStart = d.StartDelivery,
+                AirDistance = ComputeAirDistance(o),
+                time = (o.CreatedAt + cfg.MaxDeliveryTime) - now > TimeSpan.Zero
+                       ? (o.CreatedAt + cfg.MaxDeliveryTime) - now
+                       : TimeSpan.Zero
+            };
+        }
 
 
         private static IEnumerable<BO.OrderInList> ApplyFilter(
@@ -348,22 +377,18 @@ namespace BL.Helpers
         }
         internal static void SelectOrderForDelivery(int requesterId, int courierId, int orderId)
         {
+            
             var o = _dal.Order.Read(orderId)
                 ?? throw new BO.BLNotFoundException($"Order {orderId} not found.");
 
-            
-            bool orderHasActiveDelivery = _dal.Delivery.ReadAll()
+           
+            bool active = _dal.Delivery.ReadAll()
                 .Any(d => d.OrderId == orderId && d.EndDelivery == null);
 
             if (orderHasActiveDelivery)
                 throw new BO.InvalidInputException("Order already has an active delivery.");
 
             
-            bool courierHasActiveDelivery = _dal.Delivery.ReadAll()
-                .Any(d => d.CourierId == courierId && d.EndDelivery == null);
-
-            if (courierHasActiveDelivery)
-                throw new BO.InvalidInputException("Courier already has an active delivery.");
             _dal.Delivery.Create(new DO.Delivery
             {
                 OrderId = orderId,
@@ -373,40 +398,34 @@ namespace BL.Helpers
                 CompletionType = null
             });
 
-            Observers.NotifyItemUpdated(orderId);
+            
             Observers.NotifyListUpdated();
+
+            
+            Observers.NotifyItemUpdated(orderId);
+
+            
+            CourierManager.Observers.NotifyItemUpdated(courierId);
         }
-
-        internal static IEnumerable<BO.ClosedDeliveryInList> GetClosedDeliveriesForCourier(
-        int requesterId,
-        int courierId,
-        BO.OrderType? typeFilter,
-        BO.ClosedDeliverySortBy? sort)
+        internal static IEnumerable<BO.ClosedDeliveryInList> GetClosedDeliveriesForCourier(int requesterId, int courierId, BO.OrderType? typeFilter, BO.ClosedDeliverySortBy? sort)
         {
-            var deliveries = _dal.Delivery.ReadAll()
-                .Where(d => d.CourierId == courierId && d.EndDelivery != null)
-                .ToList();
-
+            var deliveries = _dal.Delivery.ReadAll().Where(d => d.CourierId == courierId && d.EndDelivery != null).ToList();
             var orders = _dal.Order.ReadAll().ToList();
 
-            var query =
-                from d in deliveries
-                join o in orders on d.OrderId equals o.Id
-                let airDistance = ComputeAirDistance(o)
-                select new BO.ClosedDeliveryInList
-                {
-                    DeliveryId = d.Id,
-                    OrderId = o.Id,
-                    OrderType = (BO.OrderType)(int)o.Type,
-                    Address = o.Address,
-                    ShippingType = (BO.ShippingType)(int)d.ShippingType!,
-                    Distance = airDistance, 
-                    EndTime = d.EndDelivery.HasValue
-                        ? d.EndDelivery.Value - d.StartDelivery
-                        : TimeSpan.Zero,
-                    CompletionType = (BO.DeliveryCompletionType?)d.CompletionType
-                };
+            var query = from d in deliveries
+                        join o in orders on d.OrderId equals o.Id
+                        select new BO.ClosedDeliveryInList
+                        {
+                            DeliveryId = d.Id,
+                            OrderId = o.Id,
+                            OrderType = (BO.OrderType)(int)o.Type,
+                            Address = o.Address,
+                            ShippingType = (BO.ShippingType)(int)d.ShippingType,
+                            Distance = ComputeAirDistance(o),
+                            EndTime = d.EndDelivery.HasValue ? d.EndDelivery.Value - d.StartDelivery : TimeSpan.Zero,
 
+                            CompletionType = (BO.DeliveryCompletionType?)d.CompletionType
+                        };
             if (typeFilter != null)
                 query = query.Where(x => x.OrderType == typeFilter);
 
