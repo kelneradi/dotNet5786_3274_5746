@@ -17,13 +17,14 @@ internal class CourierImplementation : ICourier
     /// </summary>
     /// 
     [MethodImpl(MethodImplOptions.Synchronized)]
-    public void Create(Courier item)
+    public int Create(Courier item)
     {
         // Check for duplicate ID before inserting (Stage 2)
         if (DataSource.Couriers.Exists(courier => courier.Id == item.Id))
             throw new DalAlreadyExistsException($"Courier with ID={item.Id} already exists");
 
         DataSource.Couriers.Add(item);
+        return item.Id;
     }
 
     /// <summary>

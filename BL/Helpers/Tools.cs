@@ -60,12 +60,12 @@ using System.Threading.Tasks;
 
 namespace Helpers
 {
-    internal static class Tools
+    public static class Tools
     {
         private static readonly HttpClient client = new HttpClient();
 
         
-         private static readonly ConcurrentDictionary<(string, double, double, double, double), double?> s_distanceCache = new(); [cite: 2493]
+         private static readonly ConcurrentDictionary<(string, double, double, double, double), double?> s_distanceCache = new();
 
         static Tools()
         {
@@ -75,10 +75,10 @@ namespace Helpers
 
         #region Geocoding (Address to Coordinates)
         /// <summary>
-        
-        
-                    /// </summary>
-        public static async Task<(double lat, double lon)?> GetLocationOfAddressAsync(string address)
+
+
+        /// </summary>
+        internal static async Task<(double lat, double lon)?> GetLocationOfAddressAsync(string address)
         {
             if (string.IsNullOrWhiteSpace(address)) return null;
 
@@ -138,6 +138,7 @@ namespace Helpers
             }
             catch { return null; }
         }
+        
         #endregion
 
         #region Existing ToStringProperty

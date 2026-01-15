@@ -40,19 +40,6 @@
     <IsAdmin>false</IsAdmin>
   </Courier>
   <Courier>
-    <Id>424383289</Id>
-    <FullName>Carmel Tzarfati</FullName>
-    <Phone>0556806304</Phone>
-    <Mail>carmeltzar3@gmail.com</Mail>
-    <Password>424383289</Password>
-    <Active>true</Active>
-    <ShippingType>Bike</ShippingType>
-    <MaximumPersonalDistanceForDelivery>18</MaximumPersonalDistanceForDelivery>
-    <StartWork>2025-09-02T20:20:48</StartWork>
-    <Role>Courier</Role>
-    <IsAdmin>false</IsAdmin>
-  </Courier>
-  <Courier>
     <Id>935820761</Id>
     <FullName>Daniel Shahar</FullName>
     <Phone>0561345727</Phone>
@@ -270,6 +257,32 @@
     <ShippingType>Foot</ShippingType>
     <MaximumPersonalDistanceForDelivery>2</MaximumPersonalDistanceForDelivery>
     <StartWork>2025-02-25T20:20:48</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+  </Courier>
+  <Courier>
+    <Id>424383289</Id>
+    <FullName>Carmel Tzarfati</FullName>
+    <Phone>0556806304</Phone>
+    <Mail>carmeltzar3@gmail.com</Mail>
+    <Password>424383289</Password>
+    <Active>true</Active>
+    <ShippingType>Motorcycle</ShippingType>
+    <MaximumPersonalDistanceForDelivery>18</MaximumPersonalDistanceForDelivery>
+    <StartWork>2025-09-02T20:20:48</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+  </Courier>
+  <Courier>
+    <Id>123456782</Id>
+    <FullName>Efrat Amar</FullName>
+    <Phone>0508776756</Phone>
+    <Mail>Efi@gmail.com</Mail>
+    <Password>123456782</Password>
+    <Active>true</Active>
+    <ShippingType>Motorcycle</ShippingType>
+    <MaximumPersonalDistanceForDelivery>43</MaximumPersonalDistanceForDelivery>
+    <StartWork>2026-01-15T20:51:33.3561642+02:00</StartWork>
     <Role>Courier</Role>
     <IsAdmin>false</IsAdmin>
   </Courier>

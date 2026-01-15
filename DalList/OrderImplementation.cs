@@ -16,7 +16,7 @@ internal class OrderImplementation : IOrder
     /// Creates a new order. Throws if the order ID already exists.
     /// </summary>
     [MethodImpl(MethodImplOptions.Synchronized)]
-    public void Create(Order item)
+    public int Create(Order item)
     {
         // If the caller passed Id = 0 – allocate a new running ID from Config
         int newId = item.Id == 0 ? Config.NextOrderId : item.Id;
@@ -29,6 +29,7 @@ internal class OrderImplementation : IOrder
         Order copy = item with { Id = newId };
 
         DataSource.Orders.Add(copy);
+        return copy.Id;
     }
 
 

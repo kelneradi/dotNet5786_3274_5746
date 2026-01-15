@@ -6,7 +6,7 @@ public interface ICrud<T>
     /// <summary>
     /// Inserts a new entity.
     /// </summary>
-    void Create(T item);
+    int Create(T item);
 
     /// <summary>
     /// Retrieves an entity by its identifier.

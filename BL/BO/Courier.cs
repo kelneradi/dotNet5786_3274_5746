@@ -14,5 +14,8 @@
         public UserRole Role { get; set; }
         public bool IsAdmin => Role == UserRole.Manager;
         public OrderInProgress? CurrentOrder { get; set; }
+        public double? Latitude { get; set; }
+        public double? Longitude { get; set; }
+        public string? Address { get; set; }
     }
 }

@@ -16,13 +16,14 @@ internal class DeliveryImplementation : IDelivery
     /// Creates a new delivery. Throws if the delivery ID already exists.
     /// </summary>
     [MethodImpl(MethodImplOptions.Synchronized)]
-    public void Create(Delivery item)
+    public int Create(Delivery item)
     {
         // Check for duplicate ID before inserting (Stage 2)
         if (DataSource.Deliveries.Exists(delivery => delivery.Id == item.Id))
             throw new DalAlreadyExistsException($"Delivery with ID={item.Id} already exists");
 
         DataSource.Deliveries.Add(item);
+        return item.Id;
     }
 
     /// <summary>

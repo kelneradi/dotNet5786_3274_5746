@@ -12,10 +12,15 @@ namespace Helpers
 {
     public static class CourierManager
     {
+        // Observer manager for courier entities
         internal static ObserverManager Observers = new(); // stage 5
-
+        //singleton DAL instance
         private static IDal dal = Factory.Get;
-
+        /// <summary>
+        /// converts DO.Courier to BO.Courier
+        /// </summary>
+        /// <param name="c"></param>
+        /// <returns></returns>
         internal static BO.Courier ToBO(this DO.Courier c) => new BO.Courier
         {
             Id = c.Id,
@@ -27,9 +32,16 @@ namespace Helpers
             ShippingType = (BO.ShippingType)c.ShippingType,
             MaximumPersonalDistanceForDelivery = c.MaximumPersonalDistanceForDelivery,
             StartWork = c.StartWork,
-            Role = (BO.UserRole)c.Role
+            Role = (BO.UserRole)c.Role,
+            Latitude = c.Latitude,
+            Longitude = c.Longitude,
+            Address = c.Address
         };
-
+        /// <summary>
+        /// converts BO.Courier to DO.Courier
+        /// </summary>
+        /// <param name="c"></param>
+        /// <returns></returns>
         internal static DO.Courier ToDO(this BO.Courier c) => new DO.Courier
         {
             Id = c.Id,
@@ -41,7 +53,10 @@ namespace Helpers
             ShippingType = (DO.ShippingType)c.ShippingType,
             MaximumPersonalDistanceForDelivery = c.MaximumPersonalDistanceForDelivery,
             StartWork = c.StartWork,
-            Role = (DO.UserRole)c.Role
+            Role = (DO.UserRole)c.Role,
+            Latitude = c.Latitude,
+            Longitude = c.Longitude,
+            Address = c.Address
         };
 
         // ---------- ID validation helpers ----------
@@ -175,25 +190,113 @@ namespace Helpers
 
 
 
-        internal static void UpdateCourier(BO.Courier courier)
-        {
-            var old = dal.Courier.Read(courier.Id)
-                ?? throw new BO.BLNotFoundException("Courier doesn't exist");
+        /* internal static void UpdateCourier(BO.Courier courier)
+         {
+             var old = dal.Courier.Read(courier.Id)
+                 ?? throw new BO.BLNotFoundException("Courier doesn't exist");
 
-            dal.Courier.Update(courier.ToDO());
-            Observers.NotifyItemUpdated(courier.Id); //  stage 5
-            Observers.NotifyListUpdated();           //  stage 5
+             dal.Courier.Update(courier.ToDO());
+             Observers.NotifyItemUpdated(courier.Id); //  stage 5
+             Observers.NotifyListUpdated();           //  stage 5
+         }*/
+        internal static async Task UpdateCourierAsync(BO.Courier courier)
+        {
+            // prevent changes while simulator is running
+            AdminManager.ThrowOnSimulatorIsRunning();
+
+            //check if the courier exists
+            DO.Courier? oldCourierDO;
+            lock (AdminManager.BlMutex)
+            {
+                oldCourierDO = dal.Courier.Read(courier.Id);
+            }
+
+            if (oldCourierDO == null)
+                throw new BO.BLNotFoundException($"Courier with ID {courier.Id} was not found.");
+
+            //check if its ok to change shipping type because the courier might be on a delivery
+            if (oldCourierDO.ShippingType != (DO.ShippingType)courier.ShippingType)
+            {
+                bool isBusy;
+                lock (AdminManager.BlMutex)
+                {
+                    //check if the courier has any active deliveries
+                    isBusy = dal.Delivery.ReadAll(d => d.CourierId == courier.Id && d.EndDelivery == null).Any();
+                }
+
+                if (isBusy)
+                   throw new BO.BLInvalidOperationException("Cannot change shipping type while courier is on a delivery."); 
+    }
+
+            // asyncronous update of coordinates if address changed/invalid
+           
+            if (courier.Address != oldCourierDO.Address || courier.Latitude == null)
+            {
+                var location = await Helpers.Tools.GetLocationOfAddressAsync(courier.Address!);
+                if (location != null)
+                {
+                    courier.Latitude = location.Value.lat;
+                    courier.Longitude = location.Value.lon;
+                }
+                else
+                {
+                    //the address is invalid
+                    courier.Address = "INVALID_ADDRESS";
+                }
+            }
+
+            // save in updated courier in the DAL
+            lock (AdminManager.BlMutex)
+            {
+                dal.Courier.Update(courier.ToDO());
+            }
+
+            //  update observers outside the lock
+            Observers.NotifyItemUpdated(courier.Id); // update the screen of the specific courier
+            Observers.NotifyListUpdated();           // update the list of couriers
         }
 
-        internal static void AddCourier(BO.Courier courier)
+
+        /*internal static void AddCourier(BO.Courier courier)
         {
             if (dal.Courier.Read(courier.Id) != null)
                 throw new BO.InvalidInputException("Courier already exists");
 
             dal.Courier.Create(courier.ToDO());
             Observers.NotifyListUpdated(); //  stage 5
-        }
+        }*/
 
+
+
+       
+        //Async version of AddCourier to update coordinates before adding
+        internal static async Task AddCourierAsync(BO.Courier courier)
+        {
+            //Check simulator status
+            AdminManager.ThrowOnSimulatorIsRunning();
+
+            // Check courier format
+            ValidateCourierFormat(courier);
+
+            //Here we use the await because it takes time to get the location
+            var location = await Helpers.Tools.GetLocationOfAddressAsync(courier.Address!);
+            if (location != null)
+            {
+                courier.Latitude = location.Value.lat;
+                courier.Longitude = location.Value.lon;
+            }
+
+            //lock and store in the xml
+            lock (AdminManager.BlMutex)
+            {
+                if (dal.Courier.Read(courier.Id) != null)
+                    throw new BO.InvalidInputException("Courier already exists");
+
+                dal.Courier.Create(courier.ToDO());
+            }
+
+            Observers.NotifyListUpdated();
+        }
 
         internal static void DeleteCourier(int id)
         {

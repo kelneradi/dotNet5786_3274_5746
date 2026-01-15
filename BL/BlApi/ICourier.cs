@@ -20,10 +20,10 @@ namespace BlApi
             bool? isActiveFilter = null,
             CourierListSortBy sortBy = CourierListSortBy.ById);
 
-        void UpdateCourier(int requesterId, Courier courier);
+        Task UpdateCourier(int requesterId, Courier courier);//stage 7
 
         void DeleteCourier(int requesterId, int courierId);
 
-        void AddCourier(int requesterId, Courier courier);
+        Task AddCourier(int requesterId, Courier courier);//stage 7
     }
 }

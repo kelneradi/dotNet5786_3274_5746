@@ -31,6 +31,8 @@ public record Delivery(
         : this(0, 0, 0, ShippingType.Car, DateTime.MinValue, null, null, null)
     {
     }
+
+    public double Distance { get; set; }
 }
 
 
