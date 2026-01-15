@@ -1,9 +1,10 @@
-﻿using System;
+﻿using DalApi;
+using DO;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Xml.Linq;
-using DalApi;
-using DO;
 
 namespace Dal;
 
@@ -44,7 +45,7 @@ internal class OrderImplementation : IOrder
       new XElement("IsHot", o.IsHot),
       new XElement("CreatedAt", o.CreatedAt)
     );
-
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void Create(Order item)
     {
         XElement root = XMLTools.LoadListFromXMLElement(ORDERS_XML);
@@ -55,7 +56,7 @@ internal class OrderImplementation : IOrder
         root.Add(CreateOrderElement(copy));
         XMLTools.SaveListToXMLElement(root, ORDERS_XML);
     }
-
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public Order? Read(int id)
     {
         XElement root = XMLTools.LoadListFromXMLElement(ORDERS_XML);
@@ -65,7 +66,7 @@ internal class OrderImplementation : IOrder
 
         return elem is null ? null : GetOrderFromElement(elem);
     }
-
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public Order? Read(Func<Order, bool> filter)
     {
         XElement root = XMLTools.LoadListFromXMLElement(ORDERS_XML);
@@ -74,7 +75,7 @@ internal class OrderImplementation : IOrder
              .Select(GetOrderFromElement)
              .FirstOrDefault(filter);
     }
-
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public IEnumerable<Order> ReadAll(Func<Order, bool>? filter = null)
     {
         XElement root = XMLTools.LoadListFromXMLElement(ORDERS_XML);
@@ -82,7 +83,7 @@ internal class OrderImplementation : IOrder
         var query = root.Elements("Order").Select(GetOrderFromElement);
         return filter is null ? query : query.Where(filter);
     }
-
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void Update(Order item)
     {
         XElement root = XMLTools.LoadListFromXMLElement(ORDERS_XML);
@@ -96,7 +97,7 @@ internal class OrderImplementation : IOrder
         elem.ReplaceWith(CreateOrderElement(item));
         XMLTools.SaveListToXMLElement(root, ORDERS_XML);
     }
-
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void Delete(int id)
     {
         XElement root = XMLTools.LoadListFromXMLElement(ORDERS_XML);
@@ -110,7 +111,7 @@ internal class OrderImplementation : IOrder
         elem.Remove();
         XMLTools.SaveListToXMLElement(root, ORDERS_XML);
     }
-
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void DeleteAll()
     {
         // just save an empty root

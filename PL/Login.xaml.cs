@@ -46,7 +46,7 @@ namespace PL
         {
             try
             {
-                s_bl.Admin.InitializeDB();
+                
                 Configuration = s_bl.Admin.GetConfig();
             }
             catch (Exception ex)
@@ -59,7 +59,7 @@ namespace PL
         private void LoginButton_Click(object sender, RoutedEventArgs e)
         {
             enteredPassword = txtPassword.Password;
-            s_bl.Admin.InitializeDB();
+            
 
 
 
