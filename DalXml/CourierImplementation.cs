@@ -7,13 +7,14 @@ using System.Linq;
 internal class CourierImplementation : ICourier
 {
     public void Create(Courier item)
-    {
-        var list = XMLTools.LoadListFromXMLSerializer<Courier>(Config.s_couriers_xml);
-        if (list.Exists(c => c.Id == item.Id))
-            throw new DalAlreadyExistsException($"Courier with ID={item.Id} already exists");
-        list.Add(item);
-        XMLTools.SaveListToXMLSerializer(list, Config.s_couriers_xml);
-    }
+     {
+         var list = XMLTools.LoadListFromXMLSerializer<Courier>(Config.s_couriers_xml);
+         if (list.Exists(c => c.Id == item.Id))
+             throw new DalAlreadyExistsException($"Courier with ID={item.Id} already exists");
+         list.Add(item);
+         XMLTools.SaveListToXMLSerializer(list, Config.s_couriers_xml);
+     }
+            
 
     public Courier? Read(int id)
     {

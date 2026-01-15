@@ -381,14 +381,14 @@ namespace BL.Helpers
             var o = _dal.Order.Read(orderId)
                 ?? throw new BO.BLNotFoundException($"Order {orderId} not found.");
 
-           
-            bool active = _dal.Delivery.ReadAll()
-                .Any(d => d.OrderId == orderId && d.EndDelivery == null);
+
+            bool orderHasActiveDelivery = _dal.Delivery.ReadAll()
+            .Any(d => d.OrderId == orderId && d.EndDelivery == null);
 
             if (orderHasActiveDelivery)
                 throw new BO.InvalidInputException("Order already has an active delivery.");
 
-            
+
             _dal.Delivery.Create(new DO.Delivery
             {
                 OrderId = orderId,

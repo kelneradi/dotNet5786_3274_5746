@@ -13,6 +13,7 @@ public sealed class DalXml : IDal
     public static IDal Instance => s_instance.Value;
 
     private DalXml() { }
+    
 
     public IConfig Config { get; } = new ConfigImplementation();
     public ICourier Courier { get; } = new CourierImplementation();
