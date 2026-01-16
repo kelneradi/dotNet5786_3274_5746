@@ -1,2 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ArrayOfDelivery xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" />
+<ArrayOfDelivery xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Delivery>
+    <Id>2000</Id>
+    <OrderId>1017</OrderId>
+    <CourierId>328203815</CourierId>
+    <ShippingType>Car</ShippingType>
+    <StartDelivery>2026-01-15T15:03:42.2603677+02:00</StartDelivery>
+    <CurrentDistance xsi:nil="true" />
+    <CompletionType>Provided</CompletionType>
+    <EndDelivery>2026-01-15T15:03:52.3029774+02:00</EndDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>2001</Id>
+    <OrderId>1027</OrderId>
+    <CourierId>328203815</CourierId>
+    <ShippingType>Car</ShippingType>
+    <StartDelivery>2026-01-15T15:04:39.4629641+02:00</StartDelivery>
+    <CurrentDistance xsi:nil="true" />
+    <CompletionType>Provided</CompletionType>
+    <EndDelivery>2026-01-15T15:04:44.1929004+02:00</EndDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>2002</Id>
+    <OrderId>1025</OrderId>
+    <CourierId>328203815</CourierId>
+    <ShippingType>Car</ShippingType>
+    <StartDelivery>2026-01-15T15:05:02.9265642+02:00</StartDelivery>
+    <CurrentDistance xsi:nil="true" />
+    <CompletionType>Provided</CompletionType>
+    <EndDelivery>2026-01-15T15:05:10.1152881+02:00</EndDelivery>
+  </Delivery>
+</ArrayOfDelivery>
