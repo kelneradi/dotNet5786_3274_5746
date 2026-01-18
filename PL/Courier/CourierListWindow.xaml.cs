@@ -17,10 +17,20 @@ namespace PL.Courier
     {
         private readonly int _adminId;
         private static readonly IBl s_bl = Factory.Get();
+        private readonly Helpers.ObserverMutex _courierMutex = new();
 
         public CourierListWindow(int adminId)
         {
             InitializeComponent();
+
+            
+            if (adminId <= 0)
+            {
+                MessageBox.Show("Invalid session: No requester ID provided.", "Security Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                this.Close();
+                return;
+            }
+
             _adminId = adminId;
         }
 
@@ -82,30 +92,34 @@ namespace PL.Courier
         /// </summary>
         private void LoadCourierList()
         {
-            try
+            // בדיקה האם עדכון כבר רץ או שנדרש רענון מחדש
+            if (_courierMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            Application.Current.Dispatcher.BeginInvoke(async () =>
             {
-                // Fetch all couriers from the Business Logic layer
-                var list = s_bl.Couriers.ReadAll(_adminId);
-
-                // Apply Vehicle Type Filter
-                if (FilterType != null)
+                try
                 {
-                    list = list.Where(c => c.ShippingType == FilterType);
-                }
+                    
+                    var list = s_bl.Couriers.ReadAll(_adminId);
 
-                // Apply Active Status Filter
-                if (FilterIsActive != null)
+                    
+                    if (FilterType != null) list = list.Where(c => c.ShippingType == FilterType);
+                    if (FilterIsActive != null) list = list.Where(c => c.Active == FilterIsActive);
+
+                    CourierList = list.ToList();
+                }
+                catch (Exception ex)
                 {
-                    list = list.Where(c => c.Active == FilterIsActive);
+                   
                 }
-
-                // Update the UI-bound property
-                CourierList = list.ToList();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Failed to load couriers: {ex.Message}", "System Error", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
+                finally
+                {
+                   
+                    if (await _courierMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                        LoadCourierList();
+                }
+            });
         }
 
         #endregion
@@ -123,7 +137,11 @@ namespace PL.Courier
                 if (item.Tag == null)
                     FilterIsActive = null;
                 else
-                    FilterIsActive = bool.Parse(item.Tag.ToString());
+                {
+                    
+                    if (bool.TryParse(item.Tag.ToString(), out bool result))
+                        FilterIsActive = result;
+                }
             }
 
             // Refresh the list with the new filter settings

@@ -56,11 +56,18 @@ public class CourierImplementation : ICourier
         };
     }
 
-    public void UpdateCourier(int requesterId, Courier courier)
+    /*public void UpdateCourier(int requesterId, Courier courier)
     {
         CourierManager.ValidateRequester(requesterId, mustBeAdmin: true);
         CourierManager.ValidateCourierFormat(courier);
         CourierManager.UpdateCourier(courier);
+    }*/
+    public Task UpdateCourierAsync(int requesterId, Courier courier)
+    {
+        CourierManager.ValidateRequester(requesterId, mustBeAdmin: true);
+        CourierManager.ValidateCourierFormat(courier);
+        Task task = CourierManager.UpdateCourierAsync(requesterId,courier);
+        return Task.CompletedTask;
     }
 
     public void DeleteCourier(int requesterId, int courierId)
@@ -73,11 +80,12 @@ public class CourierImplementation : ICourier
         CourierManager.DeleteCourier(courierId);
     }
 
-    public void AddCourier(int requesterId, Courier courier)
+    public Task AddCourierAsync(int requesterId, Courier courier)
     {
         CourierManager.ValidateRequester(requesterId, mustBeAdmin: true);
         CourierManager.ValidateCourierFormat(courier);
-        CourierManager.AddCourier(courier);
+        CourierManager.AddCourierAsync(courier);
+        return Task.CompletedTask;
     }
     #region Stage 5 - Observer
 

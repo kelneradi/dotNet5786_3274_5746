@@ -22,6 +22,8 @@ namespace BlApi
         void RemoveConfigObserver(Action configObserver);
         void AddClockObserver(Action clockObserver);
         void RemoveClockObserver(Action clockObserver);
+        void StopSimulator();
+        void StartSimulator(int interval);
         #endregion Stage 5
 
 

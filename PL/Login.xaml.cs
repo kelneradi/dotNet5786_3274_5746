@@ -5,6 +5,7 @@ using System;
 using System.Linq; 
 using System.Windows;
 using System.Windows.Input;
+using BL.Helpers;
 
 namespace PL
 {
@@ -64,7 +65,7 @@ namespace PL
 
 
 
-            if (!Helpers.CourierManager.IsIsraeliValidId(enteredId))
+            if (!BL.Helpers.CourierManager.IsIsraeliValidId(enteredId))
             {
                 MessageBox.Show("The ID entered is not a valid Israeli ID.", "Input Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;

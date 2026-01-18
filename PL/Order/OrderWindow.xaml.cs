@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Windows;
 using BlApi;
+using System.Windows.Input;
+using System.Threading.Tasks;
 
 namespace PL.Order
 {
@@ -9,8 +11,9 @@ namespace PL.Order
         private static readonly IBl s_bl = Factory.Get();
         private readonly int _adminId;
         private readonly bool _isUpdate;
+        private readonly Helpers.ObserverMutex _orderMutex = new();
 
-        
+        #region Dependency Properties
         public BO.Order? CurrentOrder
         {
             get => (BO.Order?)GetValue(CurrentOrderProperty);
@@ -26,24 +29,33 @@ namespace PL.Order
         }
         public static readonly DependencyProperty ButtonTextProperty =
             DependencyProperty.Register(nameof(ButtonText), typeof(string), typeof(OrderWindow), new PropertyMetadata("Add"));
-
+        #endregion
 
         public OrderWindow(int adminId, int orderId = 0)
         {
+            
+            if (adminId <= 0)
+            {
+                MessageBox.Show("Security Error: Invalid Manager session. Please log in again.", "Error", MessageBoxButton.OK, MessageBoxImage.Hand);
+                Close();
+                return;
+            }
+
             _adminId = adminId;
             InitializeComponent();
 
-            if (orderId == 0) 
+            if (orderId == 0)
             {
                 _isUpdate = false;
                 ButtonText = "Add";
                 CurrentOrder = new BO.Order { CreatedAt = DateTime.Now };
             }
-            else 
+            else
             {
                 _isUpdate = true;
                 ButtonText = "Update";
                 LoadOrderData(orderId);
+
                 
                 s_bl.Orders.AddObserver(orderId, () => Dispatcher.Invoke(() => LoadOrderData(orderId)));
             }
@@ -51,43 +63,69 @@ namespace PL.Order
 
         private void LoadOrderData(int id)
         {
-            try
+            
+            if (_orderMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            Dispatcher.BeginInvoke(async () =>
             {
-                CurrentOrder = s_bl.Orders.Read(_adminId, id);
-                if (CurrentOrder == null)
+                try
                 {
-                    MessageBox.Show("Order no longer exists!", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    Close();
+                    var freshOrder = s_bl.Orders.Read(_adminId, id);
+                    if (freshOrder == null)
+                    {
+                        MessageBox.Show("Order no longer exists!", "Error");
+                        Close();
+                        return;
+                    }
+                    CurrentOrder = freshOrder;
                 }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Failed to load: {ex.Message}", "Fetch Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                Close();
-            }
+                catch (Exception)
+                {
+                    
+                }
+                finally
+                {
+                    
+                    if (await _orderMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                        LoadOrderData(id);
+                }
+            });
         }
 
-        private void BtnAddUpdate_Click(object sender, RoutedEventArgs e)
+
+        private async void BtnAddUpdate_Click(object sender, RoutedEventArgs e)
         {
+            if (CurrentOrder == null) return;
+
+            
+            Mouse.OverrideCursor = Cursors.Wait;
+
             try
             {
-                if (CurrentOrder == null) return;
-
                 if (_isUpdate)
                 {
-                    s_bl.Orders.UpdateOrder(_adminId, CurrentOrder);
-                    MessageBox.Show("Order updated successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information); // [cite: 32]
+                    
+                    await s_bl.Orders.UpdateOrderAsync(_adminId, CurrentOrder);
+                    MessageBox.Show("Order updated successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 else
                 {
-                    s_bl.Orders.AddOrder(_adminId, CurrentOrder);
+                   
+                    await s_bl.Orders.AddOrderAsync(_adminId, CurrentOrder);
                     MessageBox.Show("Order added successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
-                Close(); 
+                Close();
             }
             catch (Exception ex)
             {
+                
                 MessageBox.Show(ex.Message, "Operation Failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                
+                Mouse.OverrideCursor = null;
             }
         }
 
@@ -101,7 +139,8 @@ namespace PL.Order
         protected override void OnClosed(EventArgs e)
         {
             base.OnClosed(e);
-            
+
+           
             if (_isUpdate && CurrentOrder != null)
                 s_bl.Orders.RemoveObserver(CurrentOrder.Id, () => { });
         }

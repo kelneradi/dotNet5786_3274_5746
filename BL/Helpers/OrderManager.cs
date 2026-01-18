@@ -361,8 +361,13 @@ namespace BL.Helpers
         /// <param name="order"></param>
         /// <returns></returns>
         /// <exception cref="BO.InvalidInputException"></exception>
-        internal static async Task<int> AddOrderAsync(BO.Order order)
+        internal static async Task<int> AddOrderAsync(int requesterId, BO.Order order)
         {
+            
+            if (!AdminManager.IsAdmin(requesterId))
+                throw new BO.BLUnauthorizedException("Only managers can add orders.");
+
+            
             AdminManager.ThrowOnSimulatorIsRunning();
 
             //get address from coordinates before locking
@@ -399,7 +404,7 @@ namespace BL.Helpers
 
             return generatedId;
         }
-       
+
 
         /*internal static void UpdateOrder(int requesterId, BO.Order o)
         {
@@ -411,30 +416,50 @@ namespace BL.Helpers
             Observers.NotifyItemUpdated(o.Id);// stage 5
             Observers.NotifyListUpdated();// stage 5
         }*/
-        internal static async Task UpdateOrderAsync(BO.Order o)
+        internal static async Task UpdateOrderAsync(int requesterId, BO.Order o)
         {
+            
             AdminManager.ThrowOnSimulatorIsRunning();
-            var existing = _dal.Order.Read(o.Id)
-                ?? throw new BO.BLNotFoundException($"Order {o.Id} not found.");
+
+           
+            if (!AdminManager.IsAdmin(requesterId) && requesterId != o.CourierId)
+                throw new BO.BLUnauthorizedException("No permission to update this order.");
+
+            
+            DO.Order? existing;
+            lock (AdminManager.BlMutex)
+            {
+                existing = _dal.Order.Read(o.Id);
+            }
+
+            if (existing == null)
+                throw new BO.BLNotFoundException($"Order {o.Id} not found.");
+
+            
             o.CreatedAt = existing.CreatedAt;
-            //get address from coordinates before locking
-            var location = await Tools.GetLocationOfAddressAsync(o.Address!);
-            if (location != null)
+
+            
+            if (o.Address != existing.Address)
             {
-                o.Latitude = location.Value.lat;
-                o.Longitude = location.Value.lon;
+                var location = await Tools.GetLocationOfAddressAsync(o.Address!);
+                if (location != null)
+                {
+                    o.Latitude = location.Value.lat;
+                    o.Longitude = location.Value.lon;
+                }
+                else throw new BO.InvalidInputException("New address not found on map.");
             }
-            else
+
+            
+            lock (AdminManager.BlMutex)
             {
-                //Throw if address not found
-                throw new BO.InvalidInputException("Address not found on map");
+                _dal.Order.Update(ToDO(o)); 
             }
-            lock (AdminManager.BlMutex) 
-            {
-                _dal.Order.Update(ToDO(o));
-            }
-            Observers.NotifyItemUpdated(o.Id);// stage 5
-            Observers.NotifyListUpdated();// stage 5
+
+            
+            Observers.NotifyItemUpdated(o.Id);
+            Observers.NotifyListUpdated();
+       
         }
         /// <summary>
         /// cancels an order

@@ -15,7 +15,7 @@ namespace Helpers
         // Observer manager for courier entities
         internal static ObserverManager Observers = new(); // stage 5
         //singleton DAL instance
-        private static IDal dal = Factory.Get;
+        private static readonly IDal dal = Factory.Get;
         /// <summary>
         /// converts DO.Courier to BO.Courier
         /// </summary>
@@ -199,37 +199,40 @@ namespace Helpers
              Observers.NotifyItemUpdated(courier.Id); //  stage 5
              Observers.NotifyListUpdated();           //  stage 5
          }*/
-        internal static async Task UpdateCourierAsync(BO.Courier courier)
+        internal static async Task UpdateCourierAsync(int requesterId, BO.Courier courier)
         {
-            // prevent changes while simulator is running
+            // prevent updates while simulator is running
             AdminManager.ThrowOnSimulatorIsRunning();
 
-            //check if the courier exists
+            // check requester authorization
+            ValidateRequester(requesterId, mustBeAdmin: false);
+            if (requesterId != courier.Id && !AdminManager.IsAdmin(requesterId))
+                throw new BO.BLUnauthorizedException("You are not authorized to update this courier.");
+
+            //format validation
+            ValidateCourierFormat(courier);
+
+            // compere with old data (inside a lock) 
             DO.Courier? oldCourierDO;
             lock (AdminManager.BlMutex)
             {
-                oldCourierDO = dal.Courier.Read(courier.Id);
+                oldCourierDO = dal.Courier.Read(courier.Id)
+                    ?? throw new BO.BLNotFoundException($"Courier {courier.Id} not found.");
             }
 
-            if (oldCourierDO == null)
-                throw new BO.BLNotFoundException($"Courier with ID {courier.Id} was not found.");
-
-            //check if its ok to change shipping type because the courier might be on a delivery
+            // change shipping type validation
             if (oldCourierDO.ShippingType != (DO.ShippingType)courier.ShippingType)
             {
                 bool isBusy;
                 lock (AdminManager.BlMutex)
                 {
-                    //check if the courier has any active deliveries
                     isBusy = dal.Delivery.ReadAll(d => d.CourierId == courier.Id && d.EndDelivery == null).Any();
                 }
-
                 if (isBusy)
-                   throw new BO.BLInvalidOperationException("Cannot change shipping type while courier is on a delivery."); 
-    }
+                    throw new BO.BLInvalidOperationException("Cannot change shipping type while courier is on a delivery.");
+            }
 
-            // asyncronous update of coordinates if address changed/invalid
-           
+            // update coordinates if address changed or coordinates are null
             if (courier.Address != oldCourierDO.Address || courier.Latitude == null)
             {
                 var location = await Helpers.Tools.GetLocationOfAddressAsync(courier.Address!);
@@ -238,25 +241,18 @@ namespace Helpers
                     courier.Latitude = location.Value.lat;
                     courier.Longitude = location.Value.lon;
                 }
-                else
-                {
-                    //the address is invalid
-                    courier.Address = "INVALID_ADDRESS";
-                }
             }
 
-            // save in updated courier in the DAL
+            // inside a lock, update the data store
             lock (AdminManager.BlMutex)
             {
                 dal.Courier.Update(courier.ToDO());
             }
 
-            //  update observers outside the lock
-            Observers.NotifyItemUpdated(courier.Id); // update the screen of the specific courier
-            Observers.NotifyListUpdated();           // update the list of couriers
+            // call observers
+            Observers.NotifyItemUpdated(courier.Id);
+            Observers.NotifyListUpdated();
         }
-
-
         /*internal static void AddCourier(BO.Courier courier)
         {
             if (dal.Courier.Read(courier.Id) != null)
@@ -268,7 +264,7 @@ namespace Helpers
 
 
 
-       
+
         //Async version of AddCourier to update coordinates before adding
         internal static async Task AddCourierAsync(BO.Courier courier)
         {

@@ -1,7 +1,8 @@
-﻿using System;
-using System.Windows;
+﻿using BlApi;
 using BO;
-using BlApi;
+using System;
+using System.Windows;
+using System.Windows.Input;
 
 namespace PL.Courier;
 
@@ -12,6 +13,7 @@ public partial class CourierMainWindow : Window
 {
     private static readonly IBl s_bl = Factory.Get();
     private readonly int _courierId;
+    private readonly Helpers.ObserverMutex _courierMutex = new();
 
     #region Dependency Properties
     public BO.Courier CurrentCourier
@@ -56,7 +58,26 @@ public partial class CourierMainWindow : Window
         s_bl.Couriers.RemoveObserver(_courierId, ObservCourier);
     }
 
-    private void ObservCourier() => Dispatcher.Invoke(RefreshScreen);
+    private void ObservCourier()
+    {
+        
+        if (_courierMutex.CheckAndSetLoadInProgressOrRestartRequired())
+            return;
+
+        Dispatcher.BeginInvoke(async () =>
+        {
+            try
+            {
+                RefreshScreen();
+            }
+            finally
+            {
+                
+                if (await _courierMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                    ObservCourier();
+            }
+        });
+    }
 
     private void RefreshScreen()
     {
@@ -88,7 +109,7 @@ public partial class CourierMainWindow : Window
     {
         try
         {
-            s_bl.Couriers.UpdateCourier(_courierId, CurrentCourier);
+            s_bl.Couriers.UpdateCourierAsync(_courierId, CurrentCourier);
             MessageBox.Show("Profile updated!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
@@ -97,18 +118,23 @@ public partial class CourierMainWindow : Window
         }
     }
 
-    private void BtnFinishOrder_Click(object sender, RoutedEventArgs e)
+    private async void BtnFinishOrder_Click(object sender, RoutedEventArgs e)
     {
         if (CurrentOrder == null) return;
         try
         {
-            s_bl.Orders.CompleteDelivery(_courierId, _courierId, CurrentOrder.DeliveryId);
+            Mouse.OverrideCursor = Cursors.Wait;
+            await s_bl.Orders.CompleteDelivery(_courierId, _courierId, CurrentOrder.DeliveryId);
             MessageBox.Show("Delivery finished!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
             RefreshScreen();
         }
         catch (Exception ex)
         {
             MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            Mouse.OverrideCursor = null;
         }
     }
 

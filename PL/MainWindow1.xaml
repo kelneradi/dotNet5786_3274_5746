@@ -121,6 +121,7 @@
                                         <Setter Property="Margin" Value="0,6"/>
                                     </Style>
                                 </Grid.Resources>
+                                
 
                                 <!-- Grid structure -->
                                 <Grid.ColumnDefinitions>
@@ -200,6 +201,11 @@
                                 <TextBox Grid.Row="9"
                                          Grid.Column="1"
                                          Text="{Binding Configuration.InactiveTime, Mode=TwoWay}"/>
+                                
+                                
+                                <!-- Simulation interval -->
+                                <TextBox Text="{Binding Interval, ElementName=window}" 
+                                  IsEnabled="{Binding IsSimulatorRunning, ElementName=window, Converter={StaticResource NotConverter}}"/>
                             </Grid>
 
                             <!-- Update configuration button -->

@@ -1,6 +1,10 @@
-﻿using BlApi;
+﻿using System;
 using System.Windows;
 using BO;
+using BlApi;
+using System.Windows.Input;
+using System.Threading.Tasks;
+using PL.Helpers;
 
 namespace PL.Courier
 {
@@ -8,6 +12,7 @@ namespace PL.Courier
     {
         static readonly IBl s_bl = Factory.Get();
         private readonly int _managerId;
+        private readonly ObserverMutex _courierMutex = new();
 
         #region Dependency Properties
         public BO.Courier? CurrentCourier
@@ -29,6 +34,13 @@ namespace PL.Courier
 
         public CourierWindow(int managerId, int courierId = 0)
         {
+            if (managerId <= 0)
+            {
+                MessageBox.Show("Security Error: Invalid Manager session.", "Error", MessageBoxButton.OK, MessageBoxImage.Hand);
+                Close();
+                return;
+            }
+
             _managerId = managerId;
             ButtonText = courierId == 0 ? "Add" : "Update";
             InitializeComponent();
@@ -37,7 +49,10 @@ namespace PL.Courier
             {
                 if (courierId != 0)
                 {
+                    
                     CurrentCourier = s_bl.Couriers.Read(managerId, courierId);
+
+                    s_bl.Couriers.AddObserver(courierId, () => LoadCourierData(courierId));
                 }
                 else
                 {
@@ -47,7 +62,8 @@ namespace PL.Courier
                         StartWork = DateTime.Now,
                         Role = UserRole.Courier,
                         ShippingType = ShippingType.Foot,
-                        Password = "123" // Default password for new couriers
+                        Password = "123",
+                        Address = ""
                     };
                 }
             }
@@ -58,55 +74,82 @@ namespace PL.Courier
             }
         }
 
+        /// <summary>
+        /// While we are loading data check if another update notification arrives. If so, restart the load after finishing the current one.
+        /// </summary>
+        /// <param name="id"></param>
+        private void LoadCourierData(int id)
+        {
+            //chek if load is in progress or restart is required
+            if (_courierMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            Dispatcher.BeginInvoke(async () =>
+            {
+                try
+                {
+                    
+                    CurrentCourier = s_bl.Couriers.Read(_managerId, id);
+                }
+                finally
+                {
+                    
+                    if (await _courierMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                        LoadCourierData(id);
+                }
+            });
+        }
+
         private async void BtnAddUpdate_Click(object sender, RoutedEventArgs e)
         {
-            // Basic UI Validation
             if (CurrentCourier == null || CurrentCourier.Id <= 0 || string.IsNullOrWhiteSpace(CurrentCourier.FullName))
             {
                 MessageBox.Show("Please fill in ID and Full Name correctly.", "Validation Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
+            Mouse.OverrideCursor = Cursors.Wait;
+
             try
             {
                 if (ButtonText == "Add")
                 {
-                    await s_bl.Couriers.AddCourier(_managerId, CurrentCourier);
+                    await s_bl.Couriers.AddCourierAsync(_managerId, CurrentCourier);
                     MessageBox.Show("New courier successfully onboarded!", "Success");
                 }
                 else
                 {
-                    await s_bl.Couriers.UpdateCourier(_managerId, CurrentCourier);
+                    await s_bl.Couriers.UpdateCourierAsync(_managerId, CurrentCourier);
                     MessageBox.Show("Profile updated successfully.", "Success");
                 }
                 this.Close();
             }
             catch (Exception ex)
             {
-                // Catching logic exceptions (e.g., ID already exists)
                 MessageBox.Show(ex.Message, "Logic Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                Mouse.OverrideCursor = null;
             }
         }
 
         private void Cancel_Click(object sender, RoutedEventArgs e) => this.Close();
 
-        /// <summary>
-        /// Allows the user to drag the window from any point on the main border.
-        /// Necessary because WindowStyle is set to 'None'.
-        /// </summary>
-        private void Window_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private void Window_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed)
+            if (e.LeftButton == MouseButtonState.Pressed)
             {
-                try
-                {
-                    this.DragMove();
-                }
-                catch (Exception)
-                {
-                   
-                }
+                try { this.DragMove(); } catch { }
             }
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            base.OnClosed(e);
+            // ⭐ חובה: הסרת הרישום כמשקיף למניעת קריסות של חלונות סגורים ברקע
+            if (CurrentCourier != null)
+                s_bl.Couriers.RemoveObserver(CurrentCourier.Id, () => LoadCourierData(CurrentCourier.Id));
         }
     }
 }

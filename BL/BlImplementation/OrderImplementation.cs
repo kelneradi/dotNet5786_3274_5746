@@ -24,8 +24,8 @@ internal class OrderImplementation : IOrder
     public Order GetOrder(int requesterId, int orderId) =>
         OrderManager.GetOrder(requesterId, orderId);
 
-    public void UpdateOrder(int requesterId, Order order) =>
-        OrderManager.UpdateOrder(requesterId, order);
+    public Task UpdateOrderAsync(int requesterId, Order order) =>
+        OrderManager.UpdateOrderAsync(requesterId, order);
 
     public void CancelOrder(int requesterId, int orderId) =>
         OrderManager.CancelOrder(requesterId, orderId);
@@ -33,14 +33,16 @@ internal class OrderImplementation : IOrder
     public void DeleteOrder(int requesterId, int orderId) =>
         OrderManager.DeleteOrder(requesterId, orderId);
 
-    public void AddOrder(int requesterId, Order order) =>
-        OrderManager.AddOrder(requesterId, order);
+    public Task<int> AddOrderAsync(int requesterId, Order order) =>
+    OrderManager.AddOrderAsync(requesterId, order);
 
-    public void CompleteDelivery(int requesterId, int courierId, int deliveryId) =>
-        OrderManager.CompleteDelivery(requesterId, courierId, deliveryId);
+    public async Task CompleteDeliveryAsync(int adminId, int courierId, int deliveryId)
+    {
+        await Task.Run(() => OrderManager.CompleteDelivery(adminId, courierId, deliveryId));
+    }
 
-    public void SelectOrderForDelivery(int requesterId, int courierId, int orderId) =>
-        OrderManager.SelectOrderForDelivery(requesterId, courierId, orderId);
+    public Task SelectOrderForDelivery(int requesterId, int courierId, int orderId) =>
+        OrderManager.SelectOrderForDeliveryAsync(requesterId, courierId, orderId);
 
     public IEnumerable<ClosedDeliveryInList> GetClosedDeliveriesForCourier(
         int requesterId,
@@ -73,6 +75,7 @@ internal class OrderImplementation : IOrder
     public void RemoveObserver(int id, Action observer) =>
         OrderManager.Observers.RemoveObserver(id, observer);//stage 5
 
+    
 
     #endregion
 

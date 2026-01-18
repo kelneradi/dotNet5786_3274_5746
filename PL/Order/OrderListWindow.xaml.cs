@@ -2,8 +2,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 using BlApi;
 using BO;
+using System.Threading.Tasks;
 
 namespace PL.Order
 {
@@ -13,8 +15,9 @@ namespace PL.Order
     public partial class OrderListWindow : Window
     {
         private static readonly IBl s_bl = Factory.Get();
+        private readonly int _adminId;
+        private readonly Helpers.ObserverMutex _orderMutex = new();
 
-        
         public BO.Config Configuration
         {
             get => (BO.Config)GetValue(ConfigurationProperty);
@@ -43,11 +46,21 @@ namespace PL.Order
 
         public BO.OrderInList? SelectedOrder { get; set; }
 
-        public OrderListWindow()
+        
+        public OrderListWindow(int adminId)
         {
             InitializeComponent();
 
             
+            if (adminId <= 0)
+            {
+                MessageBox.Show("Invalid session: No requester ID provided.", "Security Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                this.Close();
+                return;
+            }
+
+            _adminId = adminId;
+
             SelectedOrderStatus = BO.OrderStatus.Open;
 
             try
@@ -58,27 +71,43 @@ namespace PL.Order
             catch { }
         }
 
-        
         public void ConfigObserver() => Dispatcher.Invoke(() => Configuration = s_bl.Admin.GetConfig());
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             ApplyFilter();
-            
+
             s_bl.Orders.AddObserver(LoadOrders);
         }
 
         private void Window_Closed(object sender, EventArgs e)
         {
-           
             s_bl.Orders.RemoveObserver(LoadOrders);
             s_bl.Admin.RemoveConfigObserver(ConfigObserver);
         }
 
-        private void LoadOrders() => Dispatcher.Invoke(() => ApplyFilter());
+        private void LoadOrders()
+        {
+            
+            if (_orderMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            Dispatcher.BeginInvoke(async () =>
+            {
+                try
+                {
+                    ApplyFilter();
+                }
+                finally
+                {
+                    
+                    if (await _orderMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                        LoadOrders();
+                }
+            });
+        }
 
 
-        
         private static void OnFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is OrderListWindow window) window.ApplyFilter();
@@ -88,17 +117,15 @@ namespace PL.Order
         {
             try
             {
-                if (Configuration == null) Configuration = s_bl.Admin.GetConfig();
-                var allOrders = s_bl.Orders.ReadAll(Configuration.ManagerId);
+                // שימוש ב-_adminId המאומת שהתקבל בבנאי
+                var allOrders = s_bl.Orders.ReadAll(_adminId);
 
-                
                 OrderList = SelectedOrderStatus == null
                     ? allOrders
                     : allOrders.Where(o => o.OrderStatus == SelectedOrderStatus).ToList();
             }
             catch (Exception ex)
             {
-                
                 MessageBox.Show($"Filter Error: {ex.Message}", "System Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
@@ -109,24 +136,26 @@ namespace PL.Order
         #region Events
         private void AddOrder_Click(object sender, RoutedEventArgs e)
         {
-            if (Configuration != null) new OrderWindow(Configuration.ManagerId).ShowDialog();
+            
+            new OrderWindow(_adminId).ShowDialog();
         }
 
         private void OrdersGrid_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-            if (Configuration != null && SelectedOrder != null)
-                new OrderWindow(Configuration.ManagerId, SelectedOrder.OrderId).ShowDialog();
+            if (SelectedOrder != null)
+                new OrderWindow(_adminId, SelectedOrder.OrderId).ShowDialog();
         }
 
         private void Delete_Click(object sender, RoutedEventArgs e)
         {
-            if (Configuration == null || SelectedOrder == null) return;
+            if (SelectedOrder == null) return;
+
             var result = MessageBox.Show($"Confirm deletion of Order #{SelectedOrder.OrderId}?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (result == MessageBoxResult.Yes)
             {
                 try
                 {
-                    s_bl.Orders.DeleteOrder(Configuration.ManagerId, SelectedOrder.OrderId);
+                    s_bl.Orders.DeleteOrder(_adminId, SelectedOrder.OrderId);
                 }
                 catch (Exception ex) { MessageBox.Show(ex.Message, "Deletion Error", MessageBoxButton.OK, MessageBoxImage.Error); }
             }
