@@ -58,7 +58,7 @@ namespace PL.Courier
             }
         }
 
-        private void BtnAddUpdate_Click(object sender, RoutedEventArgs e)
+        private async void BtnAddUpdate_Click(object sender, RoutedEventArgs e)
         {
             // Basic UI Validation
             if (CurrentCourier == null || CurrentCourier.Id <= 0 || string.IsNullOrWhiteSpace(CurrentCourier.FullName))
@@ -71,12 +71,12 @@ namespace PL.Courier
             {
                 if (ButtonText == "Add")
                 {
-                    s_bl.Couriers.AddCourier(_managerId, CurrentCourier);
+                    await s_bl.Couriers.AddCourier(_managerId, CurrentCourier);
                     MessageBox.Show("New courier successfully onboarded!", "Success");
                 }
                 else
                 {
-                    s_bl.Couriers.UpdateCourier(_managerId, CurrentCourier);
+                    await s_bl.Couriers.UpdateCourier(_managerId, CurrentCourier);
                     MessageBox.Show("Profile updated successfully.", "Success");
                 }
                 this.Close();

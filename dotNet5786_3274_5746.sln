@@ -27,7 +27,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "xml", "xml", "{02EA681E-C7D
 		xml\dal-config.xml = xml\dal-config.xml
 		data-config.xml = data-config.xml
 		xml\deliveries.xml = xml\deliveries.xml
-		orders.xml = orders.xml
+		xml\orders.xml = xml\orders.xml
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BL", "BL\BL.csproj", "{A191F36E-6823-4BBA-9927-E17AB39D607E}"

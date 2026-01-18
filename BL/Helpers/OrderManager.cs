@@ -3,15 +3,24 @@ using Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
+using BO;
+using DO;
 
 namespace BL.Helpers
 {
     internal static class OrderManager
     {
+        //observer manager for orders
         internal static ObserverManager Observers = new(); // ⭐ stage 5
-
+        //singleton DAL instance
         private static readonly IDal _dal = DalApi.Factory.Get;
-
+        /// <summary>
+        /// converts a DO.Order to a BO.Order
+        /// </summary>
+        /// <param name="o"></param>
+        /// <param name="deliveries"></param>
+        /// <returns></returns>
         internal static BO.Order ToBO(DO.Order o, List<BO.DeliveryPerOrderInList>? deliveries = null)
         {
             return new BO.Order
@@ -37,6 +46,11 @@ namespace BL.Helpers
                 Deliveries = deliveries
             };
         }
+        /// <summary>
+        /// converts a BO.Order to a DO.Order
+        /// </summary>
+        /// <param name="o"></param>
+        /// <returns></returns>
         internal static DO.Order ToDO(BO.Order o)
         {
             return new DO.Order
@@ -56,7 +70,15 @@ namespace BL.Helpers
             };
         }
 
-        
+        /// <summary>
+        /// Determines the current status of an order based on its associated deliveries.
+        /// </summary>
+        /// <param name="order">The order for which to compute the status. Must be a valid order instance.</param>
+        /// <returns>The computed <see cref="BO.OrderStatus"/> value representing the order's current state: <see
+        /// cref="BO.OrderStatus.Open"/> if no deliveries exist or the status is indeterminate; <see
+        /// cref="BO.OrderStatus.InProgress"/> if a delivery is ongoing; <see cref="BO.OrderStatus.Delivered"/> if the
+        /// most recent delivery was completed successfully; or <see cref="BO.OrderStatus.Cancelled"/> if the most
+        /// recent delivery was cancelled.</returns>
         private static BO.OrderStatus ComputeOrderStatus(DO.Order order)
         {
             var deliveries = _dal.Delivery.ReadAll()
@@ -79,6 +101,11 @@ namespace BL.Helpers
                 _ => BO.OrderStatus.Open
             };
         }
+        /// <summary>
+        /// computes the schedule status of an order based on its creation time and the current time
+        /// </summary>
+        /// <param name="order"></param>
+        /// <returns></returns>
         internal static BO.ScheduleStatus ComputeScheduleStatus(DO.Order order)
         {
             var cfg = AdminManager.GetConfig();
@@ -93,7 +120,12 @@ namespace BL.Helpers
 
             return BO.ScheduleStatus.Late;
         }
-
+        /// <summary>
+        /// gets a summary of orders by status and schedule status
+        /// </summary>
+        /// <param name="requesterId"></param>
+        /// <returns></returns>
+        /// <exception cref="BO.BLUnauthorizedException"></exception>
         internal static int[] GetOrderSummary(int requesterId)
         {
             if (!AdminManager.IsAdmin(requesterId))
@@ -121,8 +153,16 @@ namespace BL.Helpers
             }
             return arr;
         }
-
-       internal static IEnumerable<BO.OrderInList> GetOrderList(
+        /// <summary>
+        /// gets all the orders in the system, with optional filtering and sorting
+        /// </summary>
+        /// <param name="requesterId"></param>
+        /// <param name="filterBy"></param>
+        /// <param name="filterValue"></param>
+        /// <param name="sortBy"></param>
+        /// <returns></returns>
+        /// <exception cref="BO.BLUnauthorizedException"></exception>
+        internal static IEnumerable<BO.OrderInList> GetOrderList(
         int requesterId,
          BO.OrderInListProperty? filterBy,
          object? filterValue,
@@ -217,7 +257,13 @@ namespace BL.Helpers
             };
         }
 
-
+        /// <summary>
+        /// applies filtering to a list of orders based on the specified property and value
+        /// </summary>
+        /// <param name="list"></param>
+        /// <param name="p"></param>
+        /// <param name="value"></param>
+        /// <returns></returns>
         private static IEnumerable<BO.OrderInList> ApplyFilter(
             IEnumerable<BO.OrderInList> list, BO.OrderInListProperty p, object value)
         {
@@ -238,7 +284,12 @@ namespace BL.Helpers
                 _ => list
             };
         }
-
+        /// <summary>
+        /// applies sorting to a list of orders based on the specified property
+        /// </summary>
+        /// <param name="list"></param>
+        /// <param name="p"></param>
+        /// <returns></returns>
         private static IEnumerable<BO.OrderInList> ApplySort(
             IEnumerable<BO.OrderInList> list, BO.OrderInListProperty p)
         {
@@ -253,6 +304,13 @@ namespace BL.Helpers
                 _ => list
             };
         }
+        /// <summary>
+        /// Gets a specific order by its ID
+        /// </summary>
+        /// <param name="requesterId"></param>
+        /// <param name="orderId"></param>
+        /// <returns></returns>
+        /// <exception cref="BO.BLNotFoundException"></exception>
         internal static BO.Order GetOrder(int requesterId, int orderId)
         {
             var o = _dal.Order.Read(orderId)
@@ -266,7 +324,11 @@ namespace BL.Helpers
 
             return ToBO(o, del);
         }
-
+        /// <summary>
+        /// converts a DO.Delivery to a BO.DeliveryPerOrderInList
+        /// </summary>
+        /// <param name="d"></param>
+        /// <returns></returns>
         private static BO.DeliveryPerOrderInList ToDeliveryBO(DO.Delivery d)
         {
             return new BO.DeliveryPerOrderInList
@@ -280,7 +342,7 @@ namespace BL.Helpers
                 EndDeliveryTime = d.EndDelivery
             };
         }
-        internal static void AddOrder(int requesterId, BO.Order o)
+        /*internal static void AddOrder(int requesterId, BO.Order o)
         {
             if (string.IsNullOrWhiteSpace(o.Address))
                 throw new BO.InvalidInputException("Address cannot be empty.");
@@ -292,10 +354,54 @@ namespace BL.Helpers
             _dal.Order.Create(ToDO(o));
             Observers.NotifyListUpdated(); //stage 5
 
+        }*/
+        /// <summary>
+        /// adds a new order asynchronously
+        /// </summary>
+        /// <param name="order"></param>
+        /// <returns></returns>
+        /// <exception cref="BO.InvalidInputException"></exception>
+        internal static async Task<int> AddOrderAsync(BO.Order order)
+        {
+            AdminManager.ThrowOnSimulatorIsRunning();
+
+            //get address from coordinates before locking
+            var location = await Tools.GetLocationOfAddressAsync(order.Address!);
+
+            if (location != null)
+            {
+                order.Latitude = location.Value.lat;
+                order.Longitude = location.Value.lon;
+            }
+            else
+            {
+                //Throw if address not found
+                throw new BO.InvalidInputException("Address not found on map");
+            }
+
+
+            
+            DO.Order doOrder = OrderManager.ToDO(order);
+
+            
+            int generatedId;
+            lock (AdminManager.BlMutex) 
+            {
+                
+                generatedId = _dal.Order.Create(doOrder);
+            }
+
+            
+            order.Id = generatedId;
+
+            
+            Observers.NotifyListUpdated();
+
+            return generatedId;
         }
+       
 
-
-        internal static void UpdateOrder(int requesterId, BO.Order o)
+        /*internal static void UpdateOrder(int requesterId, BO.Order o)
         {
             var existing = _dal.Order.Read(o.Id)
                 ?? throw new BO.BLNotFoundException($"Order {o.Id} not found.");
@@ -304,7 +410,38 @@ namespace BL.Helpers
             _dal.Order.Update(ToDO(o));
             Observers.NotifyItemUpdated(o.Id);// stage 5
             Observers.NotifyListUpdated();// stage 5
+        }*/
+        internal static async Task UpdateOrderAsync(BO.Order o)
+        {
+            AdminManager.ThrowOnSimulatorIsRunning();
+            var existing = _dal.Order.Read(o.Id)
+                ?? throw new BO.BLNotFoundException($"Order {o.Id} not found.");
+            o.CreatedAt = existing.CreatedAt;
+            //get address from coordinates before locking
+            var location = await Tools.GetLocationOfAddressAsync(o.Address!);
+            if (location != null)
+            {
+                o.Latitude = location.Value.lat;
+                o.Longitude = location.Value.lon;
+            }
+            else
+            {
+                //Throw if address not found
+                throw new BO.InvalidInputException("Address not found on map");
+            }
+            lock (AdminManager.BlMutex) 
+            {
+                _dal.Order.Update(ToDO(o));
+            }
+            Observers.NotifyItemUpdated(o.Id);// stage 5
+            Observers.NotifyListUpdated();// stage 5
         }
+        /// <summary>
+        /// cancels an order
+        /// </summary>
+        /// <param name="requesterId"></param>
+        /// <param name="orderId"></param>
+        /// <exception cref="BO.BLNotFoundException"></exception>
         internal static void CancelOrder(int requesterId, int orderId)
         {
             var o = _dal.Order.Read(orderId)
@@ -356,6 +493,14 @@ namespace BL.Helpers
             Observers.NotifyListUpdated();// stage 5
            
         }
+        /// <summary>
+        /// completes a delivery by a specific courier
+        /// </summary>
+        /// <param name="requesterId"></param>
+        /// <param name="courierId"></param>
+        /// <param name="deliveryId"></param>
+        /// <exception cref="BO.BLNotFoundException"></exception>
+        /// <exception cref="BO.BLUnauthorizedException"></exception>
         internal static void CompleteDelivery(int requesterId, int courierId, int deliveryId)
         {
             var d = _dal.Delivery.Read(deliveryId)
@@ -375,7 +520,73 @@ namespace BL.Helpers
             Observers.NotifyListUpdated();// stage 5
 
         }
-        internal static void SelectOrderForDelivery(int requesterId, int courierId, int orderId)
+        /// <summary>
+        /// selects an open order for delivery by a specific courier
+        /// </summary>
+        /// <param name="requesterId"></param>
+        /// <param name="courierId"></param>
+        /// <param name="orderId"></param>
+        /// <exception cref="BO.BLNotFoundException"></exception>
+        /// <exception cref="BO.InvalidInputException"></exception>
+        internal static async Task SelectOrderForDeliveryAsync(int requesterId, int courierId, int orderId)
+        {
+            
+            AdminManager.ThrowOnSimulatorIsRunning();
+
+            
+            DO.Order? orderDO;
+            DO.Courier? courierDO;
+            lock (AdminManager.BlMutex)  
+            {
+                orderDO = _dal.Order.Read(orderId)
+                    ?? throw new BO.BLNotFoundException($"Order {orderId} not found.");
+                courierDO = _dal.Courier.Read(courierId)
+                    ?? throw new BO.BLNotFoundException($"Courier {courierId} not found.");
+
+                
+                bool orderHasActiveDelivery = _dal.Delivery.ReadAll()
+                    .Any(d => d.OrderId == orderId && d.EndDelivery == null);
+
+                if (orderHasActiveDelivery)
+                    throw new BO.InvalidInputException("Order already has an active delivery.");
+            }
+
+            
+            var config = AdminManager.GetConfig();
+
+             
+            string travelMode = (courierDO.ShippingType == DO.ShippingType.Car ||
+                                 courierDO.ShippingType == DO.ShippingType.Motorcycle)
+                                 ? "driving" : "walking";
+
+           
+            double? realDistance = await Tools.GetRealDistanceAsync(
+                config.Latitude, config.Longitude,
+                orderDO.Latitude, orderDO.Longitude,
+                travelMode);
+
+            
+            int deliveryId;
+            lock (AdminManager.BlMutex)
+            {
+                deliveryId = _dal.Delivery.Create(new DO.Delivery
+                {
+                    OrderId = orderId,
+                    CourierId = courierId,
+                    ShippingType = courierDO.ShippingType,
+                    StartDelivery = AdminManager.Now, 
+                    Distance = realDistance ?? 0,    // saving real distance for the simulator
+                    EndDelivery = null,
+                    CompletionType = null
+                });
+            }
+
+            //update observers outside lock 
+            Observers.NotifyItemUpdated(orderId);          
+            Observers.NotifyListUpdated();               
+            CourierManager.Observers.NotifyItemUpdated(courierId); 
+        }
+        /*internal static void SelectOrderForDelivery(int requesterId, int courierId, int orderId)
         {
             
             var o = _dal.Order.Read(orderId)
@@ -406,7 +617,15 @@ namespace BL.Helpers
 
             
             CourierManager.Observers.NotifyItemUpdated(courierId);
-        }
+        }*/
+        /// <summary>
+        /// gets the list of closed deliveries for a specific courier (for the Hisrory screen)
+        /// </summary>
+        /// <param name="requesterId"></param>
+        /// <param name="courierId"></param>
+        /// <param name="typeFilter"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
         internal static IEnumerable<BO.ClosedDeliveryInList> GetClosedDeliveriesForCourier(int requesterId, int courierId, BO.OrderType? typeFilter, BO.ClosedDeliverySortBy? sort)
         {
             var deliveries = _dal.Delivery.ReadAll().Where(d => d.CourierId == courierId && d.EndDelivery != null).ToList();
@@ -451,7 +670,15 @@ namespace BL.Helpers
 
             return query.ToList();
         }
-
+        /// <summary>
+        /// gets the list of open orders available for a specific courier (for the open orders screen)
+        /// </summary>
+        /// <param name="requesterId"></param>
+        /// <param name="courierId"></param>
+        /// <param name="typeFilter"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        /// <exception cref="BO.InvalidInputException"></exception>
         internal static IEnumerable<BO.OpenOrderInList> GetOpenOrdersForCourier(
             int requesterId,
             int courierId,
@@ -527,7 +754,8 @@ namespace BL.Helpers
             return list.ToList();
         }
 
-
+        /// <summary>
+        /// computes the air distance between the company and the order location
         private static double ComputeAirDistance(DO.Order o)
         {
             var cfg = AdminManager.GetConfig();
@@ -542,7 +770,8 @@ namespace BL.Helpers
                 companyLat, companyLon,
                 orderLat, orderLon);
         }
-
+        /// <summary>
+        /// calculates the distance between two points on the Earth using the Haversine formula
         private static double DistanceInKm(double lat1, double lon1, double lat2, double lon2)
         {
             const double R = 6371.0; 

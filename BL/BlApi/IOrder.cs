@@ -20,10 +20,10 @@ namespace BlApi
 
         Order GetOrder(int requesterId, int orderId);
 
-        void UpdateOrder(int requesterId, Order order);
+        Task UpdateOrder(int requesterId, Order order);
         void CancelOrder(int requesterId, int orderId);
         void DeleteOrder(int requesterId, int orderId);
-        void AddOrder(int requesterId, Order order);
+        Task AddOrder(int requesterId, Order order);
 
         void CompleteDelivery(int requesterId, int courierId, int deliveryId);
 

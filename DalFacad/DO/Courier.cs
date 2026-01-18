@@ -26,14 +26,17 @@ public record Courier(
     double? MaximumPersonalDistanceForDelivery,
     DateTime StartWork,
     UserRole Role,
-    bool IsAdmin
+    bool IsAdmin,
+    double? Latitude,
+    double? Longitude,
+    string? Address
 )
 {
     /// <summary>
     /// Parameterless constructor required for later XML serialization stages.
     /// </summary>
     public Courier()
-        : this(0, string.Empty, string.Empty, string.Empty, string.Empty, true, ShippingType.Car, null, DateTime.MinValue,UserRole.Courier, false)
+        : this(0, string.Empty, string.Empty, string.Empty, string.Empty, true, ShippingType.Car, null, DateTime.MinValue,UserRole.Courier, false,null,null,null)
     {
     }
 }
