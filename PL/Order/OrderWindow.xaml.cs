@@ -27,6 +27,7 @@ namespace PL.Order
         public static readonly DependencyProperty ButtonTextProperty =
             DependencyProperty.Register(nameof(ButtonText), typeof(string), typeof(OrderWindow), new PropertyMetadata("Add"));
 
+        private Action? _orderObserver;
 
         public OrderWindow(int adminId, int orderId = 0)
         {
@@ -44,8 +45,10 @@ namespace PL.Order
                 _isUpdate = true;
                 ButtonText = "Update";
                 LoadOrderData(orderId);
-                
-                s_bl.Orders.AddObserver(orderId, () => Dispatcher.Invoke(() => LoadOrderData(orderId)));
+
+                _orderObserver = () => Dispatcher.Invoke(() => LoadOrderData(orderId));
+                s_bl.Orders.AddObserver(orderId, _orderObserver);
+
             }
         }
 
@@ -101,9 +104,12 @@ namespace PL.Order
         protected override void OnClosed(EventArgs e)
         {
             base.OnClosed(e);
-            
-            if (_isUpdate && CurrentOrder != null)
-                s_bl.Orders.RemoveObserver(CurrentOrder.Id, () => { });
+
+            if (_isUpdate && CurrentOrder != null && _orderObserver != null)
+            {
+                s_bl.Orders.RemoveObserver(CurrentOrder.Id, _orderObserver);
+            }
+
         }
     }
 }

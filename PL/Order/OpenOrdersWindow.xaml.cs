@@ -41,10 +41,13 @@ namespace PL.Order
             _askerId = askerId;
             _courierId = courierId;
 
-            
-            s_bl.Orders.AddObserver(LoadOrders);
+
+            _ordersObserver = LoadOrders;
+            s_bl.Orders.AddObserver(_ordersObserver);
             LoadOrders();
+
         }
+        
 
         /// <summary>
         /// Fetches the latest available orders from the Business Logic layer.
@@ -103,12 +106,13 @@ namespace PL.Order
 
         private void BtnClose_Click(object sender, RoutedEventArgs e) => this.Close();
 
-       
-      
+
+        private Action? _ordersObserver;
         protected override void OnClosed(EventArgs e)
         {
             base.OnClosed(e);
-            s_bl.Orders.RemoveObserver(LoadOrders);
+            if (_ordersObserver != null)
+                s_bl.Orders.RemoveObserver(_ordersObserver);
         }
     }
 }

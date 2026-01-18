@@ -131,6 +131,39 @@ namespace PL
                 catch (Exception ex) { MessageBox.Show(ex.Message); }
             }
         }
+        private void btnStartSimulator_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (!int.TryParse(txtSimulatorInterval.Text, out int interval) || interval <= 0)
+                    throw new Exception("Interval must be a positive number.");
+
+                s_bl.Admin.StartSimulator(interval);
+                MessageBox.Show("Simulator started.", "Simulator",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Simulator Error",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        private void btnStopSimulator_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                s_bl.Admin.StopSimulator();
+                MessageBox.Show("Simulator stopped.", "Simulator",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Simulator Error",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
 
         private void btnHandleOrders_Click(object sender, RoutedEventArgs e) => new Order.OrderListWindow().Show();
         private void btnHandleCouriers_Click(object sender, RoutedEventArgs e) => new Courier.CourierListWindow(Configuration.ManagerId).Show();

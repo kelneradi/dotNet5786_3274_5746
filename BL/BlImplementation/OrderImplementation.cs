@@ -1,46 +1,68 @@
-﻿using System.Collections.Generic;
+﻿using BL.Helpers; 
 using BlApi;
 using BO;
-using BL.Helpers; 
+using Helpers;
+using System.Collections.Generic;
 
 namespace BlImplementation;
 internal class OrderImplementation : IOrder
 {
     public int[] GetOrderSummary(int requesterId) =>
-        OrderManager.GetOrderSummary(requesterId);
-    public Order Read(int requesterId, int orderId)
-            => OrderManager.GetOrder(requesterId, orderId);
+        OrderManager.GetOrderSummary(requesterId); // read-only
 
-    public IEnumerable<OrderInList> ReadAll(int requesterId)
-        => OrderManager.GetOrderList(requesterId, null, null, null);
-    
+    public Order Read(int requesterId, int orderId) =>
+        OrderManager.GetOrder(requesterId, orderId); // read-only 
+
+    public IEnumerable<OrderInList> ReadAll(int requesterId) =>
+        OrderManager.GetOrderList(requesterId, null, null, null); // read-only
+
+    public async Task UpdateOrder(int requesterId, Order order)
+    {
+        AdminManager.ThrowOnSimulatorIsRunning(); // STAGE 7
+        await OrderManager.UpdateOrderAsync(order);
+    }
+
+
+    public void CancelOrder(int requesterId, int orderId)
+    {
+        AdminManager.ThrowOnSimulatorIsRunning(); // STAGE 7
+        OrderManager.CancelOrder(requesterId, orderId);
+    }
+
+    public void DeleteOrder(int requesterId, int orderId)
+    {
+        AdminManager.ThrowOnSimulatorIsRunning(); // STAGE 7
+        OrderManager.DeleteOrder(requesterId, orderId);
+    }
+
+    public async Task AddOrder(int requesterId, Order order)
+    {
+        AdminManager.ThrowOnSimulatorIsRunning(); // STAGE 7
+        await OrderManager.AddOrderAsync(order);
+    }
+
+
+    public void CompleteDelivery(int requesterId, int courierId, int deliveryId)
+    {
+        AdminManager.ThrowOnSimulatorIsRunning(); // STAGE 7
+        OrderManager.CompleteDelivery(requesterId, courierId, deliveryId);
+    }
+
+    public async void SelectOrderForDelivery(int requesterId, int courierId, int orderId)
+{
+    AdminManager.ThrowOnSimulatorIsRunning(); // STAGE 7
+    await OrderManager.SelectOrderForDeliveryAsync(requesterId, courierId, orderId);
+}
+
     public IEnumerable<OrderInList> GetOrderList(
         int requesterId,
         OrderInListProperty? filterBy = null,
         object? filterValue = null,
-        OrderInListProperty? sortBy = null) =>
-        OrderManager.GetOrderList(requesterId, filterBy, filterValue, sortBy);
+        OrderInListProperty? sortBy = null)
+    {
+        return OrderManager.GetOrderList(requesterId, filterBy, filterValue, sortBy);
+    }
 
-    public Order GetOrder(int requesterId, int orderId) =>
-        OrderManager.GetOrder(requesterId, orderId);
-
-    public void UpdateOrder(int requesterId, Order order) =>
-        OrderManager.UpdateOrder(requesterId, order);
-
-    public void CancelOrder(int requesterId, int orderId) =>
-        OrderManager.CancelOrder(requesterId, orderId);
-
-    public void DeleteOrder(int requesterId, int orderId) =>
-        OrderManager.DeleteOrder(requesterId, orderId);
-
-    public void AddOrder(int requesterId, Order order) =>
-        OrderManager.AddOrder(requesterId, order);
-
-    public void CompleteDelivery(int requesterId, int courierId, int deliveryId) =>
-        OrderManager.CompleteDelivery(requesterId, courierId, deliveryId);
-
-    public void SelectOrderForDelivery(int requesterId, int courierId, int orderId) =>
-        OrderManager.SelectOrderForDelivery(requesterId, courierId, orderId);
 
     public IEnumerable<ClosedDeliveryInList> GetClosedDeliveriesForCourier(
         int requesterId,
@@ -48,6 +70,9 @@ internal class OrderImplementation : IOrder
         OrderType? orderTypeFilter = null,
         ClosedDeliverySortBy? sortBy = null) =>
         OrderManager.GetClosedDeliveriesForCourier(requesterId, courierId, orderTypeFilter, sortBy);
+
+    public Order GetOrder(int requesterId, int orderId) =>
+    OrderManager.GetOrder(requesterId, orderId);
 
     public IEnumerable<OpenOrderInList> GetOpenOrdersForCourier(
         int requesterId,

@@ -56,29 +56,29 @@ public class CourierImplementation : ICourier
         };
     }
 
-    public void UpdateCourier(int requesterId, Courier courier)
+    public async Task UpdateCourier(int requesterId, Courier courier)
     {
+        AdminManager.ThrowOnSimulatorIsRunning(); // STAGE 7
         CourierManager.ValidateRequester(requesterId, mustBeAdmin: true);
         CourierManager.ValidateCourierFormat(courier);
-        CourierManager.UpdateCourier(courier);
+        await CourierManager.UpdateCourierAsync(courier);
     }
 
     public void DeleteCourier(int requesterId, int courierId)
     {
+        AdminManager.ThrowOnSimulatorIsRunning(); // STAGE 7
         CourierManager.ValidateRequester(requesterId, mustBeAdmin: true);
-
-        if (!CourierManager.IsIsraeliValidId(courierId))
-            throw new BLUnauthorizedException("Invalid courier id");
-
         CourierManager.DeleteCourier(courierId);
     }
 
-    public void AddCourier(int requesterId, Courier courier)
+    public async Task AddCourier(int requesterId, Courier courier)
     {
+        AdminManager.ThrowOnSimulatorIsRunning(); // STAGE 7
         CourierManager.ValidateRequester(requesterId, mustBeAdmin: true);
         CourierManager.ValidateCourierFormat(courier);
-        CourierManager.AddCourier(courier);
+        await CourierManager.AddCourierAsync(courier);
     }
+
     #region Stage 5 - Observer
 
     public void AddObserver(Action listObserver) =>

@@ -215,6 +215,47 @@
                     <!-- ===== ADMIN ACTION BUTTONS ===== -->
                     <UniformGrid Columns="4" Margin="0,10">
 
+                        <!-- ===== SIMULATOR CONTROL CARD ===== -->
+                        <Border Style="{StaticResource GlassCardStyle}" Margin="0,20">
+                            <StackPanel Margin="20" HorizontalAlignment="Center">
+
+                                <TextBlock Text="SIMULATOR CONTROL"
+                   Foreground="#D4A373"
+                   FontWeight="Bold"
+                   FontSize="16"
+                   Margin="0,0,0,10"
+                   HorizontalAlignment="Center"/>
+
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5">
+                                    <TextBlock Text="Minutes per second:"
+                       Foreground="White"
+                       VerticalAlignment="Center"
+                       Margin="0,0,10,0"/>
+
+                                    <TextBox x:Name="txtSimulatorInterval"
+                     Width="80"
+                     Text="5"
+                     Style="{StaticResource ModernTextBoxStyle}"/>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,15">
+                                    <Button Content="Start Simulator"
+                    Width="160"
+                    Margin="5"
+                    Click="btnStartSimulator_Click"
+                    Style="{StaticResource ModernCoffeeButton}"/>
+
+                                    <Button Content="Stop Simulator"
+                    Width="160"
+                    Margin="5"
+                    Click="btnStopSimulator_Click"
+                    Style="{StaticResource CoffeeSecondaryButton}"/>
+                                </StackPanel>
+
+                            </StackPanel>
+                        </Border>
+
+
                         <!-- Initialize database -->
                         <Button Content="Initialize DB"
                                 Click="btnInitializeDataBase_Click"
