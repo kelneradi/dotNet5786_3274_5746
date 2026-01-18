@@ -46,6 +46,11 @@ public partial class CourierMainWindow : Window
         InitializeComponent();
         _courierId = courierId;
         RefreshScreen();
+        //this is a registeration for the event of dragging the window
+        MouseDown += (s, e) =>
+        {
+            if (e.LeftButton == MouseButtonState.Pressed) DragMove(); // Enable window dragging
+        };
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -124,7 +129,7 @@ public partial class CourierMainWindow : Window
         try
         {
             Mouse.OverrideCursor = Cursors.Wait;
-            await s_bl.Orders.CompleteDelivery(_courierId, _courierId, CurrentOrder.DeliveryId);
+            await s_bl.Orders.CompleteDeliveryAsync(_courierId, _courierId, CurrentOrder.DeliveryId);
             MessageBox.Show("Delivery finished!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
             RefreshScreen();
         }

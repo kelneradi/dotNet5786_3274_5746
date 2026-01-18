@@ -1,11 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <data-config>
-  <NextOrderId>1000</NextOrderId>
+  <NextOrderId>1050</NextOrderId>
   <NextCourierId>1000</NextCourierId>
   <NextDeliveryId>2000</NextDeliveryId>
-  <Clock>16/01/2026 14:22:41</Clock>
-  <ManagerId>312548967</ManagerId>
-  <ManagerPassword>Sarona123</ManagerPassword>
+  <Clock>06/01/2027 21:57:21</Clock>
+  <ManagerId>216085746</ManagerId>
+  <ManagerPassword>12345</ManagerPassword>
   <CompanyAddress>מתחם שרונה, תל אביב-יפו</CompanyAddress>
   <Latitude>32.0688</Latitude>
   <Longitude>34.7865</Longitude>

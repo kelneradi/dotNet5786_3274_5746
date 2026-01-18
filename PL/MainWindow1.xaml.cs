@@ -14,17 +14,23 @@ namespace PL
         static readonly IBl s_bl = Factory.Get();
         private readonly int _userId;
 
-        
+        // Mutexes for synchronizing observer updates
         private readonly Helpers.ObserverMutex _clockMutex = new();
-        private readonly Helpers.ObserverMutex _configMutex = new(); 
+        private readonly Helpers.ObserverMutex _configMutex = new();
+        // Constructor
         public MainWindow1(int userId)
         {
             InitializeComponent();
             _userId = userId;
+            //this is a registeration for the event of dragging the window
+            MouseDown += (s, e) =>
+            {
+                if (e.LeftButton == MouseButtonState.Pressed) DragMove(); // Enable window dragging
+            };
         }
 
         #region Dependency Properties
-        public DateTime CurrentTime
+        public DateTime CurrentTime // System clock time
         {
             get { return (DateTime)GetValue(CurrentTimeProperty); }
             set { SetValue(CurrentTimeProperty, value); }
@@ -32,7 +38,7 @@ namespace PL
         public static readonly DependencyProperty CurrentTimeProperty =
             DependencyProperty.Register("CurrentTime", typeof(DateTime), typeof(MainWindow1));
 
-        public BO.Config Configuration
+        public BO.Config Configuration // System configuration settings
         {
             get { return (BO.Config)GetValue(ConfigurationProperty); }
             set { SetValue(ConfigurationProperty, value); }
@@ -49,7 +55,7 @@ namespace PL
             DependencyProperty.Register("IsSimulatorRunning", typeof(bool), typeof(MainWindow1), new PropertyMetadata(false));
 
         
-        public int Interval
+        public int Interval // Simulator interval in seconds
         {
             get { return (int)GetValue(IntervalProperty); }
             set { SetValue(IntervalProperty, value); }
@@ -87,7 +93,7 @@ namespace PL
             if (_configMutex.CheckAndSetLoadInProgressOrRestartRequired())
                 return;
 
-            Application.Current.Dispatcher.BeginInvoke(async () =>
+            Application.Current.Dispatcher.BeginInvoke(async () => 
             {
                 Configuration = s_bl.Admin.GetConfig();
 
@@ -212,6 +218,10 @@ namespace PL
                 }
             }
         }
+        private void Window_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed) this.DragMove();
+        }
         private void btClose_Click(object sender, RoutedEventArgs e)
         {
             if (IsSimulatorRunning)
@@ -219,7 +229,10 @@ namespace PL
                 s_bl.Admin.StopSimulator();
             }
             s_bl.Admin.RemoveClockObserver(ClockObserver);
+            Close();
         }
         #endregion
+
+       
     }
 }

@@ -5,8 +5,7 @@ using System;
 using System.Linq; 
 using System.Windows;
 using System.Windows.Input;
-using BL.Helpers;
-
+using Helpers;
 namespace PL
 {
     /// <summary>
@@ -60,12 +59,12 @@ namespace PL
         private void LoginButton_Click(object sender, RoutedEventArgs e)
         {
             enteredPassword = txtPassword.Password;
-            
 
 
 
 
-            if (!BL.Helpers.CourierManager.IsIsraeliValidId(enteredId))
+
+            if (!Helpers.CourierManager.IsIsraeliValidId(enteredId.ToString()))
             {
                 MessageBox.Show("The ID entered is not a valid Israeli ID.", "Input Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace PL.Courier
 {
@@ -22,8 +23,13 @@ namespace PL.Courier
         public CourierListWindow(int adminId)
         {
             InitializeComponent();
+            //this is a registeration for the event of dragging the window
+            MouseDown += (s, e) =>
+            {
+                if (e.LeftButton == MouseButtonState.Pressed) DragMove(); // Enable window dragging
+            };
 
-            
+
             if (adminId <= 0)
             {
                 MessageBox.Show("Invalid session: No requester ID provided.", "Security Warning", MessageBoxButton.OK, MessageBoxImage.Warning);

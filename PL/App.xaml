@@ -36,8 +36,7 @@
 
         <conv:NotConverter x:Key="NotConverter"/>
 
-
-        <conv:BooleanToSimulatorTextConverter x:Key="BooleanToSimulatorTextConverterKey"/>
+        <conv:BooleanToSimulatorTextConverter x:Key="StatusConverter"/>
 
 
 

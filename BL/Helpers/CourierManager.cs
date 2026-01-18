@@ -64,7 +64,7 @@ namespace Helpers
         public static bool IsIsraeliValidId(int id) =>
             IsIsraeliValidId(id.ToString());
 
-        internal static bool IsIsraeliValidId(string id)
+        public static bool IsIsraeliValidId(string id)
         {
            
             string cleaned = new string(id.Where(char.IsDigit).ToArray());

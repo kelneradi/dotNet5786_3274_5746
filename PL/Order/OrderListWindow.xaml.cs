@@ -117,7 +117,7 @@ namespace PL.Order
         {
             try
             {
-                // שימוש ב-_adminId המאומת שהתקבל בבנאי
+                
                 var allOrders = s_bl.Orders.ReadAll(_adminId);
 
                 OrderList = SelectedOrderStatus == null

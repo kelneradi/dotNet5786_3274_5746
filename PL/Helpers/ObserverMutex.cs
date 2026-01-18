@@ -1,4 +1,4 @@
-﻿namespace PL.Helpers;
+﻿namespace Helpers;
 
 /// <summary>
 /// A helper class that synchronizes load operations.
