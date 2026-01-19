@@ -4,7 +4,9 @@
         Title="Login" Height="600" Width="450"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="CanResizeWithGrip"
         DataContext="{Binding RelativeSource={RelativeSource Self}}">
+        
 
     <Border CornerRadius="30" ClipToBounds="True">
         <Grid>

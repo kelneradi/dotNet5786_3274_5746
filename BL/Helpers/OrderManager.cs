@@ -13,7 +13,7 @@ namespace BL.Helpers
     {
         private static readonly AsyncMutex s_simulationMutex = new(); // STAGE 7
 
-        internal static ObserverManager Observers = new(); // stage 5
+        internal static ObserverManager Observers = new();// stage 5
         private static readonly IDal _dal = DalApi.Factory.Get;
 
         internal static BO.Order ToBO(DO.Order o, List<BO.DeliveryPerOrderInList>? deliveries = null)
@@ -194,7 +194,7 @@ namespace BL.Helpers
                     TimeRemaining = timeRemaining,
                     TimeUntilCompletion = timeUntilCompletion,
                     DeliveriesCount = deliveries.Count(d => d.OrderId == o.Id)
-                   
+
                 };
 
             if (filterBy != null && filterValue != null)
@@ -509,15 +509,16 @@ namespace BL.Helpers
             }
 
             var query = from d in deliveries
-                        join o in orders on d.OrderId equals o.Id
+                        let o = orders.FirstOrDefault(ord => ord.Id == d.OrderId)
+                        where o != null
                         select new BO.ClosedDeliveryInList
                         {
                             DeliveryId = d.Id,
-                            OrderId = o.Id,
+                            OrderId = d.OrderId,
                             OrderType = (BO.OrderType)(int)o.Type,
                             Address = o.Address,
                             ShippingType = (BO.ShippingType)(int)d.ShippingType,
-                            Distance = ComputeAirDistance(o),
+                            Distance = d.Distance,
                             EndTime = d.EndDelivery.HasValue ? d.EndDelivery.Value - d.StartDelivery : TimeSpan.Zero,
                             CompletionType = (BO.DeliveryCompletionType?)d.CompletionType
                         };
@@ -541,10 +542,10 @@ namespace BL.Helpers
         }
 
         internal static IEnumerable<BO.OpenOrderInList> GetOpenOrdersForCourier(
-            int requesterId,
-            int courierId,
-            BO.OrderType? typeFilter,
-            BO.OpenOrderSortBy? sort)
+             int requesterId,
+             int courierId,
+             BO.OrderType? typeFilter,
+             BO.OpenOrderSortBy? sort)
         {
             var cfg = AdminManager.GetConfig();
             var now = AdminManager.Now;
@@ -553,6 +554,7 @@ namespace BL.Helpers
             List<DO.Order> orders;
             List<DO.Delivery> deliveries;
 
+            
             lock (AdminManager.BlMutex)
             {
                 courier = _dal.Courier.Read(courierId) ?? throw new BO.InvalidInputException("Courier not found");
@@ -560,27 +562,37 @@ namespace BL.Helpers
                 deliveries = _dal.Delivery.ReadAll().ToList();
             }
 
-            var openOrders =
-                from o in orders
-                let status = ComputeOrderStatus(o)
-                let hasActiveDelivery = deliveries.Any(d => d.OrderId == o.Id && d.EndDelivery == null)
-                where status == BO.OrderStatus.Open && !hasActiveDelivery
-                select o;
-
-            double courierMax = (double)(courier.MaximumPersonalDistanceForDelivery ?? (double)cfg.MaxRange);
-            double companyMax = (double)cfg.MaxRange;
+            
+            double companyMax = cfg.MaxRange > 0 ? (double)cfg.MaxRange : 10000;
+            double courierMax = (double)(courier.MaximumPersonalDistanceForDelivery ?? companyMax);
             double maxDistance = Math.Min(courierMax, companyMax);
 
+            
             var list =
-                from o in openOrders
+                from o in orders
+                   
+                where typeFilter == null || (BO.OrderType)(int)o.Type == typeFilter
+
+               
+                let orderDeliveries = deliveries.Where(d => d.OrderId == o.Id).ToList()
+
+                
+                let isProvided = orderDeliveries.Any(d => d.CompletionType == DO.DeliveryCompletionType.Provided)
+                let isInProgress = orderDeliveries.Any(d => d.EndDelivery == null)
+                where !isProvided && !isInProgress 
+
+                // חישוב מרחק
                 let airDistance = ComputeAirDistance(o)
                 where airDistance <= maxDistance
+
+                // חישוב זמנים
                 let speed = GetCourierSpeedKmPerHour(courier, cfg)
                 let etaHours = speed <= 0 ? 0 : airDistance / speed
                 let estimatedDeliveryTime = TimeSpan.FromHours(etaHours)
                 let maximumDeliveryTime = o.CreatedAt + cfg.MaxDeliveryTime
                 let rawTimeLeft = maximumDeliveryTime - now
                 let timeLeft = rawTimeLeft < TimeSpan.Zero ? TimeSpan.Zero : rawTimeLeft
+
                 select new BO.OpenOrderInList
                 {
                     CourierId = courierId,
@@ -593,14 +605,12 @@ namespace BL.Helpers
                     AirDistance = airDistance,
                     Distance = airDistance,
                     time = timeLeft,
-                    ScheduleStatus = ComputeScheduleStatus(o),
+                    ScheduleStatus = ComputeScheduleStatus(o), 
                     EstimatedDeliveryTime = estimatedDeliveryTime,
                     MaximumDeliveryTime = maximumDeliveryTime
                 };
 
-            if (typeFilter != null)
-                list = list.Where(x => x.OrderType == typeFilter);
-
+            
             if (sort != null)
             {
                 list = sort.Value switch
@@ -616,7 +626,6 @@ namespace BL.Helpers
 
             return list.ToList();
         }
-
         private static double ComputeAirDistance(DO.Order o)
         {
             var cfg = AdminManager.GetConfig();
@@ -729,22 +738,25 @@ namespace BL.Helpers
         internal static async Task SimulateOrdersAsync()
         {
             if (s_simulationMutex.CheckAndSetInProgress())
-                return; // STAGE 7
+                return;
 
             try
             {
-                DateTime now = AdminManager.Now; // STAGE 7
-                var changedOrderIds = new HashSet<int>();   // STAGE 7
-                var changedCourierIds = new HashSet<int>(); // STAGE 7
-                bool listChanged = false;                   // STAGE 7
+                DateTime now = AdminManager.Now;
 
-                lock (AdminManager.BlMutex) // STAGE 7
+                
+                var changedOrderIds = new HashSet<int>();
+                var changedCourierIds = new HashSet<int>();
+                bool listChanged = false;
+
+                lock (AdminManager.BlMutex)
                 {
                     var cfg = AdminManager.GetConfig();
                     var couriers = _dal.Courier.ReadAll().Where(c => c.Active).ToList();
                     var orders = _dal.Order.ReadAll().ToList();
                     var deliveries = _dal.Delivery.ReadAll().ToList();
 
+                    
                     var activeDeliveryByCourier =
                         deliveries.Where(d => d.EndDelivery == null)
                                   .GroupBy(d => d.CourierId)
@@ -762,6 +774,7 @@ namespace BL.Helpers
 
                         if (!hasActive)
                         {
+                            
                             if (!Chance(20))
                                 continue;
 
@@ -794,6 +807,7 @@ namespace BL.Helpers
                             var chosenOrder = chosen.order;
                             var chosenDistance = chosen.airDistance;
 
+                            
                             int newDeliveryId = _dal.Delivery.Create(new DO.Delivery
                             {
                                 OrderId = chosenOrder.Id,
@@ -805,26 +819,30 @@ namespace BL.Helpers
                                 CompletionType = null
                             });
 
+                           
                             orderHasActiveDelivery.Add(chosenOrder.Id);
                             activeDeliveryByCourier[courier.Id] = _dal.Delivery.Read(newDeliveryId)!;
 
+                            
                             changedOrderIds.Add(chosenOrder.Id);
                             changedCourierIds.Add(courier.Id);
                             listChanged = true;
                         }
                         else
                         {
+                            
                             if (Chance(10))
                             {
                                 _dal.Delivery.Update(activeDel with
                                 {
-                                    EndDelivery = now, // STAGE 7
+                                    EndDelivery = now,
                                     CompletionType = DO.DeliveryCompletionType.Cancelled
                                 });
 
                                 changedOrderIds.Add(activeDel.OrderId);
                                 changedCourierIds.Add(courier.Id);
                                 listChanged = true;
+
                                 continue;
                             }
 
@@ -839,11 +857,12 @@ namespace BL.Helpers
                             double speed = GetCourierSpeedKmPerHour(courier, cfg);
                             double required = CalcRequiredMinutes(distanceKm, speed) + RandomBufferMinutes();
 
+                            
                             if ((now - activeDel.StartDelivery) >= TimeSpan.FromMinutes(required))
                             {
                                 _dal.Delivery.Update(activeDel with
                                 {
-                                    EndDelivery = now, // STAGE 7
+                                    EndDelivery = now,
                                     CompletionType = DO.DeliveryCompletionType.Provided
                                 });
 
@@ -853,25 +872,28 @@ namespace BL.Helpers
                             }
                         }
                     }
-                }
+                } 
 
+       
                 foreach (int orderId in changedOrderIds)
-                    Observers.NotifyItemUpdated(orderId); // STAGE 7
+                    Observers.NotifyItemUpdated(orderId);
 
+                
                 foreach (int courierId in changedCourierIds)
-                    CourierManager.Observers.NotifyItemUpdated(courierId); // STAGE 7
+                    CourierManager.Observers.NotifyItemUpdated(courierId);
 
+               
                 if (listChanged)
                 {
-                    Observers.NotifyListUpdated(); // STAGE 7
-                    CourierManager.Observers.NotifyListUpdated(); // STAGE 7
+                    Observers.NotifyListUpdated();
+                    CourierManager.Observers.NotifyListUpdated();
                 }
 
-                await Task.CompletedTask; // STAGE 7
+                await Task.CompletedTask;
             }
             finally
             {
-                s_simulationMutex.UnsetInProgress(); // STAGE 7
+                s_simulationMutex.UnsetInProgress();
             }
         }
     }

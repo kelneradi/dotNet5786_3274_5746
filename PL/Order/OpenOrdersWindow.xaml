@@ -10,6 +10,7 @@
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
+        ResizeMode="CanResizeWithGrip"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
 
     <!-- Outer rounded border for custom window appearance -->

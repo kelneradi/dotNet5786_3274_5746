@@ -78,12 +78,12 @@ namespace PL
                 if (theUser == BO.UserRole.Manager)
                 {
                     new MainWindow1(enteredId).Show();
-                    this.Close();
+                    
                 }
                 else if (theUser == BO.UserRole.Courier)
                 {
                     new PL.Courier.CourierMainWindow(enteredId).Show();
-                    this.Close();
+                    
                 }
             }
             catch (Exception ex)

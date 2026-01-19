@@ -52,6 +52,7 @@ namespace PL.Courier
             _currentAskerId = askerId;
             _viewedCourierId = courierId;
             LoadData();
+            s_bl.Orders.AddObserver(LoadData);//whatch for changes in orders
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e) => s_bl.Orders.AddObserver(LoadData);
@@ -59,28 +60,36 @@ namespace PL.Courier
 
         private void LoadData()
         {
-            
             if (_historyMutex.CheckAndSetLoadInProgressOrRestartRequired())
                 return;
 
             
-            Dispatcher.BeginInvoke(async () =>
+            var typeFilter = SelectedOrderType;
+            var sortBy = SelectedSortBy;
+
+           
+            Task.Run(async () =>
             {
                 try
                 {
                     
-                    ClosedDeliveryList = await Task.Run(() => s_bl.Orders.GetClosedDeliveriesForCourier(
-                        _currentAskerId, _viewedCourierId, SelectedOrderType, SelectedSortBy));
+                    var result = s_bl.Orders.GetClosedDeliveriesForCourier(
+                        _currentAskerId, _viewedCourierId, typeFilter, sortBy);
+
+                   
+                    Dispatcher.Invoke(() =>
+                    {
+                        ClosedDeliveryList = result;
+                    });
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
-                    
+                    System.Diagnostics.Debug.WriteLine($"Error: {ex.Message}");
                 }
                 finally
                 {
-                    
                     if (await _historyMutex.UnsetLoadInProgressAndCheckRestartRequested())
-                        LoadData();
+                        Dispatcher.Invoke(LoadData);
                 }
             });
         }

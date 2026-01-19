@@ -70,15 +70,7 @@ namespace PL.Courier
             DependencyProperty.Register(nameof(FilterIsActive), typeof(bool?), typeof(CourierListWindow), new PropertyMetadata(null));
 
         // Holds the courier selected in the DataGrid for update/delete actions
-        public CourierInList? SelectedCourier
-        {
-            get => (CourierInList?)GetValue(SelectedCourierProperty);
-            set => SetValue(SelectedCourierProperty, value);
-        }
-
-        public static readonly DependencyProperty SelectedCourierProperty =
-            DependencyProperty.Register(nameof(SelectedCourier), typeof(CourierInList), typeof(CourierListWindow), new PropertyMetadata(null));
-
+        public CourierInList? SelectedCourier { get; set; }
         #endregion
 
         #region Initialization & Observer Logic
@@ -177,24 +169,25 @@ namespace PL.Courier
             new CourierWindow(_adminId).ShowDialog();
         }
 
+        
         private void CourierDataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
-            
-            if (sender is DataGrid grid && grid.SelectedItem is CourierInList courier)
+            var grid = sender as DataGrid;
+            if (grid != null && grid.SelectedItem is CourierInList courier)
             {
                 new CourierWindow(_adminId, courier.Id).ShowDialog();
             }
         }
 
-      
+        
         private void Window_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.LeftButton == MouseButtonState.Pressed)
+            
+            if (e.LeftButton == MouseButtonState.Pressed && e.OriginalSource == sender)
             {
                 DragMove();
             }
         }
-
         private void BtnDeleteCourier_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Button btn && btn.Tag is int courierId)

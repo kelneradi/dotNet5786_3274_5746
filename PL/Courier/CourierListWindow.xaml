@@ -56,12 +56,18 @@
                 </Border>
 
                 <Border Grid.Row="1" Style="{StaticResource GlassCardStyle}" Padding="5">
-                    <DataGrid ItemsSource="{Binding CourierList}" SelectedItem="{Binding SelectedCourier , Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
-                              AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
-                              MouseDoubleClick="CourierDataGrid_MouseDoubleClick" Background="Transparent"
-                              RowBackground="#15FFFFFF" AlternatingRowBackground="#25FFFFFF"
-                              Foreground="White" GridLinesVisibility="None" RowHeight="50">
-
+                    <DataGrid ItemsSource="{Binding CourierList}" 
+          SelectedItem="{Binding SelectedCourier, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+          AutoGenerateColumns="False" 
+          IsReadOnly="True" 
+          CanUserAddRows="False" 
+          MouseDoubleClick="CourierDataGrid_MouseDoubleClick" 
+          Background="Transparent"
+          RowBackground="#15FFFFFF" 
+          AlternatingRowBackground="#25FFFFFF"
+          Foreground="White" 
+          GridLinesVisibility="None" 
+          RowHeight="50">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="🆔 ID" Binding="{Binding Id}" Width="85">
                                 <DataGridTextColumn.ElementStyle>

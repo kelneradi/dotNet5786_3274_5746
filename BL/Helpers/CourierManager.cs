@@ -203,21 +203,38 @@ namespace Helpers
         }
         internal static BO.Courier GetCourier(int id)
         {
-            var c = dal.Courier.Read(id)
-                ?? throw new BO.BLNotFoundException("Courier doesn't exist");
+            DO.Courier? c;
+            
+            lock (AdminManager.BlMutex)
+            {
+                c = dal.Courier.Read(id);
+            }
+
+            if (c == null) throw new BO.BLNotFoundException("Courier doesn't exist");
 
             var courierBO = c.ToBO();
 
+            
+            DO.Delivery? activeDelivery;
+            lock (AdminManager.BlMutex)
+            {
+                activeDelivery = dal.Delivery.ReadAll()
+                    .FirstOrDefault(d => d.CourierId == id && d.EndDelivery == null);
+            }
 
             var activeDelivery = dal.Delivery.ReadAll()
                 .FirstOrDefault(d => d.CourierId == id && d.EndDelivery == null);
 
             if (activeDelivery != null)
             {
-                var orderDO = dal.Order.Read(activeDelivery.OrderId);
+                DO.Order? orderDO;
+                lock (AdminManager.BlMutex)
+                {
+                    orderDO = dal.Order.Read(activeDelivery.OrderId);
+                }
+
                 if (orderDO != null)
                 {
-
                     courierBO.CurrentOrder = OrderManager.ToInProgressBO(activeDelivery, orderDO);
                 }
             }

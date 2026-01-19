@@ -11,6 +11,7 @@
         Background="Transparent"
         Loaded="Window_Loaded"
         Closed="Window_Closed"
+        ResizeMode="CanResizeWithGrip"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
 
     <!-- Outer rounded border for custom window appearance -->
