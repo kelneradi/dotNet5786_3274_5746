@@ -13,6 +13,9 @@ namespace PL.Courier
         static readonly IBl s_bl = Factory.Get();
         private readonly int _managerId;
         private readonly ObserverMutex _courierMutex = new();
+        private Action? _courierObserver;
+        private Action? _clockObserver;
+
 
         #region Dependency Properties
         public BO.Courier? CurrentCourier
@@ -53,13 +56,20 @@ namespace PL.Courier
 
             try
             {
-                if (courierId != 0)
+                if (courierId != 0) 
                 {
-                    
-                    CurrentCourier = s_bl.Couriers.Read(managerId, courierId);
 
-                    s_bl.Couriers.AddObserver(courierId, () => LoadCourierData(courierId));
-                    s_bl.Admin.AddClockObserver(() => LoadCourierData(courierId));
+                    var updated = s_bl.Couriers.Read(_managerId, courierId);
+
+                    CurrentCourier = null;      // 🔴 Force reset
+                    CurrentCourier = updated;   // 🟢 Force UI refresh
+
+                    _courierObserver = () => LoadCourierData(courierId);
+                    _clockObserver = () => LoadCourierData(courierId);
+
+                    s_bl.Couriers.AddObserver(courierId, _courierObserver);
+                    s_bl.Admin.AddClockObserver(_clockObserver);
+
                 }
                 else
                 {
@@ -154,8 +164,11 @@ namespace PL.Courier
         protected override void OnClosed(EventArgs e)
         {
             base.OnClosed(e);
-            if (CurrentCourier != null)
-                s_bl.Couriers.RemoveObserver(CurrentCourier.Id, () => LoadCourierData(CurrentCourier.Id));
+            if (CurrentCourier != null && _courierObserver != null)
+                s_bl.Couriers.RemoveObserver(CurrentCourier.Id, _courierObserver);
+
+            if (_clockObserver != null)
+                s_bl.Admin.RemoveClockObserver(_clockObserver);
         }
     }
 }

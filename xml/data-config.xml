@@ -2,8 +2,8 @@
 <data-config>
   <NextOrderId>1050</NextOrderId>
   <NextCourierId>1000</NextCourierId>
-  <NextDeliveryId>2000</NextDeliveryId>
-  <Clock>19/01/2026 16:05:55</Clock>
+  <NextDeliveryId>2026</NextDeliveryId>
+  <Clock>20/01/2026 00:57:44</Clock>
   <ManagerId>216085746</ManagerId>
   <ManagerPassword>12345</ManagerPassword>
   <CompanyAddress>מתחם שרונה, תל אביב-יפו</CompanyAddress>

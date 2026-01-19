@@ -15,6 +15,7 @@ public partial class CourierMainWindow : Window
     private readonly int _courierId;
     private readonly Helpers.ObserverMutex _courierMutex = new();
 
+
     #region Dependency Properties
     public BO.Courier CurrentCourier
     {
