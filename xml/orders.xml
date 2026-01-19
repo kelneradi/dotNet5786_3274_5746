@@ -3,701 +3,701 @@
   <Order>
     <Id>1000</Id>
     <Type>Drinks</Type>
-    <Description>קפה הפוך גדול</Description>
-    <Address>עמק דותן 32, מודיעין</Address>
-    <Latitude>31.89568</Latitude>
-    <Longitude>35.00464</Longitude>
+    <Description>מיץ תפוזים סחוט</Description>
+    <Address>סוקולוב 51, הרצליה</Address>
+    <Latitude>32.16469</Latitude>
+    <Longitude>34.84395</Longitude>
     <CustomerName>אורי לנדאו</CustomerName>
     <CustomerPhone>0523412785</CustomerPhone>
-    <Volume>0.086</Volume>
-    <Weight>0.74</Weight>
+    <Volume>0.07</Volume>
+    <Weight>0.75</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2026-01-14T07:29:52</CreatedAt>
+    <CreatedAt>2025-10-22T10:50:11</CreatedAt>
   </Order>
   <Order>
     <Id>1001</Id>
     <Type>Sandwiches</Type>
-    <Description>כריך חביתת ירק</Description>
-    <Address>ארלוזורוב 80, תל אביב</Address>
-    <Latitude>32.08698</Latitude>
-    <Longitude>34.78127</Longitude>
+    <Description>כריך גבינת עיזים ופלפלים קלויים</Description>
+    <Address>שדרות הציונות 20, חיפה</Address>
+    <Latitude>32.81224</Latitude>
+    <Longitude>34.99063</Longitude>
     <CustomerName>נועה הרשקוביץ</CustomerName>
     <CustomerPhone>0542189034</CustomerPhone>
-    <Volume>0.096</Volume>
-    <Weight>0.77</Weight>
+    <Volume>0.108</Volume>
+    <Weight>0.92</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-12-05T07:07:52</CreatedAt>
+    <CreatedAt>2025-11-19T15:48:11</CreatedAt>
   </Order>
   <Order>
     <Id>1002</Id>
     <Type>Desserts</Type>
-    <Description>פנקוטה עם רוטב פירות יער</Description>
-    <Address>חיים עוזר 10, פתח תקווה</Address>
-    <Latitude>32.09062</Latitude>
-    <Longitude>34.88668</Longitude>
+    <Description>מוס שוקולד עשיר</Description>
+    <Address>שדרות הציונות 20, חיפה</Address>
+    <Latitude>32.81224</Latitude>
+    <Longitude>34.99063</Longitude>
     <CustomerName>דניאל גבע</CustomerName>
     <CustomerPhone>0509782316</CustomerPhone>
-    <Volume>0.214</Volume>
-    <Weight>0.94</Weight>
+    <Volume>0.237</Volume>
+    <Weight>1.44</Weight>
     <IsHot>true</IsHot>
-    <CreatedAt>2025-10-28T08:03:52</CreatedAt>
+    <CreatedAt>2025-11-16T22:27:11</CreatedAt>
   </Order>
   <Order>
     <Id>1003</Id>
     <Type>Salads</Type>
     <Description>סלט פומודורו וגבינת מוצרלה</Description>
-    <Address>דוד שמעוני 10, רחובות</Address>
-    <Latitude>31.89343</Latitude>
-    <Longitude>34.81176</Longitude>
+    <Address>יוסף לישנסקי 9, ראשון לציון</Address>
+    <Latitude>31.98274</Latitude>
+    <Longitude>34.77096</Longitude>
     <CustomerName>שירה צור</CustomerName>
     <CustomerPhone>0536749081</CustomerPhone>
-    <Volume>0.181</Volume>
-    <Weight>1.31</Weight>
+    <Volume>0.231</Volume>
+    <Weight>1.25</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-12-07T10:45:52</CreatedAt>
+    <CreatedAt>2025-11-17T09:28:11</CreatedAt>
   </Order>
   <Order>
     <Id>1004</Id>
     <Type>Pastries</Type>
     <Description>מאפה גבינה מלוח</Description>
-    <Address>שדרות שז"ר 1, באר שבע</Address>
-    <Latitude>31.25219</Latitude>
-    <Longitude>34.79146</Longitude>
+    <Address>ארלוזורוב 2, רעננה</Address>
+    <Latitude>32.18474</Latitude>
+    <Longitude>34.86935</Longitude>
     <CustomerName>רועי דביר</CustomerName>
     <CustomerPhone>0527164859</CustomerPhone>
-    <Volume>0.181</Volume>
-    <Weight>0.88</Weight>
+    <Volume>0.158</Volume>
+    <Weight>0.68</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-11-17T04:44:52</CreatedAt>
+    <CreatedAt>2025-12-20T10:06:11</CreatedAt>
   </Order>
   <Order>
     <Id>1005</Id>
-    <Type>Drinks</Type>
-    <Description>תערובת צמחים מרעננת</Description>
-    <Address>ארלוזורוב 2, רעננה</Address>
-    <Latitude>32.18474</Latitude>
-    <Longitude>34.86935</Longitude>
-    <CustomerName>אביגיל קליין</CustomerName>
-    <CustomerPhone>0546723102</CustomerPhone>
-    <Volume>0.095</Volume>
-    <Weight>0.31</Weight>
-    <IsHot>false</IsHot>
-    <CreatedAt>2025-12-25T13:39:52</CreatedAt>
-  </Order>
-  <Order>
-    <Id>1006</Id>
-    <Type>Sandwiches</Type>
-    <Description>כריך גבינת עיזים ופלפלים קלויים</Description>
-    <Address>עולי הגרדום 5, אשדוד</Address>
-    <Latitude>31.80183</Latitude>
-    <Longitude>34.65039</Longitude>
-    <CustomerName>אדם הלוי</CustomerName>
-    <CustomerPhone>0503498275</CustomerPhone>
-    <Volume>0.1</Volume>
-    <Weight>0.73</Weight>
-    <IsHot>false</IsHot>
-    <CreatedAt>2026-01-08T23:32:52</CreatedAt>
-  </Order>
-  <Order>
-    <Id>1007</Id>
-    <Type>Desserts</Type>
-    <Description>פנקוטה עם רוטב פירות יער</Description>
-    <Address>שטמפפר 30, פתח תקווה</Address>
-    <Latitude>32.08869</Latitude>
-    <Longitude>34.88524</Longitude>
-    <CustomerName>מיכל ביטון</CustomerName>
-    <CustomerPhone>0524576390</CustomerPhone>
-    <Volume>0.234</Volume>
-    <Weight>1.56</Weight>
-    <IsHot>true</IsHot>
-    <CreatedAt>2025-10-25T09:49:52</CreatedAt>
-  </Order>
-  <Order>
-    <Id>1008</Id>
-    <Type>Salads</Type>
-    <Description>סלט פומודורו וגבינת מוצרלה</Description>
-    <Address>ז׳בוטינסקי 16, ראשון לציון</Address>
-    <Latitude>31.96952</Latitude>
-    <Longitude>34.78978</Longitude>
-    <CustomerName>עומר סולומון</CustomerName>
-    <CustomerPhone>0549872135</CustomerPhone>
-    <Volume>0.229</Volume>
-    <Weight>0.93</Weight>
-    <IsHot>false</IsHot>
-    <CreatedAt>2026-01-17T23:52:52</CreatedAt>
-  </Order>
-  <Order>
-    <Id>1009</Id>
-    <Type>Pastries</Type>
-    <Description>עוגת שמרים קינמון</Description>
-    <Address>הרצל 60, חיפה</Address>
-    <Latitude>32.80782</Latitude>
-    <Longitude>34.99626</Longitude>
-    <CustomerName>טליה ארזי</CustomerName>
-    <CustomerPhone>0507219836</CustomerPhone>
-    <Volume>0.186</Volume>
-    <Weight>0.77</Weight>
-    <IsHot>false</IsHot>
-    <CreatedAt>2025-12-16T06:12:52</CreatedAt>
-  </Order>
-  <Order>
-    <Id>1010</Id>
-    <Type>Drinks</Type>
-    <Description>מיץ תפוזים סחוט</Description>
-    <Address>אחד העם 10, נתניה</Address>
-    <Latitude>32.33258</Latitude>
-    <Longitude>34.85752</Longitude>
-    <CustomerName>איתן בלום</CustomerName>
-    <CustomerPhone>0536149278</CustomerPhone>
-    <Volume>0.083</Volume>
-    <Weight>0.52</Weight>
-    <IsHot>false</IsHot>
-    <CreatedAt>2025-10-24T17:04:52</CreatedAt>
-  </Order>
-  <Order>
-    <Id>1011</Id>
-    <Type>Sandwiches</Type>
-    <Description>כריך טונה קלאסי</Description>
-    <Address>ארלוזורוב 2, רעננה</Address>
-    <Latitude>32.18474</Latitude>
-    <Longitude>34.86935</Longitude>
-    <CustomerName>יעל דהן</CustomerName>
-    <CustomerPhone>0526789345</CustomerPhone>
-    <Volume>0.132</Volume>
-    <Weight>1.13</Weight>
-    <IsHot>false</IsHot>
-    <CreatedAt>2025-10-22T09:44:52</CreatedAt>
-  </Order>
-  <Order>
-    <Id>1012</Id>
-    <Type>Desserts</Type>
-    <Description>מוס שוקולד עשיר</Description>
-    <Address>ממילא 8, ירושלים</Address>
-    <Latitude>31.77688</Latitude>
-    <Longitude>35.22098</Longitude>
-    <CustomerName>אלעד חן</CustomerName>
-    <CustomerPhone>0509127839</CustomerPhone>
-    <Volume>0.295</Volume>
-    <Weight>1.54</Weight>
-    <IsHot>true</IsHot>
-    <CreatedAt>2026-01-08T07:21:52</CreatedAt>
-  </Order>
-  <Order>
-    <Id>1013</Id>
-    <Type>Salads</Type>
-    <Description>סלט קיסר</Description>
-    <Address>דרך מנחם בגין 132, תל אביב</Address>
-    <Latitude>32.0715</Latitude>
-    <Longitude>34.7924</Longitude>
-    <CustomerName>שני שגב</CustomerName>
-    <CustomerPhone>0545623187</CustomerPhone>
-    <Volume>0.219</Volume>
-    <Weight>0.94</Weight>
-    <IsHot>false</IsHot>
-    <CreatedAt>2026-01-17T18:18:52</CreatedAt>
-  </Order>
-  <Order>
-    <Id>1014</Id>
-    <Type>Pastries</Type>
-    <Description>עוגת שמרים קינמון</Description>
-    <Address>שדרות יצחק רבין 24, מודיעין</Address>
-    <Latitude>31.89973</Latitude>
-    <Longitude>35.01095</Longitude>
-    <CustomerName>תומר אוחנה</CustomerName>
-    <CustomerPhone>0528719304</CustomerPhone>
-    <Volume>0.155</Volume>
-    <Weight>0.83</Weight>
-    <IsHot>false</IsHot>
-    <CreatedAt>2025-10-31T22:47:52</CreatedAt>
-  </Order>
-  <Order>
-    <Id>1015</Id>
-    <Type>Drinks</Type>
-    <Description>תערובת צמחים מרעננת</Description>
-    <Address>הרצל 19, רמלה</Address>
-    <Latitude>31.92952</Latitude>
-    <Longitude>34.86896</Longitude>
-    <CustomerName>רוני שפירא</CustomerName>
-    <CustomerPhone>0502134971</CustomerPhone>
-    <Volume>0.071</Volume>
-    <Weight>0.8</Weight>
-    <IsHot>false</IsHot>
-    <CreatedAt>2025-11-24T05:14:52</CreatedAt>
-  </Order>
-  <Order>
-    <Id>1016</Id>
-    <Type>Sandwiches</Type>
-    <Description>כריך חביתת ירק</Description>
-    <Address>סוקולוב 82, רמת השרון</Address>
-    <Latitude>32.14164</Latitude>
-    <Longitude>34.84114</Longitude>
-    <CustomerName>דוד ברגר</CustomerName>
-    <CustomerPhone>0537842916</CustomerPhone>
-    <Volume>0.131</Volume>
-    <Weight>0.65</Weight>
-    <IsHot>false</IsHot>
-    <CreatedAt>2025-12-06T17:14:52</CreatedAt>
-  </Order>
-  <Order>
-    <Id>1017</Id>
-    <Type>Desserts</Type>
-    <Description>פנקוטה עם רוטב פירות יער</Description>
-    <Address>בלפור 45, בת ים</Address>
-    <Latitude>32.01586</Latitude>
-    <Longitude>34.75056</Longitude>
-    <CustomerName>הילה רוזן</CustomerName>
-    <CustomerPhone>0529631740</CustomerPhone>
-    <Volume>0.246</Volume>
-    <Weight>1.57</Weight>
-    <IsHot>true</IsHot>
-    <CreatedAt>2026-01-04T02:36:52</CreatedAt>
-  </Order>
-  <Order>
-    <Id>1018</Id>
-    <Type>Salads</Type>
-    <Description>סלט קיסר</Description>
-    <Address>לב העיר 2, מודיעין</Address>
-    <Latitude>31.90098</Latitude>
-    <Longitude>35.00613</Longitude>
-    <CustomerName>ליאור כהנוב</CustomerName>
-    <CustomerPhone>0541092384</CustomerPhone>
-    <Volume>0.231</Volume>
-    <Weight>1.38</Weight>
-    <IsHot>false</IsHot>
-    <CreatedAt>2025-11-30T23:58:52</CreatedAt>
-  </Order>
-  <Order>
-    <Id>1019</Id>
-    <Type>Pastries</Type>
-    <Description>עוגת שמרים קינמון</Description>
-    <Address>ויצמן 207, כפר סבא</Address>
-    <Latitude>32.17664</Latitude>
-    <Longitude>34.90682</Longitude>
-    <CustomerName>אורן דניאל</CustomerName>
-    <CustomerPhone>0507846239</CustomerPhone>
-    <Volume>0.154</Volume>
-    <Weight>0.67</Weight>
-    <IsHot>false</IsHot>
-    <CreatedAt>2025-10-22T20:54:52</CreatedAt>
-  </Order>
-  <Order>
-    <Id>1020</Id>
     <Type>Drinks</Type>
     <Description>קפה הפוך גדול</Description>
     <Address>שלומציון המלכה 1, ירושלים</Address>
     <Latitude>31.78098</Latitude>
     <Longitude>35.22024</Longitude>
+    <CustomerName>אביגיל קליין</CustomerName>
+    <CustomerPhone>0546723102</CustomerPhone>
+    <Volume>0.054</Volume>
+    <Weight>0.48</Weight>
+    <IsHot>false</IsHot>
+    <CreatedAt>2025-12-23T10:07:11</CreatedAt>
+  </Order>
+  <Order>
+    <Id>1006</Id>
+    <Type>Sandwiches</Type>
+    <Description>כריך טונה קלאסי</Description>
+    <Address>ארלוזורוב 80, תל אביב</Address>
+    <Latitude>32.08698</Latitude>
+    <Longitude>34.78127</Longitude>
+    <CustomerName>אדם הלוי</CustomerName>
+    <CustomerPhone>0503498275</CustomerPhone>
+    <Volume>0.115</Volume>
+    <Weight>0.83</Weight>
+    <IsHot>false</IsHot>
+    <CreatedAt>2025-11-01T03:15:11</CreatedAt>
+  </Order>
+  <Order>
+    <Id>1007</Id>
+    <Type>Desserts</Type>
+    <Description>פנקוטה עם רוטב פירות יער</Description>
+    <Address>אחוזה 142, רעננה</Address>
+    <Latitude>32.1842</Latitude>
+    <Longitude>34.8749</Longitude>
+    <CustomerName>מיכל ביטון</CustomerName>
+    <CustomerPhone>0524576390</CustomerPhone>
+    <Volume>0.2</Volume>
+    <Weight>1.33</Weight>
+    <IsHot>true</IsHot>
+    <CreatedAt>2025-12-29T10:20:11</CreatedAt>
+  </Order>
+  <Order>
+    <Id>1008</Id>
+    <Type>Salads</Type>
+    <Description>סלט קיסר</Description>
+    <Address>ביאליק 76, רמת גן</Address>
+    <Latitude>32.08252</Latitude>
+    <Longitude>34.81428</Longitude>
+    <CustomerName>עומר סולומון</CustomerName>
+    <CustomerPhone>0549872135</CustomerPhone>
+    <Volume>0.192</Volume>
+    <Weight>1.22</Weight>
+    <IsHot>false</IsHot>
+    <CreatedAt>2025-11-05T12:19:11</CreatedAt>
+  </Order>
+  <Order>
+    <Id>1009</Id>
+    <Type>Pastries</Type>
+    <Description>עוגת שמרים קינמון</Description>
+    <Address>הטייסים 60, חולון</Address>
+    <Latitude>32.01071</Latitude>
+    <Longitude>34.77989</Longitude>
+    <CustomerName>טליה ארזי</CustomerName>
+    <CustomerPhone>0507219836</CustomerPhone>
+    <Volume>0.132</Volume>
+    <Weight>0.89</Weight>
+    <IsHot>false</IsHot>
+    <CreatedAt>2025-12-05T04:41:11</CreatedAt>
+  </Order>
+  <Order>
+    <Id>1010</Id>
+    <Type>Drinks</Type>
+    <Description>קפה הפוך גדול</Description>
+    <Address>העצמאות 45, חיפה</Address>
+    <Latitude>32.81943</Latitude>
+    <Longitude>34.99834</Longitude>
+    <CustomerName>איתן בלום</CustomerName>
+    <CustomerPhone>0536149278</CustomerPhone>
+    <Volume>0.095</Volume>
+    <Weight>0.62</Weight>
+    <IsHot>false</IsHot>
+    <CreatedAt>2025-11-25T14:54:11</CreatedAt>
+  </Order>
+  <Order>
+    <Id>1011</Id>
+    <Type>Sandwiches</Type>
+    <Description>כריך טונה קלאסי</Description>
+    <Address>דיזנגוף 100, תל אביב</Address>
+    <Latitude>32.080375</Latitude>
+    <Longitude>34.774995</Longitude>
+    <CustomerName>יעל דהן</CustomerName>
+    <CustomerPhone>0526789345</CustomerPhone>
+    <Volume>0.099</Volume>
+    <Weight>0.66</Weight>
+    <IsHot>false</IsHot>
+    <CreatedAt>2026-01-14T05:05:11</CreatedAt>
+  </Order>
+  <Order>
+    <Id>1012</Id>
+    <Type>Desserts</Type>
+    <Description>מוס שוקולד עשיר</Description>
+    <Address>שדרות הנשיא 127, חיפה</Address>
+    <Latitude>32.8113</Latitude>
+    <Longitude>34.9862</Longitude>
+    <CustomerName>אלעד חן</CustomerName>
+    <CustomerPhone>0509127839</CustomerPhone>
+    <Volume>0.283</Volume>
+    <Weight>1</Weight>
+    <IsHot>true</IsHot>
+    <CreatedAt>2025-10-28T20:53:11</CreatedAt>
+  </Order>
+  <Order>
+    <Id>1013</Id>
+    <Type>Salads</Type>
+    <Description>סלט קפרזה</Description>
+    <Address>בן גוריון 40, באר שבע</Address>
+    <Latitude>31.26225</Latitude>
+    <Longitude>34.8011</Longitude>
+    <CustomerName>שני שגב</CustomerName>
+    <CustomerPhone>0545623187</CustomerPhone>
+    <Volume>0.268</Volume>
+    <Weight>0.83</Weight>
+    <IsHot>false</IsHot>
+    <CreatedAt>2025-11-07T11:36:11</CreatedAt>
+  </Order>
+  <Order>
+    <Id>1014</Id>
+    <Type>Pastries</Type>
+    <Description>קרואסון חמאה</Description>
+    <Address>ויצמן 50, רחובות</Address>
+    <Latitude>31.89682</Latitude>
+    <Longitude>34.81065</Longitude>
+    <CustomerName>תומר אוחנה</CustomerName>
+    <CustomerPhone>0528719304</CustomerPhone>
+    <Volume>0.165</Volume>
+    <Weight>0.67</Weight>
+    <IsHot>false</IsHot>
+    <CreatedAt>2025-12-05T06:03:11</CreatedAt>
+  </Order>
+  <Order>
+    <Id>1015</Id>
+    <Type>Drinks</Type>
+    <Description>תערובת צמחים מרעננת</Description>
+    <Address>שדרות בן גוריון 45, חיפה</Address>
+    <Latitude>32.82281</Latitude>
+    <Longitude>34.98998</Longitude>
+    <CustomerName>רוני שפירא</CustomerName>
+    <CustomerPhone>0502134971</CustomerPhone>
+    <Volume>0.09</Volume>
+    <Weight>0.58</Weight>
+    <IsHot>false</IsHot>
+    <CreatedAt>2025-11-24T20:01:11</CreatedAt>
+  </Order>
+  <Order>
+    <Id>1016</Id>
+    <Type>Sandwiches</Type>
+    <Description>כריך טונה קלאסי</Description>
+    <Address>כצנלסון 38, גבעתיים</Address>
+    <Latitude>32.06993</Latitude>
+    <Longitude>34.81282</Longitude>
+    <CustomerName>דוד ברגר</CustomerName>
+    <CustomerPhone>0537842916</CustomerPhone>
+    <Volume>0.117</Volume>
+    <Weight>1.17</Weight>
+    <IsHot>false</IsHot>
+    <CreatedAt>2025-12-20T17:04:11</CreatedAt>
+  </Order>
+  <Order>
+    <Id>1017</Id>
+    <Type>Desserts</Type>
+    <Description>מוס שוקולד עשיר</Description>
+    <Address>שדרות בן גוריון 45, חיפה</Address>
+    <Latitude>32.82281</Latitude>
+    <Longitude>34.98998</Longitude>
+    <CustomerName>הילה רוזן</CustomerName>
+    <CustomerPhone>0529631740</CustomerPhone>
+    <Volume>0.251</Volume>
+    <Weight>1.58</Weight>
+    <IsHot>true</IsHot>
+    <CreatedAt>2025-11-18T18:06:11</CreatedAt>
+  </Order>
+  <Order>
+    <Id>1018</Id>
+    <Type>Salads</Type>
+    <Description>סלט בורגול ועדשים</Description>
+    <Address>הלני המלכה 5, ירושלים</Address>
+    <Latitude>31.78002</Latitude>
+    <Longitude>35.22347</Longitude>
+    <CustomerName>ליאור כהנוב</CustomerName>
+    <CustomerPhone>0541092384</CustomerPhone>
+    <Volume>0.269</Volume>
+    <Weight>0.85</Weight>
+    <IsHot>false</IsHot>
+    <CreatedAt>2025-12-18T17:57:11</CreatedAt>
+  </Order>
+  <Order>
+    <Id>1019</Id>
+    <Type>Pastries</Type>
+    <Description>עוגת שמרים קינמון</Description>
+    <Address>סוקולוב 82, רמת השרון</Address>
+    <Latitude>32.14164</Latitude>
+    <Longitude>34.84114</Longitude>
+    <CustomerName>אורן דניאל</CustomerName>
+    <CustomerPhone>0507846239</CustomerPhone>
+    <Volume>0.165</Volume>
+    <Weight>0.68</Weight>
+    <IsHot>false</IsHot>
+    <CreatedAt>2025-10-31T20:34:11</CreatedAt>
+  </Order>
+  <Order>
+    <Id>1020</Id>
+    <Type>Drinks</Type>
+    <Description>מיץ תפוזים סחוט</Description>
+    <Address>ז׳בוטינסקי 16, ראשון לציון</Address>
+    <Latitude>31.96952</Latitude>
+    <Longitude>34.78978</Longitude>
     <CustomerName>מאיה נבון</CustomerName>
     <CustomerPhone>0526749301</CustomerPhone>
-    <Volume>0.056</Volume>
-    <Weight>0.37</Weight>
+    <Volume>0.083</Volume>
+    <Weight>0.74</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-12-11T18:45:52</CreatedAt>
+    <CreatedAt>2025-12-03T23:26:11</CreatedAt>
   </Order>
   <Order>
     <Id>1021</Id>
     <Type>Sandwiches</Type>
-    <Description>כריך גבינת עיזים ופלפלים קלויים</Description>
-    <Address>לב העיר 2, מודיעין</Address>
-    <Latitude>31.90098</Latitude>
-    <Longitude>35.00613</Longitude>
+    <Description>כריך טונה קלאסי</Description>
+    <Address>רוטשילד 1, תל אביב</Address>
+    <Latitude>32.062405</Latitude>
+    <Longitude>34.770938</Longitude>
     <CustomerName>עידו מזרחי</CustomerName>
     <CustomerPhone>0532187945</CustomerPhone>
-    <Volume>0.089</Volume>
-    <Weight>0.75</Weight>
+    <Volume>0.136</Volume>
+    <Weight>0.89</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-10-23T07:17:52</CreatedAt>
+    <CreatedAt>2025-11-04T23:32:11</CreatedAt>
   </Order>
   <Order>
     <Id>1022</Id>
     <Type>Desserts</Type>
     <Description>מוס שוקולד עשיר</Description>
-    <Address>רופין 1, קריית אונו</Address>
-    <Latitude>32.06352</Latitude>
-    <Longitude>34.85656</Longitude>
+    <Address>הרצל 42, נתניה</Address>
+    <Latitude>32.33204</Latitude>
+    <Longitude>34.85601</Longitude>
     <CustomerName>שחר פרלמן</CustomerName>
     <CustomerPhone>0543219768</CustomerPhone>
-    <Volume>0.245</Volume>
-    <Weight>1.47</Weight>
+    <Volume>0.263</Volume>
+    <Weight>1.6</Weight>
     <IsHot>true</IsHot>
-    <CreatedAt>2025-10-22T22:47:52</CreatedAt>
+    <CreatedAt>2025-12-21T14:54:11</CreatedAt>
   </Order>
   <Order>
     <Id>1023</Id>
     <Type>Salads</Type>
-    <Description>סלט קפרזה</Description>
-    <Address>שדרות הנשיא 127, חיפה</Address>
-    <Latitude>32.8113</Latitude>
-    <Longitude>34.9862</Longitude>
+    <Description>סלט בורגול ועדשים</Description>
+    <Address>ממילא 8, ירושלים</Address>
+    <Latitude>31.77688</Latitude>
+    <Longitude>35.22098</Longitude>
     <CustomerName>קרן גולני</CustomerName>
     <CustomerPhone>0508963475</CustomerPhone>
-    <Volume>0.297</Volume>
-    <Weight>0.98</Weight>
+    <Volume>0.241</Volume>
+    <Weight>1.24</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-12-10T21:33:52</CreatedAt>
+    <CreatedAt>2025-12-08T12:48:11</CreatedAt>
   </Order>
   <Order>
     <Id>1024</Id>
     <Type>Pastries</Type>
-    <Description>מאפה גבינה מלוח</Description>
-    <Address>ממילא 8, ירושלים</Address>
-    <Latitude>31.77688</Latitude>
-    <Longitude>35.22098</Longitude>
+    <Description>קרואסון חמאה</Description>
+    <Address>הרצל 19, רמלה</Address>
+    <Latitude>31.92952</Latitude>
+    <Longitude>34.86896</Longitude>
     <CustomerName>עומר ויינשטיין</CustomerName>
     <CustomerPhone>0524512839</CustomerPhone>
-    <Volume>0.187</Volume>
-    <Weight>1.13</Weight>
+    <Volume>0.169</Volume>
+    <Weight>1</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2026-01-13T09:25:52</CreatedAt>
+    <CreatedAt>2025-12-09T08:13:11</CreatedAt>
   </Order>
   <Order>
     <Id>1025</Id>
     <Type>Drinks</Type>
-    <Description>מיץ תפוזים סחוט</Description>
-    <Address>העצמאות 45, חיפה</Address>
-    <Latitude>32.81943</Latitude>
-    <Longitude>34.99834</Longitude>
+    <Description>תערובת צמחים מרעננת</Description>
+    <Address>שדרות יצחק רבין 24, מודיעין</Address>
+    <Latitude>31.89973</Latitude>
+    <Longitude>35.01095</Longitude>
     <CustomerName>לירון עמרם</CustomerName>
     <CustomerPhone>0536871902</CustomerPhone>
-    <Volume>0.1</Volume>
-    <Weight>0.4</Weight>
+    <Volume>0.068</Volume>
+    <Weight>0.63</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-11-22T05:54:52</CreatedAt>
+    <CreatedAt>2025-10-28T18:13:11</CreatedAt>
   </Order>
   <Order>
     <Id>1026</Id>
     <Type>Sandwiches</Type>
-    <Description>כריך טונה קלאסי</Description>
-    <Address>שדרות הנשיא 127, חיפה</Address>
-    <Latitude>32.8113</Latitude>
-    <Longitude>34.9862</Longitude>
+    <Description>כריך חביתת ירק</Description>
+    <Address>שדרות ירושלים 58, תל אביב</Address>
+    <Latitude>32.0543</Latitude>
+    <Longitude>34.7605</Longitude>
     <CustomerName>שירי וולף</CustomerName>
     <CustomerPhone>0545678934</CustomerPhone>
-    <Volume>0.144</Volume>
-    <Weight>0.75</Weight>
+    <Volume>0.102</Volume>
+    <Weight>1.19</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2026-01-12T11:32:52</CreatedAt>
+    <CreatedAt>2026-01-14T07:12:11</CreatedAt>
   </Order>
   <Order>
     <Id>1027</Id>
     <Type>Desserts</Type>
     <Description>מוס שוקולד עשיר</Description>
-    <Address>עמק דותן 32, מודיעין</Address>
-    <Latitude>31.89568</Latitude>
-    <Longitude>35.00464</Longitude>
+    <Address>שטמפפר 30, פתח תקווה</Address>
+    <Latitude>32.08869</Latitude>
+    <Longitude>34.88524</Longitude>
     <CustomerName>אבשלום רותם</CustomerName>
     <CustomerPhone>0502394718</CustomerPhone>
-    <Volume>0.258</Volume>
-    <Weight>1.21</Weight>
+    <Volume>0.32</Volume>
+    <Weight>1.01</Weight>
     <IsHot>true</IsHot>
-    <CreatedAt>2025-11-29T20:05:52</CreatedAt>
+    <CreatedAt>2025-10-29T00:15:11</CreatedAt>
   </Order>
   <Order>
     <Id>1028</Id>
     <Type>Salads</Type>
-    <Description>סלט קיסר</Description>
-    <Address>הרצל 10, אילת</Address>
-    <Latitude>29.55573</Latitude>
-    <Longitude>34.95038</Longitude>
+    <Description>סלט פומודורו וגבינת מוצרלה</Description>
+    <Address>לב העיר 2, מודיעין</Address>
+    <Latitude>31.90098</Latitude>
+    <Longitude>35.00613</Longitude>
     <CustomerName>רותם ויזל</CustomerName>
     <CustomerPhone>0529348167</CustomerPhone>
-    <Volume>0.222</Volume>
-    <Weight>0.88</Weight>
+    <Volume>0.298</Volume>
+    <Weight>0.86</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-10-31T08:58:52</CreatedAt>
+    <CreatedAt>2025-12-27T13:30:11</CreatedAt>
   </Order>
   <Order>
     <Id>1029</Id>
     <Type>Pastries</Type>
     <Description>מאפה גבינה מלוח</Description>
-    <Address>הרצל 42, נתניה</Address>
-    <Latitude>32.33204</Latitude>
-    <Longitude>34.85601</Longitude>
+    <Address>הנשיא וייצמן 2, לוד</Address>
+    <Latitude>31.95198</Latitude>
+    <Longitude>34.89598</Longitude>
     <CustomerName>יואב אשכנזי</CustomerName>
     <CustomerPhone>0531789642</CustomerPhone>
-    <Volume>0.198</Volume>
-    <Weight>1</Weight>
+    <Volume>0.129</Volume>
+    <Weight>0.78</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-11-13T07:41:52</CreatedAt>
+    <CreatedAt>2025-11-09T08:22:11</CreatedAt>
   </Order>
   <Order>
     <Id>1030</Id>
     <Type>Drinks</Type>
     <Description>תערובת צמחים מרעננת</Description>
-    <Address>שדרות שז"ר 1, באר שבע</Address>
-    <Latitude>31.25219</Latitude>
-    <Longitude>34.79146</Longitude>
+    <Address>עמק דותן 32, מודיעין</Address>
+    <Latitude>31.89568</Latitude>
+    <Longitude>35.00464</Longitude>
     <CustomerName>אורית פישר</CustomerName>
     <CustomerPhone>0543492870</CustomerPhone>
-    <Volume>0.1</Volume>
-    <Weight>0.75</Weight>
+    <Volume>0.067</Volume>
+    <Weight>0.59</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2026-01-07T23:53:52</CreatedAt>
+    <CreatedAt>2025-10-26T20:51:11</CreatedAt>
   </Order>
   <Order>
     <Id>1031</Id>
     <Type>Sandwiches</Type>
-    <Description>כריך גבינת עיזים ופלפלים קלויים</Description>
-    <Address>שדרות משה דיין 32, ראשון לציון</Address>
-    <Latitude>31.9768</Latitude>
-    <Longitude>34.7813</Longitude>
+    <Description>כריך חביתת ירק</Description>
+    <Address>שדרות יצחק רבין 24, מודיעין</Address>
+    <Latitude>31.89973</Latitude>
+    <Longitude>35.01095</Longitude>
     <CustomerName>דניאל אזריה</CustomerName>
     <CustomerPhone>0509182374</CustomerPhone>
-    <Volume>0.12</Volume>
-    <Weight>0.77</Weight>
+    <Volume>0.089</Volume>
+    <Weight>0.93</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-10-28T11:10:52</CreatedAt>
+    <CreatedAt>2026-01-03T05:44:11</CreatedAt>
   </Order>
   <Order>
     <Id>1032</Id>
     <Type>Desserts</Type>
     <Description>פנקוטה עם רוטב פירות יער</Description>
-    <Address>הרצל 42, נתניה</Address>
-    <Latitude>32.33204</Latitude>
-    <Longitude>34.85601</Longitude>
+    <Address>רופין 1, קריית אונו</Address>
+    <Latitude>32.06352</Latitude>
+    <Longitude>34.85656</Longitude>
     <CustomerName>נעה ברעם</CustomerName>
     <CustomerPhone>0527845698</CustomerPhone>
-    <Volume>0.312</Volume>
-    <Weight>1.38</Weight>
+    <Volume>0.278</Volume>
+    <Weight>1.1</Weight>
     <IsHot>true</IsHot>
-    <CreatedAt>2025-12-03T20:54:52</CreatedAt>
+    <CreatedAt>2025-12-03T06:59:11</CreatedAt>
   </Order>
   <Order>
     <Id>1033</Id>
     <Type>Salads</Type>
-    <Description>סלט קפרזה</Description>
-    <Address>עמק דותן 32, מודיעין</Address>
-    <Latitude>31.89568</Latitude>
-    <Longitude>35.00464</Longitude>
+    <Description>סלט פומודורו וגבינת מוצרלה</Description>
+    <Address>ז׳בוטינסקי 7, בת ים</Address>
+    <Latitude>32.01854</Latitude>
+    <Longitude>34.74848</Longitude>
     <CustomerName>תמר עטר</CustomerName>
     <CustomerPhone>0532891472</CustomerPhone>
-    <Volume>0.281</Volume>
-    <Weight>0.99</Weight>
+    <Volume>0.236</Volume>
+    <Weight>1.31</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-12-13T01:49:52</CreatedAt>
+    <CreatedAt>2026-01-01T00:24:11</CreatedAt>
   </Order>
   <Order>
     <Id>1034</Id>
     <Type>Pastries</Type>
-    <Description>קרואסון חמאה</Description>
-    <Address>שטמפפר 30, פתח תקווה</Address>
-    <Latitude>32.08869</Latitude>
-    <Longitude>34.88524</Longitude>
+    <Description>עוגת שמרים קינמון</Description>
+    <Address>רופין 1, קריית אונו</Address>
+    <Latitude>32.06352</Latitude>
+    <Longitude>34.85656</Longitude>
     <CustomerName>יהודה אליאס</CustomerName>
     <CustomerPhone>0546217984</CustomerPhone>
-    <Volume>0.16</Volume>
-    <Weight>0.68</Weight>
+    <Volume>0.17</Volume>
+    <Weight>0.55</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-11-14T22:38:52</CreatedAt>
+    <CreatedAt>2025-10-28T15:15:11</CreatedAt>
   </Order>
   <Order>
     <Id>1035</Id>
     <Type>Drinks</Type>
-    <Description>קפה הפוך גדול</Description>
-    <Address>ז׳בוטינסקי 16, ראשון לציון</Address>
-    <Latitude>31.96952</Latitude>
-    <Longitude>34.78978</Longitude>
+    <Description>מיץ תפוזים סחוט</Description>
+    <Address>שלומציון המלכה 1, ירושלים</Address>
+    <Latitude>31.78098</Latitude>
+    <Longitude>35.22024</Longitude>
     <CustomerName>אביגיל רגב</CustomerName>
     <CustomerPhone>0507812463</CustomerPhone>
-    <Volume>0.07</Volume>
-    <Weight>0.37</Weight>
+    <Volume>0.066</Volume>
+    <Weight>0.61</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-12-10T23:47:52</CreatedAt>
+    <CreatedAt>2025-10-25T14:40:11</CreatedAt>
   </Order>
   <Order>
     <Id>1036</Id>
     <Type>Sandwiches</Type>
-    <Description>כריך חביתת ירק</Description>
-    <Address>העלייה השנייה 1, פתח תקווה</Address>
-    <Latitude>32.0849</Latitude>
-    <Longitude>34.8879</Longitude>
+    <Description>כריך גבינת עיזים ופלפלים קלויים</Description>
+    <Address>דוד שמעוני 10, רחובות</Address>
+    <Latitude>31.89343</Latitude>
+    <Longitude>34.81176</Longitude>
     <CustomerName>ניצן שלו</CustomerName>
     <CustomerPhone>0524987194</CustomerPhone>
-    <Volume>0.129</Volume>
-    <Weight>0.77</Weight>
+    <Volume>0.083</Volume>
+    <Weight>0.99</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-12-07T14:06:52</CreatedAt>
+    <CreatedAt>2025-11-11T11:40:11</CreatedAt>
   </Order>
   <Order>
     <Id>1037</Id>
     <Type>Desserts</Type>
-    <Description>פנקוטה עם רוטב פירות יער</Description>
-    <Address>ויצמן 207, כפר סבא</Address>
-    <Latitude>32.17664</Latitude>
-    <Longitude>34.90682</Longitude>
+    <Description>עוגת גבינה</Description>
+    <Address>אחד העם 10, נתניה</Address>
+    <Latitude>32.33258</Latitude>
+    <Longitude>34.85752</Longitude>
     <CustomerName>מאור פדלון</CustomerName>
     <CustomerPhone>0537619402</CustomerPhone>
-    <Volume>0.292</Volume>
-    <Weight>1.44</Weight>
+    <Volume>0.276</Volume>
+    <Weight>1.17</Weight>
     <IsHot>true</IsHot>
-    <CreatedAt>2025-12-21T18:53:52</CreatedAt>
+    <CreatedAt>2026-01-16T06:33:11</CreatedAt>
   </Order>
   <Order>
     <Id>1038</Id>
     <Type>Salads</Type>
     <Description>סלט קיסר</Description>
-    <Address>עולי הגרדום 5, אשדוד</Address>
-    <Latitude>31.80183</Latitude>
-    <Longitude>34.65039</Longitude>
+    <Address>אחד העם 10, נתניה</Address>
+    <Latitude>32.33258</Latitude>
+    <Longitude>34.85752</Longitude>
     <CustomerName>ליאן הלר</CustomerName>
     <CustomerPhone>0548573906</CustomerPhone>
-    <Volume>0.2</Volume>
-    <Weight>1.39</Weight>
+    <Volume>0.237</Volume>
+    <Weight>1.12</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-11-27T22:03:52</CreatedAt>
+    <CreatedAt>2025-10-30T22:41:11</CreatedAt>
   </Order>
   <Order>
     <Id>1039</Id>
     <Type>Pastries</Type>
-    <Description>עוגת שמרים קינמון</Description>
-    <Address>קרן היסוד 36, ירושלים</Address>
-    <Latitude>31.77195</Latitude>
-    <Longitude>35.22</Longitude>
+    <Description>קרואסון חמאה</Description>
+    <Address>דרך מנחם בגין 132, תל אביב</Address>
+    <Latitude>32.0715</Latitude>
+    <Longitude>34.7924</Longitude>
     <CustomerName>גיא אדרי</CustomerName>
     <CustomerPhone>0502149762</CustomerPhone>
     <Volume>0.138</Volume>
-    <Weight>0.56</Weight>
+    <Weight>0.51</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-11-03T11:51:52</CreatedAt>
+    <CreatedAt>2025-10-23T05:04:11</CreatedAt>
   </Order>
   <Order>
     <Id>1040</Id>
     <Type>Drinks</Type>
-    <Description>תערובת צמחים מרעננת</Description>
-    <Address>קרן היסוד 36, ירושלים</Address>
-    <Latitude>31.77195</Latitude>
-    <Longitude>35.22</Longitude>
+    <Description>מיץ תפוזים סחוט</Description>
+    <Address>הרצל 91, ראשון לציון</Address>
+    <Latitude>31.96443</Latitude>
+    <Longitude>34.80276</Longitude>
     <CustomerName>דניאלה הרשקו</CustomerName>
     <CustomerPhone>0523478915</CustomerPhone>
-    <Volume>0.071</Volume>
-    <Weight>0.38</Weight>
+    <Volume>0.05</Volume>
+    <Weight>0.8</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2026-01-07T01:55:52</CreatedAt>
+    <CreatedAt>2025-11-23T16:04:11</CreatedAt>
   </Order>
   <Order>
     <Id>1041</Id>
     <Type>Sandwiches</Type>
     <Description>כריך חביתת ירק</Description>
-    <Address>עמק דותן 32, מודיעין</Address>
-    <Latitude>31.89568</Latitude>
-    <Longitude>35.00464</Longitude>
+    <Address>דרך מנחם בגין 132, תל אביב</Address>
+    <Latitude>32.0715</Latitude>
+    <Longitude>34.7924</Longitude>
     <CustomerName>מני עמר</CustomerName>
     <CustomerPhone>0536742107</CustomerPhone>
-    <Volume>0.093</Volume>
-    <Weight>1.19</Weight>
+    <Volume>0.145</Volume>
+    <Weight>1.02</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2026-01-18T17:03:52</CreatedAt>
+    <CreatedAt>2025-11-10T10:56:11</CreatedAt>
   </Order>
   <Order>
     <Id>1042</Id>
     <Type>Desserts</Type>
-    <Description>עוגת גבינה</Description>
-    <Address>ארלוזורוב 80, תל אביב</Address>
-    <Latitude>32.08698</Latitude>
-    <Longitude>34.78127</Longitude>
+    <Description>מוס שוקולד עשיר</Description>
+    <Address>שדרות ירושלים 58, תל אביב</Address>
+    <Latitude>32.0543</Latitude>
+    <Longitude>34.7605</Longitude>
     <CustomerName>טליה ליפשיץ</CustomerName>
     <CustomerPhone>0548956703</CustomerPhone>
-    <Volume>0.204</Volume>
-    <Weight>1.49</Weight>
+    <Volume>0.265</Volume>
+    <Weight>1.34</Weight>
     <IsHot>true</IsHot>
-    <CreatedAt>2025-12-18T23:15:52</CreatedAt>
+    <CreatedAt>2025-11-13T20:01:11</CreatedAt>
   </Order>
   <Order>
     <Id>1043</Id>
     <Type>Salads</Type>
-    <Description>סלט בורגול ועדשים</Description>
-    <Address>קרן היסוד 36, ירושלים</Address>
-    <Latitude>31.77195</Latitude>
-    <Longitude>35.22</Longitude>
+    <Description>סלט קיסר</Description>
+    <Address>בלפור 45, בת ים</Address>
+    <Latitude>32.01586</Latitude>
+    <Longitude>34.75056</Longitude>
     <CustomerName>אביב שאול</CustomerName>
     <CustomerPhone>0507839158</CustomerPhone>
-    <Volume>0.263</Volume>
-    <Weight>1.05</Weight>
+    <Volume>0.248</Volume>
+    <Weight>1.26</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-10-23T13:42:52</CreatedAt>
+    <CreatedAt>2025-11-15T00:53:11</CreatedAt>
   </Order>
   <Order>
     <Id>1044</Id>
     <Type>Pastries</Type>
-    <Description>עוגת שמרים קינמון</Description>
-    <Address>הנשיא וייצמן 2, לוד</Address>
-    <Latitude>31.95198</Latitude>
-    <Longitude>34.89598</Longitude>
+    <Description>קרואסון חמאה</Description>
+    <Address>אבן גבירול 71, תל אביב</Address>
+    <Latitude>32.07921</Latitude>
+    <Longitude>34.78182</Longitude>
     <CustomerName>עומרית בן סימון</CustomerName>
     <CustomerPhone>0524358719</CustomerPhone>
-    <Volume>0.153</Volume>
-    <Weight>0.56</Weight>
+    <Volume>0.195</Volume>
+    <Weight>0.77</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-12-02T22:32:52</CreatedAt>
+    <CreatedAt>2025-12-05T04:50:11</CreatedAt>
   </Order>
   <Order>
     <Id>1045</Id>
     <Type>Drinks</Type>
-    <Description>תערובת צמחים מרעננת</Description>
-    <Address>שדרות הציונות 20, חיפה</Address>
-    <Latitude>32.81224</Latitude>
-    <Longitude>34.99063</Longitude>
+    <Description>מיץ תפוזים סחוט</Description>
+    <Address>הרצל 60, חיפה</Address>
+    <Latitude>32.80782</Latitude>
+    <Longitude>34.99626</Longitude>
     <CustomerName>עמית כץ</CustomerName>
     <CustomerPhone>0539421769</CustomerPhone>
-    <Volume>0.098</Volume>
-    <Weight>0.75</Weight>
+    <Volume>0.052</Volume>
+    <Weight>0.3</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2026-01-17T15:47:52</CreatedAt>
+    <CreatedAt>2025-11-18T05:53:11</CreatedAt>
   </Order>
   <Order>
     <Id>1046</Id>
     <Type>Sandwiches</Type>
-    <Description>כריך גבינת עיזים ופלפלים קלויים</Description>
-    <Address>ממילא 8, ירושלים</Address>
-    <Latitude>31.77688</Latitude>
-    <Longitude>35.22098</Longitude>
+    <Description>כריך חביתת ירק</Description>
+    <Address>סוקולוב 82, רמת השרון</Address>
+    <Latitude>32.14164</Latitude>
+    <Longitude>34.84114</Longitude>
     <CustomerName>אור רז</CustomerName>
     <CustomerPhone>0546398701</CustomerPhone>
-    <Volume>0.142</Volume>
-    <Weight>1.03</Weight>
+    <Volume>0.128</Volume>
+    <Weight>0.92</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-12-09T21:09:52</CreatedAt>
+    <CreatedAt>2025-11-05T06:51:11</CreatedAt>
   </Order>
   <Order>
     <Id>1047</Id>
     <Type>Desserts</Type>
     <Description>פנקוטה עם רוטב פירות יער</Description>
-    <Address>ז׳בוטינסקי 90, בני ברק</Address>
-    <Latitude>32.09288</Latitude>
-    <Longitude>34.83464</Longitude>
+    <Address>שטמפפר 30, פתח תקווה</Address>
+    <Latitude>32.08869</Latitude>
+    <Longitude>34.88524</Longitude>
     <CustomerName>שני ברזילי</CustomerName>
     <CustomerPhone>0502189742</CustomerPhone>
-    <Volume>0.204</Volume>
-    <Weight>1.43</Weight>
+    <Volume>0.339</Volume>
+    <Weight>1.61</Weight>
     <IsHot>true</IsHot>
-    <CreatedAt>2025-10-25T16:50:52</CreatedAt>
+    <CreatedAt>2025-11-29T11:33:11</CreatedAt>
   </Order>
   <Order>
     <Id>1048</Id>
     <Type>Salads</Type>
     <Description>סלט בורגול ועדשים</Description>
-    <Address>עמק דותן 32, מודיעין</Address>
-    <Latitude>31.89568</Latitude>
-    <Longitude>35.00464</Longitude>
+    <Address>ארלוזורוב 80, תל אביב</Address>
+    <Latitude>32.08698</Latitude>
+    <Longitude>34.78127</Longitude>
     <CustomerName>עידן הלפרין</CustomerName>
     <CustomerPhone>0529345173</CustomerPhone>
-    <Volume>0.248</Volume>
-    <Weight>0.86</Weight>
+    <Volume>0.217</Volume>
+    <Weight>0.84</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-11-28T01:19:52</CreatedAt>
+    <CreatedAt>2025-11-04T11:38:11</CreatedAt>
   </Order>
   <Order>
     <Id>1049</Id>
     <Type>Pastries</Type>
     <Description>מאפה גבינה מלוח</Description>
-    <Address>הרצל 1, אשקלון</Address>
-    <Latitude>31.66897</Latitude>
-    <Longitude>34.57436</Longitude>
+    <Address>שדרות הציונות 20, חיפה</Address>
+    <Latitude>32.81224</Latitude>
+    <Longitude>34.99063</Longitude>
     <CustomerName>מאיה רוזנברג</CustomerName>
     <CustomerPhone>0531289479</CustomerPhone>
-    <Volume>0.164</Volume>
-    <Weight>0.61</Weight>
+    <Volume>0.161</Volume>
+    <Weight>0.97</Weight>
     <IsHot>false</IsHot>
-    <CreatedAt>2025-11-15T17:36:52</CreatedAt>
+    <CreatedAt>2025-12-02T13:14:11</CreatedAt>
   </Order>
 </Orders>

@@ -13,6 +13,7 @@ public static class AdminManager //stage 4
 
     private static readonly DalApi.IDal s_dal = DalApi.Factory.Get; //stage 4
 
+
     /// <summary>
     /// Provides the current system clock for BL
     /// </summary>
@@ -121,7 +122,7 @@ public static class AdminManager //stage 4
     /// <summary>
     /// Mutex used to protect BL-DAL critical sections
     /// </summary>
-    internal static readonly object BlMutex = new(); // STAGE 7
+    internal static readonly object BlMutex = new();// STAGE 7
 
     /// <summary>
     /// Simulator thread

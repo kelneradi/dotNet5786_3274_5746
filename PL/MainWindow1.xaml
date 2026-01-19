@@ -10,6 +10,7 @@
         AllowsTransparency="True"
         Background="Transparent"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}"
+        ResizeMode="CanResizeWithGrip"
         Loaded="MainWindow_Loaded"
         Closed="Window_Closed">
 

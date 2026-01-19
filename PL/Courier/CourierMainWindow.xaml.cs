@@ -88,17 +88,21 @@ public partial class CourierMainWindow : Window
     {
         try
         {
+            
             BO.Courier? blCourier = s_bl.Couriers.Read(_courierId, _courierId);
+
             if (blCourier != null)
             {
                 CurrentCourier = blCourier;
+
                 CurrentOrder = blCourier.CurrentOrder;
                 IsOrderActive = (CurrentOrder != null);
             }
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            
+            System.Diagnostics.Debug.WriteLine(ex.Message);
         }
     }
 

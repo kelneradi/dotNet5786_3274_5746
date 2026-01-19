@@ -48,7 +48,7 @@ namespace PL.Order
             LoadOrders();
 
         }
-        
+
 
         /// <summary>
         /// Fetches the latest available orders from the Business Logic layer.
@@ -59,22 +59,36 @@ namespace PL.Order
             if (_ordersMutex.CheckAndSetLoadInProgressOrRestartRequired())
                 return;
 
-            Dispatcher.BeginInvoke(async () =>
+            
+            int asker = _askerId;
+            int courier = _courierId;
+
+            Task.Run(async () =>
             {
                 try
                 {
                     
-                    OpenOrders = await Task.Run(() => s_bl.Orders.GetOpenOrdersForCourier(_askerId, _courierId, null, null));
-                }
-                catch (Exception)
-                {
+                    var result = s_bl.Orders.GetOpenOrdersForCourier(asker, courier, null, null);
+
                     
+                    Dispatcher.Invoke(() =>
+                    {
+                        OpenOrders = result;
+                    });
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Error loading orders: {ex.Message}");
+                    
+                    Dispatcher.Invoke(() => MessageBox.Show($"שגיאה בטעינה: {ex.Message}"));
                 }
                 finally
                 {
-                 
+                    
                     if (await _ordersMutex.UnsetLoadInProgressAndCheckRestartRequested())
-                        LoadOrders();
+                    {
+                        Dispatcher.Invoke(LoadOrders);
+                    }
                 }
             });
         }
