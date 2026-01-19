@@ -38,6 +38,21 @@
     <Mail>barakgilad2@gmail.com</Mail>
     <Password>712086172</Password>
     <Active>true</Active>
+    <ShippingType>Car</ShippingType>
+    <MaximumPersonalDistanceForDelivery>41</MaximumPersonalDistanceForDelivery>
+    <StartWork>2025-09-16T21:27:44</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>122569056</Id>
+    <FullName>Galia Ben-David</FullName>
+    <Phone>0536842182</Phone>
+    <Mail>galiaben6@gmail.com</Mail>
+    <Password>122569056</Password>
+    <Active>false</Active>
     <ShippingType>Motorcycle</ShippingType>
     <MaximumPersonalDistanceForDelivery>35</MaximumPersonalDistanceForDelivery>
     <StartWork>2024-10-02T22:43:07</StartWork>
@@ -52,6 +67,21 @@
     <Phone>0576561623</Phone>
     <Mail>carmeltzar3@gmail.com</Mail>
     <Password>424383289</Password>
+    <Active>true</Active>
+    <ShippingType>Motorcycle</ShippingType>
+    <MaximumPersonalDistanceForDelivery>33</MaximumPersonalDistanceForDelivery>
+    <StartWork>2025-09-16T21:27:44</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>895061711</Id>
+    <FullName>Maayan Alon</FullName>
+    <Phone>0530920099</Phone>
+    <Mail>maayanalon1@gmail.com</Mail>
+    <Password>895061711</Password>
     <Active>true</Active>
     <ShippingType>Bike</ShippingType>
     <MaximumPersonalDistanceForDelivery>11</MaximumPersonalDistanceForDelivery>
@@ -112,7 +142,7 @@
     <Phone>0533497428</Phone>
     <Mail>haimreviv7@gmail.com</Mail>
     <Password>499507838</Password>
-    <Active>true</Active>
+    <Active>false</Active>
     <ShippingType>Bike</ShippingType>
     <MaximumPersonalDistanceForDelivery>20</MaximumPersonalDistanceForDelivery>
     <StartWork>2025-03-14T22:43:07</StartWork>
@@ -127,7 +157,7 @@
     <Phone>0550126815</Phone>
     <Mail>inbalshmu8@gmail.com</Mail>
     <Password>568099311</Password>
-    <Active>true</Active>
+    <Active>false</Active>
     <ShippingType>Foot</ShippingType>
     <MaximumPersonalDistanceForDelivery>2</MaximumPersonalDistanceForDelivery>
     <StartWork>2024-08-21T22:43:07</StartWork>
@@ -142,7 +172,7 @@
     <Phone>0564625028</Phone>
     <Mail>kobiamar_9@gmail.com</Mail>
     <Password>566881777</Password>
-    <Active>true</Active>
+    <Active>false</Active>
     <ShippingType>Car</ShippingType>
     <MaximumPersonalDistanceForDelivery>39</MaximumPersonalDistanceForDelivery>
     <StartWork>2025-06-10T22:43:07</StartWork>
@@ -187,7 +217,7 @@
     <Phone>0527590762</Phone>
     <Mail>netanelvar2@gmail.com</Mail>
     <Password>828202028</Password>
-    <Active>true</Active>
+    <Active>false</Active>
     <ShippingType>Foot</ShippingType>
     <MaximumPersonalDistanceForDelivery>4</MaximumPersonalDistanceForDelivery>
     <StartWork>2025-01-23T22:43:07</StartWork>
@@ -217,7 +247,7 @@
     <Phone>0547739680</Phone>
     <Mail>pazlevin_4@gmail.com</Mail>
     <Password>907316723</Password>
-    <Active>true</Active>
+    <Active>false</Active>
     <ShippingType>Motorcycle</ShippingType>
     <MaximumPersonalDistanceForDelivery>42</MaximumPersonalDistanceForDelivery>
     <StartWork>2025-04-23T22:43:07</StartWork>
@@ -232,7 +262,7 @@
     <Phone>0590161442</Phone>
     <Mail>rinabarak_5@gmail.com</Mail>
     <Password>504712449</Password>
-    <Active>true</Active>
+    <Active>false</Active>
     <ShippingType>Bike</ShippingType>
     <MaximumPersonalDistanceForDelivery>10</MaximumPersonalDistanceForDelivery>
     <StartWork>2024-05-03T22:43:07</StartWork>
@@ -292,7 +322,7 @@
     <Phone>0582535850</Phone>
     <Mail>yaelharpa9@gmail.com</Mail>
     <Password>896281342</Password>
-    <Active>true</Active>
+    <Active>false</Active>
     <ShippingType>Bike</ShippingType>
     <MaximumPersonalDistanceForDelivery>19</MaximumPersonalDistanceForDelivery>
     <StartWork>2025-03-09T22:43:07</StartWork>
@@ -307,7 +337,7 @@
     <Phone>0556694186</Phone>
     <Mail>zeevkadu20@gmail.com</Mail>
     <Password>328203815</Password>
-    <Active>true</Active>
+    <Active>false</Active>
     <ShippingType>Foot</ShippingType>
     <MaximumPersonalDistanceForDelivery>5</MaximumPersonalDistanceForDelivery>
     <StartWork>2024-07-26T22:43:07</StartWork>

@@ -3,16 +3,21 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Courier Fleet Management"
         Height="650" Width="1180" 
+        MinHeight="500" MinWidth="800"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
-        AllowsTransparency="True"
         Background="Transparent"
         ResizeMode="CanResizeWithGrip"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}"
         Loaded="Window_Loaded"
         Closed="Window_Closed">
 
-    <Border CornerRadius="30" ClipToBounds="True" BorderBrush="{StaticResource CoffeeGold}" BorderThickness="1">
+    <Border CornerRadius="30"
+            ClipToBounds="True"
+            BorderBrush="{StaticResource CoffeeGold}"
+            BorderThickness="1"
+            MouseLeftButtonDown="Window_MouseDown">
+
         <Grid>
             <Image Source="/Images/coffee beans on wooden background.jfif" Stretch="UniformToFill"/>
             <Border Background="#B2000000"/>

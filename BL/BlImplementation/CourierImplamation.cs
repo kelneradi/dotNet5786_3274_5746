@@ -31,6 +31,7 @@ public class CourierImplementation : ICourier
         return CourierManager.GetCourier(id);
     }
 
+
     public IEnumerable<CourierInList> ReadAll(int requesterId)
     {
         CourierManager.ValidateRequester(requesterId, mustBeAdmin: true);

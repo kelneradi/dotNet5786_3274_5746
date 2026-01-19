@@ -34,7 +34,13 @@ public static class AdminManager //stage 4
         // STAGE 7:
         // Call periodic updates asynchronously so the simulator thread is not blocked
         _ = Task.Run(() =>
-            OrderManager.PeriodicOrdersUpdate(oldClock, newClock)); // STAGE 7
+         OrderManager.PeriodicOrdersUpdate(oldClock, newClock));
+
+        if (IsSimulatorRunning)
+        {
+            _ = Task.Run(() =>
+                CourierManager.DeactivateInactiveCouriers(oldClock, newClock));
+        }
 
         ClockUpdatedObservers?.Invoke();
     }

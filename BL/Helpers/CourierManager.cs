@@ -66,24 +66,24 @@ namespace Helpers
 
         public static bool IsIsraeliValidId(string id)
         {
-           
+
             string cleaned = new string(id.Where(char.IsDigit).ToArray());
 
-            
+
             if (string.IsNullOrEmpty(cleaned) || cleaned.Length > 9) return false;
 
-            
+
             cleaned = cleaned.PadLeft(9, '0');
 
             int sum = 0;
             for (int i = 0; i < 9; i++)
             {
                 int digit = cleaned[i] - '0';
-                
+
                 int factor = (i % 2 == 0) ? 1 : 2;
                 int res = digit * factor;
 
-                
+
                 sum += res > 9 ? (res / 10) + (res % 10) : res;
             }
 
@@ -147,16 +147,16 @@ namespace Helpers
 
             return courier.IsAdmin ? BO.UserRole.Manager : BO.UserRole.Courier;
         }*/
-       internal static BO.UserRole Login(int id, string password)
+        internal static BO.UserRole Login(int id, string password)
         {
-            
+
             var config = dal.Config;
             if (id == config.ManagerId && password == config.ManagerPassword)
             {
                 return BO.UserRole.Manager;
             }
 
-            
+
             var courier = dal.Courier.Read(id);
             if (courier != null && courier.Password == password)
             {
@@ -188,13 +188,13 @@ namespace Helpers
                     ShippingType = (BO.ShippingType)c.ShippingType,
                     StartWork = c.StartWork,
 
-                    
+
                     CurrentOrderId = allDeliveries.FirstOrDefault(d => d.CourierId == c.Id && d.EndDelivery == null)?.OrderId,
 
-                    
+
                     DailyDeliveredCount = deliveredByCourier.Count(d => d.EndDelivery!.Value.Date == now.Date),
 
-                    
+
                     MonthlyDeliveredCount = deliveredByCourier.Count(d =>
                         d.EndDelivery!.Value.Month == now.Month &&
                         d.EndDelivery!.Value.Year == now.Year)
@@ -221,6 +221,9 @@ namespace Helpers
                 activeDelivery = dal.Delivery.ReadAll()
                     .FirstOrDefault(d => d.CourierId == id && d.EndDelivery == null);
             }
+
+            var activeDelivery = dal.Delivery.ReadAll()
+                .FirstOrDefault(d => d.CourierId == id && d.EndDelivery == null);
 
             if (activeDelivery != null)
             {
@@ -371,5 +374,45 @@ namespace Helpers
             Observers.NotifyItemUpdated(id); //  stage 5
             Observers.NotifyListUpdated();   //  stage 5
         }
+
+        internal static void DeactivateInactiveCouriers(DateTime oldClock, DateTime newClock)
+        {
+            if (newClock <= oldClock)
+                return;
+
+            List<int> deactivatedCouriers = new();
+
+            lock (AdminManager.BlMutex)
+            {
+                var couriers = dal.Courier.ReadAll().Where(c => c.Active).ToList();
+                var deliveries = dal.Delivery.ReadAll().ToList();
+
+                foreach (var courier in couriers)
+                {
+                    
+                    var lastDelivery = deliveries
+                        .Where(d => d.CourierId == courier.Id && d.EndDelivery != null)
+                        .OrderByDescending(d => d.EndDelivery)
+                        .FirstOrDefault();
+
+                    DateTime lastActivity =
+                        lastDelivery?.EndDelivery
+                        ?? courier.StartWork;
+
+                    if (newClock >= lastActivity.AddMonths(6))
+                    {
+                        dal.Courier.Update(courier with { Active = false });
+                        deactivatedCouriers.Add(courier.Id);
+                    }
+                }
+            }
+
+            foreach (var id in deactivatedCouriers)
+                Observers.NotifyItemUpdated(id);
+
+            if (deactivatedCouriers.Count > 0)
+                Observers.NotifyListUpdated();
+        }
+
     }
 }
