@@ -190,9 +190,9 @@ namespace BL.Helpers
                 from o in orders
                 let last = lastDelivery.TryGetValue(o.Id, out var ld) ? ld : null
                 let status = ComputeOrderStatus(o)
-                let deadline = o.CreatedAt + cfg.MaxDeliveryTime        
-                let airDistance = ComputeAirDistance(o)                  
-                                                                         
+                let deadline = o.CreatedAt + cfg.MaxDeliveryTime
+                let airDistance = ComputeAirDistance(o)
+
                 let rawTimeRemaining =
                     (status == BO.OrderStatus.Delivered && last?.EndDelivery != null)
                         ? TimeSpan.Zero
@@ -200,7 +200,7 @@ namespace BL.Helpers
                 let timeRemaining = rawTimeRemaining < TimeSpan.Zero
                         ? TimeSpan.Zero
                         : rawTimeRemaining
-                
+
                 let timeUntilCompletion =
                     (last?.EndDelivery is DateTime end)
                         ? end - o.CreatedAt
@@ -233,7 +233,7 @@ namespace BL.Helpers
         /// Converts Data Objects (Delivery and Order) into a Business Object representing an order in progress.
         /// Used to populate the courier's active mission dashboard.
         /// </summary>
-       
+
         internal static BO.OrderInProgress ToInProgressBO(DO.Delivery d, DO.Order o)
         {
             var cfg = AdminManager.GetConfig();
@@ -382,26 +382,26 @@ namespace BL.Helpers
             }
 
 
-            
+
             DO.Order doOrder = OrderManager.ToDO(order);
 
-            
+
             int generatedId;
-            lock (AdminManager.BlMutex) 
+            lock (AdminManager.BlMutex)
             {
-                
+
                 generatedId = _dal.Order.Create(doOrder);
             }
 
-            
+
             order.Id = generatedId;
 
-            
+
             Observers.NotifyListUpdated();
 
             return generatedId;
         }
-       
+
 
         /*internal static void UpdateOrder(int requesterId, BO.Order o)
         {
@@ -431,7 +431,7 @@ namespace BL.Helpers
                 //Throw if address not found
                 throw new BO.InvalidInputException("Address not found on map");
             }
-            lock (AdminManager.BlMutex) 
+            lock (AdminManager.BlMutex)
             {
                 _dal.Order.Update(ToDO(o));
             }
@@ -493,7 +493,7 @@ namespace BL.Helpers
             _dal.Order.Delete(orderId);
             Observers.NotifyItemUpdated(orderId);// stage 5
             Observers.NotifyListUpdated();// stage 5
-           
+
         }
         /// <summary>
         /// completes a delivery by a specific courier
@@ -534,20 +534,20 @@ namespace BL.Helpers
         /// <exception cref="BO.InvalidInputException"></exception>
         internal static async Task SelectOrderForDeliveryAsync(int requesterId, int courierId, int orderId)
         {
-            
+
             AdminManager.ThrowOnSimulatorIsRunning();
 
-            
+
             DO.Order? orderDO;
             DO.Courier? courierDO;
-            lock (AdminManager.BlMutex)  
+            lock (AdminManager.BlMutex)
             {
                 orderDO = _dal.Order.Read(orderId)
                     ?? throw new BO.BLNotFoundException($"Order {orderId} not found.");
                 courierDO = _dal.Courier.Read(courierId)
                     ?? throw new BO.BLNotFoundException($"Courier {courierId} not found.");
 
-                
+
                 bool orderHasActiveDelivery = _dal.Delivery.ReadAll()
                     .Any(d => d.OrderId == orderId && d.EndDelivery == null);
 
@@ -555,21 +555,21 @@ namespace BL.Helpers
                     throw new BO.InvalidInputException("Order already has an active delivery.");
             }
 
-            
+
             var config = AdminManager.GetConfig();
 
-             
+
             string travelMode = (courierDO.ShippingType == DO.ShippingType.Car ||
                                  courierDO.ShippingType == DO.ShippingType.Motorcycle)
                                  ? "driving" : "walking";
 
-           
+
             double? realDistance = await Tools.GetRealDistanceAsync(
                 config.Latitude, config.Longitude,
                 orderDO.Latitude, orderDO.Longitude,
                 travelMode);
 
-            
+
             int deliveryId;
             lock (AdminManager.BlMutex)
             {
@@ -578,7 +578,7 @@ namespace BL.Helpers
                     OrderId = orderId,
                     CourierId = courierId,
                     ShippingType = courierDO.ShippingType,
-                    StartDelivery = AdminManager.Now, 
+                    StartDelivery = AdminManager.Now,
                     Distance = realDistance ?? 0,    // saving real distance for the simulator
                     EndDelivery = null,
                     CompletionType = null
@@ -586,9 +586,9 @@ namespace BL.Helpers
             }
 
             //update observers outside lock 
-            Observers.NotifyItemUpdated(orderId);          
-            Observers.NotifyListUpdated();               
-            CourierManager.Observers.NotifyItemUpdated(courierId); 
+            Observers.NotifyItemUpdated(orderId);
+            Observers.NotifyListUpdated();
+            CourierManager.Observers.NotifyItemUpdated(courierId);
         }
         /*internal static void SelectOrderForDelivery(int requesterId, int courierId, int orderId)
         {
@@ -688,7 +688,7 @@ namespace BL.Helpers
             int courierId,
             BO.OrderType? typeFilter,
             BO.OpenOrderSortBy? sort)
-            {
+        {
             var cfg = AdminManager.GetConfig();
             var now = AdminManager.Now;
 
@@ -778,7 +778,7 @@ namespace BL.Helpers
         /// calculates the distance between two points on the Earth using the Haversine formula
         private static double DistanceInKm(double lat1, double lon1, double lat2, double lon2)
         {
-            const double R = 6371.0; 
+            const double R = 6371.0;
 
             double dLat = DegreesToRadians(lat2 - lat1);
             double dLon = DegreesToRadians(lon2 - lon1);
@@ -879,164 +879,165 @@ namespace BL.Helpers
 
 
         internal static async Task SimulateOrdersAsync()
-{
-    // STAGE 7 – prevent overlapping simulation runs
-    if (s_simulationMutex.CheckAndSetInProgress())
-        return; // STAGE 7
-
-    try
-    {
-        DateTime now = AdminManager.Now; // STAGE 7
-        var changedOrderIds = new HashSet<int>();   // STAGE 7
-        var changedCourierIds = new HashSet<int>(); // STAGE 7
-        bool listChanged = false;                   // STAGE 7
-
-        lock (AdminManager.BlMutex) // STAGE 7 – protect DAL access
         {
-            var cfg = AdminManager.GetConfig();
-            var couriers = _dal.Courier.ReadAll().Where(c => c.Active).ToList(); // active couriers only
-            var orders = _dal.Order.ReadAll().ToList();
-            var deliveries = _dal.Delivery.ReadAll().ToList();
+            // STAGE 7 – prevent overlapping simulation runs
+            if (s_simulationMutex.CheckAndSetInProgress())
+                return; // STAGE 7
 
-            // quick lookup: active delivery per courier (if exists)
-            var activeDeliveryByCourier =
-                deliveries.Where(d => d.EndDelivery == null)
-                          .GroupBy(d => d.CourierId)
-                          .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.StartDelivery).First());
-
-            // quick lookup: order has active delivery
-            var orderHasActiveDelivery = deliveries.Any()
-                ? deliveries.Where(d => d.EndDelivery == null)
-                            .Select(d => d.OrderId)
-                            .ToHashSet()
-                : new HashSet<int>();
-
-            foreach (var courier in couriers)
+            try
             {
-                bool hasActive = activeDeliveryByCourier.TryGetValue(courier.Id, out var activeDel);
+                DateTime now = AdminManager.Now; // STAGE 7
+                var changedOrderIds = new HashSet<int>();   // STAGE 7
+                var changedCourierIds = new HashSet<int>(); // STAGE 7
+                bool listChanged = false;                   // STAGE 7
 
-                if (!hasActive)
+                lock (AdminManager.BlMutex) // STAGE 7 – protect DAL access
                 {
-                    // STAGE 7 – 20% chance to take a new open order
-                    if (!Chance(20))
-                        continue;
+                    var cfg = AdminManager.GetConfig();
+                    var couriers = _dal.Courier.ReadAll().Where(c => c.Active).ToList(); // active couriers only
+                    var orders = _dal.Order.ReadAll().ToList();
+                    var deliveries = _dal.Delivery.ReadAll().ToList();
 
-                    // find open orders that have NO active delivery
-                    var openOrders = orders
-                        .Where(o => ComputeOrderStatus(o) == BO.OrderStatus.Open &&
-                                    !orderHasActiveDelivery.Contains(o.Id))
-                        .ToList();
+                    // quick lookup: active delivery per courier (if exists)
+                    var activeDeliveryByCourier =
+                        deliveries.Where(d => d.EndDelivery == null)
+                                  .GroupBy(d => d.CourierId)
+                                  .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.StartDelivery).First());
 
-                    if (openOrders.Count == 0)
-                        continue;
+                    // quick lookup: order has active delivery
+                    var orderHasActiveDelivery = deliveries.Any()
+                        ? deliveries.Where(d => d.EndDelivery == null)
+                                    .Select(d => d.OrderId)
+                                    .ToHashSet()
+                        : new HashSet<int>();
 
-                    // filter by max allowed distance (company max vs courier personal max)
-                    double courierMax = courier.MaximumPersonalDistanceForDelivery.HasValue
-                        ? (double)courier.MaximumPersonalDistanceForDelivery.Value
-                        : (double)cfg.MaxRange;
-
-                    double maxDistance = Math.Min(courierMax, (double)cfg.MaxRange);
-
-                    var candidates = new List<(DO.Order order, double airDistance)>();
-                    foreach (var o in openOrders)
+                    foreach (var courier in couriers)
                     {
-                        double air = ComputeAirDistance(o);
-                        if (air <= maxDistance)
-                            candidates.Add((o, air));
+                        bool hasActive = activeDeliveryByCourier.TryGetValue(courier.Id, out var activeDel);
+
+                        if (!hasActive)
+                        {
+                            // STAGE 7 – 20% chance to take a new open order
+                            if (!Chance(20))
+                                continue;
+
+                            // find open orders that have NO active delivery
+                            var openOrders = orders
+                                .Where(o => ComputeOrderStatus(o) == BO.OrderStatus.Open &&
+                                            !orderHasActiveDelivery.Contains(o.Id))
+                                .ToList();
+
+                            if (openOrders.Count == 0)
+                                continue;
+
+                            // filter by max allowed distance (company max vs courier personal max)
+                            double courierMax = courier.MaximumPersonalDistanceForDelivery.HasValue
+                                ? (double)courier.MaximumPersonalDistanceForDelivery.Value
+                                : (double)cfg.MaxRange;
+
+                            double maxDistance = Math.Min(courierMax, (double)cfg.MaxRange);
+
+                            var candidates = new List<(DO.Order order, double airDistance)>();
+                            foreach (var o in openOrders)
+                            {
+                                double air = ComputeAirDistance(o);
+                                if (air <= maxDistance)
+                                    candidates.Add((o, air));
+                            }
+
+                            if (candidates.Count == 0)
+                                continue;
+
+                            // pick random candidate
+                            var chosen = candidates[s_rand.Next(candidates.Count)];
+                            var chosenOrder = chosen.order;
+                            var chosenDistance = chosen.airDistance;
+
+                            // create delivery (sync, no external calls) – STAGE 7
+                            int newDeliveryId = _dal.Delivery.Create(new DO.Delivery
+                            {
+                                OrderId = chosenOrder.Id,
+                                CourierId = courier.Id,
+                                ShippingType = courier.ShippingType,
+                                StartDelivery = now,               // STAGE 7 – clock time
+                                Distance = chosenDistance,         // STAGE 7 – store computed distance for simulator
+                                EndDelivery = null,
+                                CompletionType = null
+                            });
+
+                            // update local caches for this loop (avoid double-assign in same tick)
+                            orderHasActiveDelivery.Add(chosenOrder.Id);
+                            activeDeliveryByCourier[courier.Id] = _dal.Delivery.Read(newDeliveryId)!;
+
+                            changedOrderIds.Add(chosenOrder.Id);
+                            changedCourierIds.Add(courier.Id);
+                            listChanged = true;
+                        }
+                        else
+                        {
+                            // STAGE 7 – 10% chance to cancel current delivery
+                            if (Chance(10))
+                            {
+                                _dal.Delivery.Update(activeDel with
+                                {
+                                    EndDelivery = now, // STAGE 7
+                                    CompletionType = DO.DeliveryCompletionType.Cancelled
+                                });
+
+                                changedOrderIds.Add(activeDel.OrderId);
+                                changedCourierIds.Add(courier.Id);
+                                listChanged = true;
+                                continue;
+                            }
+
+                            // otherwise: check if enough time passed to complete it successfully
+                            var order = orders.FirstOrDefault(o => o.Id == activeDel.OrderId);
+                            if (order is null)
+                                continue;
+
+                            double distanceKm = activeDel.Distance;
+                            if (distanceKm <= 0)
+                                distanceKm = ComputeAirDistance(order); // fallback – STAGE 7
+
+                            double speed = GetCourierSpeedKmPerHour(courier, cfg); // existing helper in your file
+                            double required = CalcRequiredMinutes(distanceKm, speed) + RandomBufferMinutes(); // STAGE 7
+
+                            // if delivery lasted long enough -> complete
+                            if ((now - activeDel.StartDelivery) >= TimeSpan.FromMinutes(required))
+                            {
+                                _dal.Delivery.Update(activeDel with
+                                {
+                                    EndDelivery = now, // STAGE 7
+                                    CompletionType = DO.DeliveryCompletionType.Provided
+                                });
+
+                                changedOrderIds.Add(activeDel.OrderId);
+                                changedCourierIds.Add(courier.Id);
+                                listChanged = true;
+                            }
+                        }
                     }
-
-                    if (candidates.Count == 0)
-                        continue;
-
-                    // pick random candidate
-                    var chosen = candidates[s_rand.Next(candidates.Count)];
-                    var chosenOrder = chosen.order;
-                    var chosenDistance = chosen.airDistance;
-
-                    // create delivery (sync, no external calls) – STAGE 7
-                    int newDeliveryId = _dal.Delivery.Create(new DO.Delivery
-                    {
-                        OrderId = chosenOrder.Id,
-                        CourierId = courier.Id,
-                        ShippingType = courier.ShippingType,
-                        StartDelivery = now,               // STAGE 7 – clock time
-                        Distance = chosenDistance,         // STAGE 7 – store computed distance for simulator
-                        EndDelivery = null,
-                        CompletionType = null
-                    });
-
-                    // update local caches for this loop (avoid double-assign in same tick)
-                    orderHasActiveDelivery.Add(chosenOrder.Id);
-                    activeDeliveryByCourier[courier.Id] = _dal.Delivery.Read(newDeliveryId)!;
-
-                    changedOrderIds.Add(chosenOrder.Id);
-                    changedCourierIds.Add(courier.Id);
-                    listChanged = true;
                 }
-                else
+
+                // STAGE 7 – notify observers OUTSIDE the lock
+                foreach (int orderId in changedOrderIds)
+                    Observers.NotifyItemUpdated(orderId); // stage 5 + STAGE 7
+
+                foreach (int courierId in changedCourierIds)
+                    CourierManager.Observers.NotifyItemUpdated(courierId); // stage 5 + STAGE 7
+
+                if (listChanged)
                 {
-                    // STAGE 7 – 10% chance to cancel current delivery
-                    if (Chance(10))
-                    {
-                        _dal.Delivery.Update(activeDel with
-                        {
-                            EndDelivery = now, // STAGE 7
-                            CompletionType = DO.DeliveryCompletionType.Cancelled
-                        });
-
-                        changedOrderIds.Add(activeDel.OrderId);
-                        changedCourierIds.Add(courier.Id);
-                        listChanged = true;
-                        continue;
-                    }
-
-                    // otherwise: check if enough time passed to complete it successfully
-                    var order = orders.FirstOrDefault(o => o.Id == activeDel.OrderId);
-                    if (order is null)
-                        continue;
-
-                    double distanceKm = activeDel.Distance;
-                    if (distanceKm <= 0)
-                        distanceKm = ComputeAirDistance(order); // fallback – STAGE 7
-
-                    double speed = GetCourierSpeedKmPerHour(courier, cfg); // existing helper in your file
-                    double required = CalcRequiredMinutes(distanceKm, speed) + RandomBufferMinutes(); // STAGE 7
-
-                    // if delivery lasted long enough -> complete
-                    if ((now - activeDel.StartDelivery) >= TimeSpan.FromMinutes(required))
-                    {
-                        _dal.Delivery.Update(activeDel with
-                        {
-                            EndDelivery = now, // STAGE 7
-                            CompletionType = DO.DeliveryCompletionType.Provided
-                        });
-
-                        changedOrderIds.Add(activeDel.OrderId);
-                        changedCourierIds.Add(courier.Id);
-                        listChanged = true;
-                    }
+                    Observers.NotifyListUpdated();              // stage 5 + STAGE 7
+                    CourierManager.Observers.NotifyListUpdated(); // stage 5 + STAGE 7
                 }
+
+                await Task.CompletedTask; // keep async signature – STAGE 7
+            }
+            finally
+            {
+                s_simulationMutex.UnsetInProgress(); // STAGE 7
             }
         }
-
-        // STAGE 7 – notify observers OUTSIDE the lock
-        foreach (int orderId in changedOrderIds)
-            Observers.NotifyItemUpdated(orderId); // stage 5 + STAGE 7
-
-        foreach (int courierId in changedCourierIds)
-            CourierManager.Observers.NotifyItemUpdated(courierId); // stage 5 + STAGE 7
-
-        if (listChanged)
-        {
-            Observers.NotifyListUpdated();              // stage 5 + STAGE 7
-            CourierManager.Observers.NotifyListUpdated(); // stage 5 + STAGE 7
-        }
-
-        await Task.CompletedTask; // keep async signature – STAGE 7
     }
-    finally
-    {
-        s_simulationMutex.UnsetInProgress(); // STAGE 7
-    }
-}
 }

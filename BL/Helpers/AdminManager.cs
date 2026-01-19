@@ -178,9 +178,11 @@ public static class AdminManager //stage 4
         {
             UpdateClock(Now.AddMinutes(s_interval));
 
-           
-            // STAGE 7 – run simulator logic asynchronously
-            _ = OrderManager.SimulateOrdersAsync();
+
+            // STAGE 7 – run simulator for orders
+            _ = Task.Run(() => OrderManager.SimulateOrdersAsync());
+            // STAGE 7 – run simulator for couriers 
+            _ = Task.Run(() => CourierManager.SimulateCouriersActivityAsync());
 
             try
             {

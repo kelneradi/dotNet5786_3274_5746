@@ -199,6 +199,13 @@ namespace Helpers
              Observers.NotifyItemUpdated(courier.Id); //  stage 5
              Observers.NotifyListUpdated();           //  stage 5
          }*/
+
+        // STAGE 7 – prevent overlapping simulation runs
+        private static readonly AsyncMutex s_simulationMutex = new(); 
+
+        // STAGE 7 – shared random
+        private static readonly Random s_rand = new();
+
         internal static async Task UpdateCourierAsync(BO.Courier courier)
         {
             // prevent changes while simulator is running
@@ -310,5 +317,256 @@ namespace Helpers
             Observers.NotifyItemUpdated(id); //  stage 5
             Observers.NotifyListUpdated();   //  stage 5
         }
+
+        public static async Task SimulateCouriersActivityAsync()
+        {
+            // STAGE 7 – prevent overlapping simulation runs
+            if (s_simulationMutex.CheckAndSetInProgress())
+                return;
+
+            try
+            {
+                var now = AdminManager.Now;            // STAGE 7 – use system clock
+                var cfg = AdminManager.GetConfig();    // STAGE 7
+
+                // ---------- Step 1: read concrete lists (ToList) under lock ----------
+                List<DO.Courier> couriers;
+                List<DO.Order> orders;
+                List<DO.Delivery> deliveries;
+
+                lock (AdminManager.BlMutex) // STAGE 7 – DAL access protected
+                {
+                    couriers = dal.Courier.ReadAll().Where(c => c.Active).ToList(); // ToList immediately
+                    orders = dal.Order.ReadAll().ToList();                          // ToList immediately
+                    deliveries = dal.Delivery.ReadAll().ToList();                   // ToList immediately
+                }
+
+                // For notifications (outside lock)
+                var changedCourierIds = new HashSet<int>();
+                var changedOrderIds = new HashSet<int>();
+                bool listChanged = false;
+
+                // Quick lookup: active delivery per courier (if exists)
+                var activeDeliveryByCourier =
+                    deliveries.Where(d => d.EndDelivery == null)
+                              .GroupBy(d => d.CourierId)
+                              .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.StartDelivery).First());
+
+                // Quick lookup: orders that currently have an active delivery
+                var orderHasActiveDelivery =
+                    deliveries.Where(d => d.EndDelivery == null)
+                              .Select(d => d.OrderId)
+                              .ToHashSet();
+
+                foreach (var courier in couriers)
+                {
+                    bool hasActive = activeDeliveryByCourier.TryGetValue(courier.Id, out var activeDel);
+
+                    // -----------------------------
+                    // 1) Courier has NO active delivery
+                    // -----------------------------
+                    if (!hasActive)
+                    {
+                        // 0.15 chance courier is "free" right now
+                        if (s_rand.NextDouble() > 0.15)
+                            continue;
+
+                        // 50% chance he actually chooses an order after opening the screen
+                        if (s_rand.NextDouble() > 0.50)
+                            continue;
+
+                        // Choose an order according to existing logic constraints (distance, etc.)
+                        // We simulate "open orders screen" WITHOUT network calls:
+                        // - only orders with status Open (no deliveries / last not active)
+                        // - within courier's personal/company max range
+                        var candidates = new List<DO.Order>();
+
+                        double courierMax = courier.MaximumPersonalDistanceForDelivery.HasValue
+                            ? (double)courier.MaximumPersonalDistanceForDelivery.Value
+                            : (double)cfg.MaxRange;
+
+                        double maxDistance = Math.Min(courierMax, (double)cfg.MaxRange);
+
+                        foreach (var o in orders)
+                        {
+                           
+                            {
+                                if (orderHasActiveDelivery.Contains(o.Id))
+                                    continue;
+
+                                if (deliveries.Any(d => d.OrderId == o.Id && d.EndDelivery != null))
+                                    continue;
+
+                                double Distance = AirDistanceKm(cfg.Latitude, cfg.Longitude, o.Latitude, o.Longitude);
+                                if (Distance <= maxDistance)
+                                    candidates.Add(o);
+                            }
+
+                            // must be "Open": no deliveries at all OR last ended (i.e., no active)
+                            // (We already ensured no active delivery above, so we accept it as open candidate)
+                            double air = AirDistanceKm(cfg.Latitude, cfg.Longitude, o.Latitude, o.Longitude);
+                            if (air <= maxDistance)
+                                candidates.Add(o);
+                        }
+
+                        if (candidates.Count == 0)
+                            continue;
+
+                        var chosen = candidates[s_rand.Next(candidates.Count)];
+
+                        // Create new delivery (DAL call under lock, as tight as possible)
+                        lock (AdminManager.BlMutex)
+                        {
+                            dal.Delivery.Create(new DO.Delivery
+                            {
+                                CourierId = courier.Id,
+                                OrderId = chosen.Id,
+                                StartDelivery = now,                 // STAGE 7 – system clock
+                                EndDelivery = null,
+                                CompletionType = null,
+                                ShippingType = courier.ShippingType,
+                                Distance = AirDistanceKm(cfg.Latitude, cfg.Longitude, chosen.Latitude, chosen.Longitude) // store distance
+                            });
+                        }
+                              activeDeliveryByCourier[courier.Id] =
+                               new DO.Delivery
+                                 { 
+                                 CourierId = courier.Id,
+                                 OrderId = chosen.Id,
+                                 StartDelivery = now
+                                 };
+
+
+                        changedCourierIds.Add(courier.Id);
+                        changedOrderIds.Add(chosen.Id);
+                        listChanged = true;
+
+                        // Update local cache to avoid double assignment in same tick
+                        orderHasActiveDelivery.Add(chosen.Id);
+
+                        continue;
+                    }
+
+                    
+                    //  Courier HAS active delivery
+                    
+
+                    // 10% chance manager cancels (only if not completed yet)
+                    if (s_rand.NextDouble() < 0.10)
+                    {
+                        lock (AdminManager.BlMutex)
+                        {
+                            dal.Delivery.Update(activeDel with
+                            {
+                                EndDelivery = now,
+                                CompletionType = DO.DeliveryCompletionType.Cancelled
+                            });
+                        }
+
+                        changedCourierIds.Add(courier.Id);
+                        changedOrderIds.Add(activeDel.OrderId);
+                        listChanged = true;
+                        continue;
+                    }
+
+                    // Check if enough time passed based on distance + speed + random buffer
+                    var order = orders.FirstOrDefault(o => o.Id == activeDel.OrderId);
+                    if (order == null)
+                        continue;
+
+                    double distanceKm = activeDel.Distance;
+                    if (distanceKm <= 0)
+                        distanceKm = AirDistanceKm(cfg.Latitude, cfg.Longitude, order.Latitude, order.Longitude);
+
+                    double speedKmPerHour = courier.ShippingType switch
+                    {
+                        DO.ShippingType.Car => cfg.AvgSpeedCar,
+                        DO.ShippingType.Motorcycle => cfg.AvgSpeedMoto,
+                        DO.ShippingType.Bike => cfg.AvgSpeedBike,
+                        _ => cfg.AvgSpeedWalk
+                    };
+
+                    // required minutes = distance/speed + random (0..10)
+                    double requiredMinutes = CalcRequiredMinutes(distanceKm, speedKmPerHour) + s_rand.Next(0, 11);
+
+                    if ((now - activeDel.StartDelivery) >= TimeSpan.FromMinutes(requiredMinutes))
+                    {
+                        // diversify completion types when finishing after "reasonable time"
+                        // (mostly Provided, sometimes Cancelled)
+                        var completion =
+                            (s_rand.NextDouble() < 0.85)
+                                ? DO.DeliveryCompletionType.Provided
+                                : DO.DeliveryCompletionType.Cancelled;
+
+                        lock (AdminManager.BlMutex)
+                        {
+                            dal.Delivery.Update(activeDel with
+                            {
+                                EndDelivery = now,
+                                CompletionType = completion
+                            });
+                        }
+
+                        changedCourierIds.Add(courier.Id);
+                        changedOrderIds.Add(activeDel.OrderId);
+                        listChanged = true;
+                    }
+                }
+
+                // ---------- Notifications OUTSIDE lock ----------
+                foreach (var cid in changedCourierIds)
+                    Observers.NotifyItemUpdated(cid);
+
+                foreach (var oid in changedOrderIds)
+                    BL.Helpers.OrderManager.Observers.NotifyItemUpdated(oid);
+
+                if (listChanged)
+                {
+                    Observers.NotifyListUpdated();
+                    BL.Helpers.OrderManager.Observers.NotifyListUpdated();
+                }
+
+                await Task.CompletedTask;
+            }
+            finally
+            {
+                s_simulationMutex.UnsetInProgress();
+            }
+        }
+
+        // ---- helpers (inside CourierManager) ----
+        private static double CalcRequiredMinutes(double distanceKm, double speedKmPerHour)
+        {
+            if (speedKmPerHour <= 0) return double.MaxValue;
+            return (distanceKm / speedKmPerHour) * 60.0;
+        }
+
+        private static double AirDistanceKm(double companyLat, double companyLon, double? orderLat, double? orderLon)
+        {
+            double lat2 = Convert.ToDouble(orderLat);
+            double lon2 = Convert.ToDouble(orderLon);
+            return DistanceInKm(companyLat, companyLon, lat2, lon2);
+        }
+
+        // Haversine
+        private static double DistanceInKm(double lat1, double lon1, double lat2, double lon2)
+        {
+            const double R = 6371.0;
+            double dLat = DegreesToRadians(lat2 - lat1);
+            double dLon = DegreesToRadians(lon2 - lon1);
+
+            double a =
+                Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
+                Math.Cos(DegreesToRadians(lat1)) * Math.Cos(DegreesToRadians(lat2)) *
+                Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+
+            double c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+            return R * c;
+        }
+
+        private static double DegreesToRadians(double deg) => deg * Math.PI / 180.0;
+
+
+
     }
 }
