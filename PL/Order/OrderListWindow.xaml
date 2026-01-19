@@ -6,6 +6,7 @@
         Height="650" Width="1100"
         WindowStartupLocation="Manual" Top="45"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="CanResizeWithGrip"
         Loaded="Window_Loaded" Closed="Window_Closed"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
 
@@ -92,7 +93,8 @@
 
                         <!-- Right side: add new order button -->
                         <Button Content="+ New Order"
-                                Style="{StaticResource ModernCoffeeButton}" 
+                                Style="{StaticResource ModernCoffeeButton}"
+                                IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource NotConverter}}"
                                 DockPanel.Dock="Right"
                                 HorizontalAlignment="Right"
                                 Width="150"
@@ -202,7 +204,7 @@
 
                             <!-- Remaining time column -->
                             <DataGridTextColumn Header="⏱️ Remaining"
-                                                Binding="{Binding TimeRemaining}"
+                                                Binding="{Binding TimeRemaining, StringFormat='{}{0:hh\\:mm\\:ss}'}"
                                                 Width="120">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
@@ -222,6 +224,7 @@
                                         <Button Content="🗑️"
                                                 Click="Delete_Click"
                                                 Style="{StaticResource CoffeeSecondaryButton}" 
+                                                IsEnabled="{Binding DataContext.IsSimulatorRunning, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotConverter}}"
                                                 Width="35"
                                                 Height="30"
                                                 Background="#40FF0000"/>

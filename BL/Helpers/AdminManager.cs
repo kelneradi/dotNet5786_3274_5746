@@ -172,26 +172,25 @@ public static class AdminManager //stage 4
     /// <summary>
     /// Main simulator loop
     /// </summary>
-    private static void clockRunner()
+    private static async void clockRunner() 
     {
         while (!s_stop)
         {
-            UpdateClock(Now.AddMinutes(s_interval));
-
-
-            // STAGE 7 – run simulator logic asynchronously
-            _ = OrderManager.SimulateOrdersAsync();
+            
+            UpdateClock(Now.AddMinutes(s_interval));//the clock is runnig
+            await OrderManager.SimulateOrdersAsync();
 
             try
             {
-                Thread.Sleep(1000); // 1 second
+                await Task.Delay(1000); 
             }
-            catch (ThreadInterruptedException) { }
+            catch (Exception) { }
         }
     }
-
     internal static bool IsAdmin(int requesterId)
         => requesterId == s_dal.Config.ManagerId;
+   
+    public static bool IsSimulatorRunning => s_thread != null; 
 
     #endregion
 }

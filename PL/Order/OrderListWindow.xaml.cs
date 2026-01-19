@@ -42,6 +42,13 @@ namespace PL.Order
         public static readonly DependencyProperty SelectedOrderStatusProperty =
             DependencyProperty.Register(nameof(SelectedOrderStatus), typeof(BO.OrderStatus?), typeof(OrderListWindow),
                 new PropertyMetadata(null, OnFilterChanged));
+        public bool IsSimulatorRunning
+        {
+            get => (bool)GetValue(IsSimulatorRunningProperty);
+            set => SetValue(IsSimulatorRunningProperty, value);
+        }
+        public static readonly DependencyProperty IsSimulatorRunningProperty =
+            DependencyProperty.Register(nameof(IsSimulatorRunning), typeof(bool), typeof(OrderListWindow), new PropertyMetadata(false));
 
 
         public BO.OrderInList? SelectedOrder { get; set; }
@@ -61,7 +68,7 @@ namespace PL.Order
 
             _adminId = adminId;
 
-            SelectedOrderStatus = BO.OrderStatus.Open;
+            SelectedOrderStatus = null; //becouse we want to show all orders at the begining
 
             try
             {
@@ -78,17 +85,18 @@ namespace PL.Order
             ApplyFilter();
 
             s_bl.Orders.AddObserver(LoadOrders);
+            s_bl.Admin.AddClockObserver(LoadOrders);//we add the clock observer to refresh the order list when time changes (for simulator)
         }
 
         private void Window_Closed(object sender, EventArgs e)
         {
             s_bl.Orders.RemoveObserver(LoadOrders);
             s_bl.Admin.RemoveConfigObserver(ConfigObserver);
+            s_bl.Admin.RemoveClockObserver(LoadOrders);
         }
 
         private void LoadOrders()
         {
-            
             if (_orderMutex.CheckAndSetLoadInProgressOrRestartRequired())
                 return;
 
@@ -96,11 +104,13 @@ namespace PL.Order
             {
                 try
                 {
+                    
+                    IsSimulatorRunning = s_bl.Admin.IsSimulatorRunning();
+
                     ApplyFilter();
                 }
                 finally
                 {
-                    
                     if (await _orderMutex.UnsetLoadInProgressAndCheckRestartRequested())
                         LoadOrders();
                 }

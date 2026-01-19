@@ -137,7 +137,7 @@ namespace Helpers
 
         // ---------- Login / Get / List / CRUD ----------
 
-        internal static BO.UserRole Login(int id, string password)
+        /*internal static BO.UserRole Login(int id, string password)
         {
             var courier = dal.Courier.Read(id)
                 ?? throw new BO.InvalidInputException("User not found");
@@ -146,24 +146,61 @@ namespace Helpers
                 throw new BO.InvalidInputException("Wrong password");
 
             return courier.IsAdmin ? BO.UserRole.Manager : BO.UserRole.Courier;
+        }*/
+       internal static BO.UserRole Login(int id, string password)
+        {
+            
+            var config = dal.Config;
+            if (id == config.ManagerId && password == config.ManagerPassword)
+            {
+                return BO.UserRole.Manager;
+            }
+
+            
+            var courier = dal.Courier.Read(id);
+            if (courier != null && courier.Password == password)
+            {
+                return BO.UserRole.Courier;
+            }
+
+            throw new BLNotFoundException("ID or Password incorrect");
         }
 
         internal static IEnumerable<BO.CourierInList> GetAllCouriers()
         {
-            return dal.Courier.ReadAll()
-                .Select(c => new BO.CourierInList
+            // 1. שליפת כל הנתונים הנדרשים מה-DAL פעם אחת (לשיפור ביצועים)
+            var allDeliveries = dal.Delivery.ReadAll().ToList();
+            var now = AdminManager.Now; // שימוש בזמן המערכת הנוכחי
+
+            return dal.Courier.ReadAll().Select(c =>
+            {
+                // 2. סינון משלוחים שהסתיימו בהצלחה עבור השליח הספציפי
+                var deliveredByCourier = allDeliveries.Where(d =>
+                    d.CourierId == c.Id &&
+                    d.EndDelivery != null &&
+                    d.CompletionType == DO.DeliveryCompletionType.Provided);
+
+                return new BO.CourierInList
                 {
                     Id = c.Id,
                     FullName = c.FullName,
                     Active = c.Active,
                     ShippingType = (BO.ShippingType)c.ShippingType,
                     StartWork = c.StartWork,
-                    DailyDeliveredCount = 0,
-                    MonthlyDeliveredCount = 0,
-                    CurrentOrderId = null
-                });
-        }
 
+                    
+                    CurrentOrderId = allDeliveries.FirstOrDefault(d => d.CourierId == c.Id && d.EndDelivery == null)?.OrderId,
+
+                    
+                    DailyDeliveredCount = deliveredByCourier.Count(d => d.EndDelivery!.Value.Date == now.Date),
+
+                    
+                    MonthlyDeliveredCount = deliveredByCourier.Count(d =>
+                        d.EndDelivery!.Value.Month == now.Month &&
+                        d.EndDelivery!.Value.Year == now.Year)
+                };
+            });
+        }
         internal static BO.Courier GetCourier(int id)
         {
             var c = dal.Courier.Read(id)

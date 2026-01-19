@@ -16,15 +16,15 @@ namespace BlApi
 
         BO.Config GetConfig();
         void SetConfig(BO.Config config);
-
-        #region Stage 5
         void AddConfigObserver(Action configObserver);
         void RemoveConfigObserver(Action configObserver);
         void AddClockObserver(Action clockObserver);
         void RemoveClockObserver(Action clockObserver);
         void StopSimulator();
         void StartSimulator(int interval);
-        #endregion Stage 5
+        bool IsSimulatorRunning();
+       
+
 
 
 

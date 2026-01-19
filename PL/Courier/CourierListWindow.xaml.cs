@@ -23,11 +23,11 @@ namespace PL.Courier
         public CourierListWindow(int adminId)
         {
             InitializeComponent();
-            //this is a registeration for the event of dragging the window
+            /*//this is a registeration for the event of dragging the window
             MouseDown += (s, e) =>
             {
                 if (e.LeftButton == MouseButtonState.Pressed) DragMove(); // Enable window dragging
-            };
+            };*/
 
 
             if (adminId <= 0)
@@ -70,7 +70,14 @@ namespace PL.Courier
             DependencyProperty.Register(nameof(FilterIsActive), typeof(bool?), typeof(CourierListWindow), new PropertyMetadata(null));
 
         // Holds the courier selected in the DataGrid for update/delete actions
-        public CourierInList? SelectedCourier { get; set; }
+        public CourierInList? SelectedCourier
+        {
+            get => (CourierInList?)GetValue(SelectedCourierProperty);
+            set => SetValue(SelectedCourierProperty, value);
+        }
+
+        public static readonly DependencyProperty SelectedCourierProperty =
+            DependencyProperty.Register(nameof(SelectedCourier), typeof(CourierInList), typeof(CourierListWindow), new PropertyMetadata(null));
 
         #endregion
 
@@ -98,7 +105,7 @@ namespace PL.Courier
         /// </summary>
         private void LoadCourierList()
         {
-            // בדיקה האם עדכון כבר רץ או שנדרש רענון מחדש
+            
             if (_courierMutex.CheckAndSetLoadInProgressOrRestartRequired())
                 return;
 
@@ -170,12 +177,21 @@ namespace PL.Courier
             new CourierWindow(_adminId).ShowDialog();
         }
 
-        private void CourierDataGrid_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private void CourierDataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
-            if (SelectedCourier != null)
+            
+            if (sender is DataGrid grid && grid.SelectedItem is CourierInList courier)
             {
-                // Opens the individual courier window in "Update Mode" for the selected item
-                new CourierWindow(_adminId, SelectedCourier.Id).ShowDialog();
+                new CourierWindow(_adminId, courier.Id).ShowDialog();
+            }
+        }
+
+      
+        private void Window_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.LeftButton == MouseButtonState.Pressed)
+            {
+                DragMove();
             }
         }
 
@@ -191,8 +207,7 @@ namespace PL.Courier
                     try
                     {
                         s_bl.Couriers.DeleteCourier(_adminId, courierId);
-                        // No need to call LoadCourierList() manually here; 
-                        // the BL's Observer mechanism will trigger it automatically.
+                        
                     }
                     catch (Exception ex)
                     {
@@ -201,6 +216,7 @@ namespace PL.Courier
                 }
             }
         }
+       
 
         /// <summary>
         /// Navigates back to the Admin Management Console.

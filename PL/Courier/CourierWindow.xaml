@@ -160,24 +160,43 @@
 
                             <!-- Current active order display -->
                             <Border Background="#30000000"
-                                    CornerRadius="8"
-                                    Padding="10"
-                                    Margin="0,10,0,0">
+         CornerRadius="12"
+        Padding="15"
+        Margin="0,15,0,0"
+        Visibility="{Binding CurrentCourier.CurrentOrder, Converter={StaticResource NullToVisibilityConverter}}">
 
-                                <StackPanel Orientation="Horizontal"
-                                            HorizontalAlignment="Center">
+                                <StackPanel>
+                                    <TextBlock Text="📦 ACTIVE MISSION" 
+                   Foreground="{StaticResource CoffeeGold}" 
+                   FontWeight="ExtraBold" FontSize="14" 
+                   HorizontalAlignment="Center" Margin="0,0,0,10"/>
 
-                                    <TextBlock Text="📦 Active Order:"
-                                               Foreground="{StaticResource CoffeeGold}"
-                                               FontWeight="Bold"
-                                               FontSize="12"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
 
-                                    <TextBlock Text="{Binding CurrentCourier.CurrentOrder.OrderId,
-                                                              TargetNullValue='None'}"
-                                               Foreground="White"
-                                               FontWeight="Bold"
-                                               Margin="10,0"
-                                               FontSize="12"/>
+                                        <Label Content="Order ID:" FontSize="11" Grid.Row="0" Grid.Column="0"/>
+                                        <TextBlock Text="{Binding CurrentCourier.CurrentOrder.OrderId}" 
+                       Foreground="White" FontWeight="Bold" VerticalAlignment="Center" 
+                       Grid.Row="0" Grid.Column="1" Margin="5,6,0,0"/>
+
+                                        <Label Content="Destination:" FontSize="11" Grid.Row="1" Grid.Column="0"/>
+                                        <TextBlock Text="{Binding CurrentCourier.CurrentOrder.Address}" 
+                       Foreground="White" TextWrapping="Wrap" 
+                       Grid.Row="1" Grid.Column="1" Margin="5,6,0,0"/>
+
+                                        <Label Content="Time Left:" FontSize="11" Grid.Row="2" Grid.Column="0"/>
+                                        <TextBlock Text="{Binding CurrentCourier.CurrentOrder.time, StringFormat='{}{0:hh\\:mm\\:ss}'}" 
+                       Foreground="#D4A373" FontWeight="Bold" 
+                       Grid.Row="2" Grid.Column="1" Margin="5,6,0,0"/>
+                                    </Grid>
                                 </StackPanel>
                             </Border>
 

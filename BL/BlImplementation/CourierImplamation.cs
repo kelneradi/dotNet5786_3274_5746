@@ -5,9 +5,12 @@ using Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 
 public class CourierImplementation : ICourier
 {
+    private static readonly IBl s_bl = Factory.Get();
+
     public UserRole Login(int id, string password)
     {
         return CourierManager.Login(id, password);
@@ -25,14 +28,12 @@ public class CourierImplementation : ICourier
 
     public Courier? Read(int requesterId, int id)
     {
-        
         return CourierManager.GetCourier(id);
     }
 
     public IEnumerable<CourierInList> ReadAll(int requesterId)
     {
         CourierManager.ValidateRequester(requesterId, mustBeAdmin: true);
-
         return CourierManager.GetAllCouriers();
     }
 
@@ -50,60 +51,60 @@ public class CourierImplementation : ICourier
 
         return sortBy switch
         {
-            CourierListSortBy.ByName   => list.OrderBy(c => c.FullName),
+            CourierListSortBy.ByName => list.OrderBy(c => c.FullName),
             CourierListSortBy.ByActive => list.OrderBy(c => c.Active),
-            _                          => list.OrderBy(c => c.Id),
+            _ => list.OrderBy(c => c.Id),
         };
     }
 
-    /*public void UpdateCourier(int requesterId, Courier courier)
+    
+
+    public async Task UpdateCourierAsync(int requesterId, Courier courier)
     {
+        //we do not want an action to be made while the simulator is running
+        AdminManager.ThrowOnSimulatorIsRunning();
+
         CourierManager.ValidateRequester(requesterId, mustBeAdmin: true);
         CourierManager.ValidateCourierFormat(courier);
-        CourierManager.UpdateCourier(courier);
-    }*/
-    public Task UpdateCourierAsync(int requesterId, Courier courier)
+
+        // we use await to make sure that action was finished 
+        await CourierManager.UpdateCourierAsync(requesterId, courier);
+    }
+
+    public async Task AddCourierAsync(int requesterId, Courier courier)
     {
+        
+        AdminManager.ThrowOnSimulatorIsRunning();
+
         CourierManager.ValidateRequester(requesterId, mustBeAdmin: true);
         CourierManager.ValidateCourierFormat(courier);
-        Task task = CourierManager.UpdateCourierAsync(requesterId,courier);
-        return Task.CompletedTask;
+
+        
+        await CourierManager.AddCourierAsync(courier);
     }
 
     public void DeleteCourier(int requesterId, int courierId)
     {
+        
+        AdminManager.ThrowOnSimulatorIsRunning();
+
         CourierManager.ValidateRequester(requesterId, mustBeAdmin: true);
-
-        if (!CourierManager.IsIsraeliValidId(courierId))
-            throw new BLUnauthorizedException("Invalid courier id");
-
         CourierManager.DeleteCourier(courierId);
     }
 
-    public Task AddCourierAsync(int requesterId, Courier courier)
-    {
-        CourierManager.ValidateRequester(requesterId, mustBeAdmin: true);
-        CourierManager.ValidateCourierFormat(courier);
-        CourierManager.AddCourierAsync(courier);
-        return Task.CompletedTask;
-    }
     #region Stage 5 - Observer
 
     public void AddObserver(Action listObserver) =>
-        CourierManager.Observers.AddListObserver(listObserver);//stage 5
-
+        CourierManager.Observers.AddListObserver(listObserver);
 
     public void AddObserver(int id, Action observer) =>
-        CourierManager.Observers.AddObserver(id, observer);//stage 5
-
+        CourierManager.Observers.AddObserver(id, observer);
 
     public void RemoveObserver(Action listObserver) =>
-        CourierManager.Observers.RemoveListObserver(listObserver);//stage 5
-
+        CourierManager.Observers.RemoveListObserver(listObserver);
 
     public void RemoveObserver(int id, Action observer) =>
-        CourierManager.Observers.RemoveObserver(id, observer);//stage 5
-
+        CourierManager.Observers.RemoveObserver(id, observer);
 
     #endregion
 }

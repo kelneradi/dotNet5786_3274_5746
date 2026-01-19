@@ -131,8 +131,8 @@
                         <Button Content="Reset DB" Click="btnResetDataBase_Click" Style="{StaticResource ModernCoffeeButton}" Margin="5" BorderBrush="Red" BorderThickness="1"
                                 IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource NotConverter}}"/>
 
-                        <Button Content="Orders" Click="btnHandleOrders_Click" Style="{StaticResource ModernCoffeeButton}" Margin="5"/>
-                        <Button Content="Couriers" Click="btnHandleCouriers_Click" Style="{StaticResource ModernCoffeeButton}" Margin="5"/>
+                        <Button Content="📦 Orders" Click="btnHandleOrders_Click" Style="{StaticResource ModernCoffeeButton}" Margin="5"/>
+                        <Button Content="👤Couriers" Click="btnHandleCouriers_Click" Style="{StaticResource ModernCoffeeButton}" Margin="5"/>
                     </UniformGrid>
 
                     <Button Content="Close Dashboard" Click="btClose_Click" Style="{StaticResource CoffeeSecondaryButton}" Width="160" Height="35" Margin="0,25,0,0" HorizontalAlignment="Center"/>

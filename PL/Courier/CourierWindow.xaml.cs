@@ -22,7 +22,13 @@ namespace PL.Courier
         }
         public static readonly DependencyProperty CurrentCourierProperty =
             DependencyProperty.Register(nameof(CurrentCourier), typeof(BO.Courier), typeof(CourierWindow), new PropertyMetadata(null));
-
+        public bool IsSimulatorRunning
+        {
+            get => (bool)GetValue(IsSimulatorRunningProperty);
+            set => SetValue(IsSimulatorRunningProperty, value);
+        }
+        public static readonly DependencyProperty IsSimulatorRunningProperty =
+            DependencyProperty.Register(nameof(IsSimulatorRunning), typeof(bool), typeof(CourierWindow), new PropertyMetadata(false));
         public string ButtonText
         {
             get => (string)GetValue(ButtonTextProperty);
@@ -53,6 +59,7 @@ namespace PL.Courier
                     CurrentCourier = s_bl.Couriers.Read(managerId, courierId);
 
                     s_bl.Couriers.AddObserver(courierId, () => LoadCourierData(courierId));
+                    s_bl.Admin.AddClockObserver(() => LoadCourierData(courierId));
                 }
                 else
                 {
@@ -147,7 +154,6 @@ namespace PL.Courier
         protected override void OnClosed(EventArgs e)
         {
             base.OnClosed(e);
-            // ⭐ חובה: הסרת הרישום כמשקיף למניעת קריסות של חלונות סגורים ברקע
             if (CurrentCourier != null)
                 s_bl.Couriers.RemoveObserver(CurrentCourier.Id, () => LoadCourierData(CurrentCourier.Id));
         }
