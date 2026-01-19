@@ -143,7 +143,10 @@ internal class Program
             MaximumPersonalDistanceForDelivery: maxDistance,
             StartWork: startWork,
             Role: UserRole.Courier,   
-            IsAdmin: false            
+            IsAdmin: false,
+            Latitude: null,
+            Longitude: null,
+            Address: null
         );
 
 

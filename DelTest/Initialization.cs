@@ -280,7 +280,10 @@ new("Zeev Kaduri", "zeevkadu20@gmail.com", 328203815, UserRole.Courier, true)
             MaximumPersonalDistanceForDelivery: null,
             StartWork: s_dal.Config.Clock,
             Role: UserRole.Manager,
-            IsAdmin: true
+            IsAdmin: true,
+            Latitude: s_dal.Config.Latitude,
+            Longitude: s_dal.Config.Longitude,
+            Address: s_dal.Config.CompanyAddress
         ));
     }
     /// <summary>
@@ -329,7 +332,11 @@ new("Zeev Kaduri", "zeevkadu20@gmail.com", 328203815, UserRole.Courier, true)
                 MaximumPersonalDistanceForDelivery: personalDistance,
                 StartWork: startWork,
                 Role: UserRole.Courier,
+                Latitude: null,
+                Longitude: null,
+                Address: null,
                 IsAdmin: false);
+
 
             s_dal!.Courier.Create(courier);
         }

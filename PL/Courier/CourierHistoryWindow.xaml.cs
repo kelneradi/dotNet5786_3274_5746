@@ -1,9 +1,10 @@
-﻿using System;
+﻿using BlApi;
+using BO;
+using Helpers;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
-using BO;
-using BlApi;
 
 namespace PL.Courier
 {
@@ -12,6 +13,7 @@ namespace PL.Courier
         private static readonly IBl s_bl = Factory.Get();
         private readonly int _currentAskerId;
         private readonly int _viewedCourierId;
+        private readonly ObserverMutex _historyMutex = new();
 
         #region Dependency Properties
         public IEnumerable<BO.ClosedDeliveryInList> ClosedDeliveryList
@@ -57,15 +59,28 @@ namespace PL.Courier
 
         private void LoadData()
         {
-            Dispatcher.Invoke(() => {
+            
+            if (_historyMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            
+            Dispatcher.BeginInvoke(async () =>
+            {
                 try
                 {
-                    ClosedDeliveryList = s_bl.Orders.GetClosedDeliveriesForCourier(
-                        _currentAskerId, _viewedCourierId, SelectedOrderType, SelectedSortBy);
+                    
+                    ClosedDeliveryList = await Task.Run(() => s_bl.Orders.GetClosedDeliveriesForCourier(
+                        _currentAskerId, _viewedCourierId, SelectedOrderType, SelectedSortBy));
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
-                    MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    
+                }
+                finally
+                {
+                    
+                    if (await _historyMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                        LoadData();
                 }
             });
         }

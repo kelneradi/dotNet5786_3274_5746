@@ -1,8 +1,9 @@
-﻿using System;
+﻿using BlApi;
+using BO;
+using System;
 using System.Collections.Generic;
 using System.Windows;
-using BO;
-using BlApi;
+using System.Windows.Input;
 
 namespace PL.Order
 {
@@ -15,7 +16,7 @@ namespace PL.Order
         private static readonly IBl s_bl = Factory.Get();
         private readonly int _askerId;
         private readonly int _courierId;
-
+        private readonly Helpers.ObserverMutex _ordersMutex = new();
         /// <summary>
         /// List of orders currently available for pick-up.
         /// </summary>
@@ -54,37 +55,46 @@ namespace PL.Order
         /// </summary>
         private void LoadOrders()
         {
-            Dispatcher.Invoke(() => {
+            
+            if (_ordersMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            Dispatcher.BeginInvoke(async () =>
+            {
                 try
                 {
-                    OpenOrders = s_bl.Orders.GetOpenOrdersForCourier(_askerId, _courierId, null, null);
+                    
+                    OpenOrders = await Task.Run(() => s_bl.Orders.GetOpenOrdersForCourier(_askerId, _courierId, null, null));
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
-                    MessageBox.Show($"Data loading error: {ex.Message}", "System Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    
+                }
+                finally
+                {
+                 
+                    if (await _ordersMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                        LoadOrders();
                 }
             });
         }
-
 
         /// <summary>
         /// Handles the order picking process by a courier.
         /// Fixes NullReferenceException by capturing ID before collection refresh.
         /// </summary>
-        private void BtnPick_Click(object sender, RoutedEventArgs e)
+        private async void BtnPick_Click(object sender, RoutedEventArgs e)
         {
-           
             if (SelectedOrder == null) return;
 
-            
             int savedOrderId = SelectedOrder.OrderId;
+            Mouse.OverrideCursor = Cursors.Wait; 
 
             try
             {
                 
-                s_bl.Orders.SelectOrderForDelivery(_askerId, _courierId, savedOrderId);
+                await s_bl.Orders.SelectOrderForDelivery(_askerId, _courierId, savedOrderId);
 
-               
                 MessageBox.Show($"Order #{savedOrderId} assigned to you successfully.",
                                 "Success",
                                 MessageBoxButton.OK,
@@ -94,11 +104,13 @@ namespace PL.Order
             }
             catch (Exception ex)
             {
-                
                 MessageBox.Show(ex.Message, "Assignment Failed", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+            finally
+            {
+                Mouse.OverrideCursor = null;
+            }
         }
-
         private void Window_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
             if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed) DragMove();

@@ -34,6 +34,17 @@
         <conv:ScheduleStatusToBrushConverter x:Key="ScheduleStatusToBrushKey"/>
 
 
+        <conv:NotConverter x:Key="NotConverter"/>
+
+        <conv:BooleanToSimulatorTextConverter x:Key="StatusConverter"/>
+
+
+
+
+        <conv:NotBooleanConverter x:Key="NotBooleanConverterkey"/>
+
+
+
         <!-- ===================== -->
         <!-- COLOR PALETTE -->
         <!-- ===================== -->

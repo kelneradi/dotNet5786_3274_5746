@@ -20,14 +20,14 @@ namespace BlApi
 
         Order GetOrder(int requesterId, int orderId);
 
-        Task UpdateOrder(int requesterId, Order order);
+        Task UpdateOrderAsync(int requesterId, Order order);
         void CancelOrder(int requesterId, int orderId);
         void DeleteOrder(int requesterId, int orderId);
-        Task AddOrder(int requesterId, Order order);
+        Task<int> AddOrderAsync(int requesterId, Order order);
 
-        void CompleteDelivery(int requesterId, int courierId, int deliveryId);
+        Task CompleteDeliveryAsync(int adminId, int courierId, int deliveryId);
 
-        void SelectOrderForDelivery(int requesterId, int courierId, int orderId);
+        Task SelectOrderForDelivery(int requesterId, int courierId, int orderId);
 
         IEnumerable<ClosedDeliveryInList> GetClosedDeliveriesForCourier(
             int requesterId,

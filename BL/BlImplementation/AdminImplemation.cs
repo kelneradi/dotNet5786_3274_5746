@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using BlApi;
 using BO;
 using Helpers;
+
 namespace BlImplementation;
 
 internal class AdminImplementation : IAdmin
@@ -16,9 +17,9 @@ internal class AdminImplementation : IAdmin
         AdminManager.ForwardClock(unit);
     }
 
-    public DateTime GetClock() => AdminManager.Now; // read-only
+    public DateTime GetClock() => AdminManager.Now;
 
-    public Config GetConfig() => AdminManager.GetConfig(); // read-only
+    public Config GetConfig() => AdminManager.GetConfig();
 
     public void InitializeDB()
     {
@@ -38,29 +39,33 @@ internal class AdminImplementation : IAdmin
         AdminManager.SetConfig(config);
     }
 
+    
+    public bool IsSimulatorRunning() => AdminManager.IsSimulatorRunning;
 
-    #region Stage 5
+    #region Stage 5 - Observers
     public void AddClockObserver(Action clockObserver) =>
-    AdminManager.ClockUpdatedObservers += clockObserver;
+        AdminManager.ClockUpdatedObservers += clockObserver;
+
     public void RemoveClockObserver(Action clockObserver) =>
-    AdminManager.ClockUpdatedObservers -= clockObserver;
+        AdminManager.ClockUpdatedObservers -= clockObserver;
+
     public void AddConfigObserver(Action configObserver) =>
-   AdminManager.ConfigUpdatedObservers += configObserver;
+        AdminManager.ConfigUpdatedObservers += configObserver;
+
     public void RemoveConfigObserver(Action configObserver) =>
-    AdminManager.ConfigUpdatedObservers -= configObserver;
-    #endregion Stage 5
+        AdminManager.ConfigUpdatedObservers -= configObserver;
+    #endregion
 
-    // STAGE 7 – Simulator control
-
+    #region Stage 7 – Simulator control
     public void StartSimulator(int interval)
     {
-        AdminManager.ThrowOnSimulatorIsRunning(); // STAGE 7
-        AdminManager.Start(interval);             // STAGE 7
+        AdminManager.ThrowOnSimulatorIsRunning();
+        AdminManager.Start(interval);
     }
 
     public void StopSimulator()
     {
-        AdminManager.Stop();                      // STAGE 7
+        AdminManager.Stop();
     }
-
+    #endregion
 }

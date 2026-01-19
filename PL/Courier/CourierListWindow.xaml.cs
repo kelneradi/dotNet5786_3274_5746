@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace PL.Courier
 {
@@ -17,10 +18,25 @@ namespace PL.Courier
     {
         private readonly int _adminId;
         private static readonly IBl s_bl = Factory.Get();
+        private readonly Helpers.ObserverMutex _courierMutex = new();
 
         public CourierListWindow(int adminId)
         {
             InitializeComponent();
+            /*//this is a registeration for the event of dragging the window
+            MouseDown += (s, e) =>
+            {
+                if (e.LeftButton == MouseButtonState.Pressed) DragMove(); // Enable window dragging
+            };*/
+
+
+            if (adminId <= 0)
+            {
+                MessageBox.Show("Invalid session: No requester ID provided.", "Security Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                this.Close();
+                return;
+            }
+
             _adminId = adminId;
         }
 
@@ -54,7 +70,14 @@ namespace PL.Courier
             DependencyProperty.Register(nameof(FilterIsActive), typeof(bool?), typeof(CourierListWindow), new PropertyMetadata(null));
 
         // Holds the courier selected in the DataGrid for update/delete actions
-        public CourierInList? SelectedCourier { get; set; }
+        public CourierInList? SelectedCourier
+        {
+            get => (CourierInList?)GetValue(SelectedCourierProperty);
+            set => SetValue(SelectedCourierProperty, value);
+        }
+
+        public static readonly DependencyProperty SelectedCourierProperty =
+            DependencyProperty.Register(nameof(SelectedCourier), typeof(CourierInList), typeof(CourierListWindow), new PropertyMetadata(null));
 
         #endregion
 
@@ -82,30 +105,34 @@ namespace PL.Courier
         /// </summary>
         private void LoadCourierList()
         {
-            try
+            
+            if (_courierMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            Application.Current.Dispatcher.BeginInvoke(async () =>
             {
-                // Fetch all couriers from the Business Logic layer
-                var list = s_bl.Couriers.ReadAll(_adminId);
-
-                // Apply Vehicle Type Filter
-                if (FilterType != null)
+                try
                 {
-                    list = list.Where(c => c.ShippingType == FilterType);
-                }
+                    
+                    var list = s_bl.Couriers.ReadAll(_adminId);
 
-                // Apply Active Status Filter
-                if (FilterIsActive != null)
+                    
+                    if (FilterType != null) list = list.Where(c => c.ShippingType == FilterType);
+                    if (FilterIsActive != null) list = list.Where(c => c.Active == FilterIsActive);
+
+                    CourierList = list.ToList();
+                }
+                catch (Exception ex)
                 {
-                    list = list.Where(c => c.Active == FilterIsActive);
+                   
                 }
-
-                // Update the UI-bound property
-                CourierList = list.ToList();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Failed to load couriers: {ex.Message}", "System Error", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
+                finally
+                {
+                   
+                    if (await _courierMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                        LoadCourierList();
+                }
+            });
         }
 
         #endregion
@@ -123,7 +150,11 @@ namespace PL.Courier
                 if (item.Tag == null)
                     FilterIsActive = null;
                 else
-                    FilterIsActive = bool.Parse(item.Tag.ToString());
+                {
+                    
+                    if (bool.TryParse(item.Tag.ToString(), out bool result))
+                        FilterIsActive = result;
+                }
             }
 
             // Refresh the list with the new filter settings
@@ -146,12 +177,21 @@ namespace PL.Courier
             new CourierWindow(_adminId).ShowDialog();
         }
 
-        private void CourierDataGrid_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private void CourierDataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
-            if (SelectedCourier != null)
+            
+            if (sender is DataGrid grid && grid.SelectedItem is CourierInList courier)
             {
-                // Opens the individual courier window in "Update Mode" for the selected item
-                new CourierWindow(_adminId, SelectedCourier.Id).ShowDialog();
+                new CourierWindow(_adminId, courier.Id).ShowDialog();
+            }
+        }
+
+      
+        private void Window_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.LeftButton == MouseButtonState.Pressed)
+            {
+                DragMove();
             }
         }
 
@@ -167,8 +207,7 @@ namespace PL.Courier
                     try
                     {
                         s_bl.Couriers.DeleteCourier(_adminId, courierId);
-                        // No need to call LoadCourierList() manually here; 
-                        // the BL's Observer mechanism will trigger it automatically.
+                        
                     }
                     catch (Exception ex)
                     {
@@ -177,6 +216,7 @@ namespace PL.Courier
                 }
             }
         }
+       
 
         /// <summary>
         /// Navigates back to the Admin Management Console.
