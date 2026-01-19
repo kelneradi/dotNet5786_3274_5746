@@ -39,6 +39,13 @@ public partial class CourierMainWindow : Window
     }
     public static readonly DependencyProperty IsOrderActiveProperty =
         DependencyProperty.Register(nameof(IsOrderActive), typeof(bool), typeof(CourierMainWindow), new PropertyMetadata(false));
+    public double Earnings
+    {
+        get => (double)GetValue(EarningsProperty);
+        set => SetValue(EarningsProperty, value);
+    }
+    public static readonly DependencyProperty EarningsProperty =
+        DependencyProperty.Register(nameof(Earnings), typeof(double), typeof(CourierMainWindow), new PropertyMetadata(0.0));
     #endregion
 
     public CourierMainWindow(int courierId)
@@ -90,6 +97,12 @@ public partial class CourierMainWindow : Window
         {
             
             BO.Courier? blCourier = s_bl.Couriers.Read(_courierId, _courierId);
+            double currentSalary = 0;
+            if (blCourier != null)
+            {
+                currentSalary = s_bl.Couriers.CalculateSalary(_courierId);
+            }
+
 
             if (blCourier != null)
             {
@@ -97,6 +110,7 @@ public partial class CourierMainWindow : Window
 
                 CurrentOrder = blCourier.CurrentOrder;
                 IsOrderActive = (CurrentOrder != null);
+                Earnings = currentSalary;
             }
         }
         catch (Exception ex)

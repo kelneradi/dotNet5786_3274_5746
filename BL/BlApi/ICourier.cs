@@ -26,5 +26,6 @@ namespace BlApi
         void DeleteCourier(int requesterId, int courierId);
 
         Task AddCourierAsync(int requesterId, Courier courier);//stage 7
+        double CalculateSalary(int courierId);
     }
 }

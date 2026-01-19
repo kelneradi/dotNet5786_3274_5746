@@ -344,6 +344,20 @@ namespace Helpers
 
             Observers.NotifyListUpdated();
         }
+        
+        internal static double CalculateSalary(int courierId)
+        {
+            lock (AdminManager.BlMutex)
+            {
+                var deliveries = dal.Delivery.ReadAll(d => d.CourierId == courierId &&
+                                                          d.CompletionType == DO.DeliveryCompletionType.Provided);
+
+                
+                return 30 + deliveries.Sum(d => d.Distance * 5);
+            }
+        }
+
+       
 
         internal static void DeleteCourier(int id)
         {

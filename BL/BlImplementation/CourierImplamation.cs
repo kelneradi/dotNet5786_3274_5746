@@ -70,6 +70,10 @@ public class CourierImplementation : ICourier
         // we use await to make sure that action was finished 
         await CourierManager.UpdateCourierAsync(requesterId, courier);
     }
+    public double CalculateSalary(int courierId)
+    {
+        return CourierManager.CalculateSalary(courierId);
+    }
 
     public async Task AddCourierAsync(int requesterId, Courier courier)
     {
