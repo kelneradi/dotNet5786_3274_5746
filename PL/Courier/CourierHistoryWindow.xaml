@@ -1,0 +1,187 @@
+﻿<!-- Window displaying courier delivery history -->
+<Window x:Class="PL.Courier.CourierHistoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Deliveries History"
+        Height="640"
+        Width="950"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Loaded="Window_Loaded"
+        Closed="Window_Closed"
+        ResizeMode="CanResizeWithGrip"
+        DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
+
+    <!-- Outer rounded border for custom window appearance -->
+    <Border CornerRadius="30"
+            ClipToBounds="True"
+            BorderBrush="{StaticResource CoffeeGold}"
+            BorderThickness="1"
+            Background="Transparent"
+            MouseDown="Window_MouseDown">
+
+        <Grid>
+
+            <!-- Background image -->
+            <Image Source="/Images/coffee beans on wooden background.jfif"
+                   Stretch="UniformToFill"/>
+
+            <!-- Dark overlay for better readability -->
+            <Border Background="#95000000"/>
+
+            <!-- Main content container -->
+            <Grid Margin="25">
+                <Grid.RowDefinitions>
+                    <!-- Header row -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- History table row -->
+                    <RowDefinition Height="*"/>
+                    <!-- Footer summary row -->
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header card: filters, sorting, title and navigation -->
+                <Border Style="{StaticResource GlassCardStyle}"
+                        Padding="15"
+                        Margin="0,0,0,15">
+
+                    <DockPanel>
+
+                        <!-- Left side: filtering and sorting controls -->
+                        <StackPanel Orientation="Horizontal"
+                                    VerticalAlignment="Center">
+
+                            <!-- Order type filter -->
+                            <Label Content="Filter Type:"
+                                   Foreground="White"
+                                   VerticalAlignment="Center"/>
+
+                            <ComboBox Width="130"
+                                      ItemsSource="{Binding OrderTypes}"
+                                      SelectedValue="{Binding SelectedOrderType, Mode=TwoWay}"/>
+
+                            <!-- Sorting options -->
+                            <Label Content="Sort By:"
+                                   Foreground="White"
+                                   VerticalAlignment="Center"
+                                   Margin="15,0,0,0"/>
+
+                            <ComboBox Width="130"
+                                      ItemsSource="{Binding SortOptions}"
+                                      SelectedValue="{Binding SelectedSortBy, Mode=TwoWay}"/>
+
+                            <!-- Reset filters and sorting -->
+                            <Button Content="Reset"
+                                    Click="BtnReset_Click"
+                                    Style="{StaticResource CoffeeSecondaryButton}"
+                                    Width="60"
+                                    Height="25"
+                                    Margin="15,0"/>
+                        </StackPanel>
+
+                        <!-- Right side: window title and back button -->
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Right">
+
+                            <!-- Window title -->
+                            <TextBlock Text="Delivery History"
+                                       Foreground="{StaticResource CoffeeGold}"
+                                       FontSize="22"
+                                       FontWeight="ExtraBold"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,20,0"/>
+
+                            <!-- Close / back button -->
+                            <Button Content="Back"
+                                    Width="80"
+                                    Height="30"
+                                    Style="{StaticResource CoffeeSecondaryButton}"
+                                    Click="Close_Click"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- Delivery history list -->
+                <Border Grid.Row="1"
+                        Style="{StaticResource GlassCardStyle}"
+                        Padding="5">
+
+                    <!-- DataGrid displaying completed deliveries -->
+                    <DataGrid ItemsSource="{Binding ClosedDeliveryList}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              Background="Transparent"
+                              RowBackground="#15FFFFFF"
+                              AlternatingRowBackground="#25FFFFFF"
+                              Foreground="White"
+                              GridLinesVisibility="None"
+                              RowHeight="45"
+                              HorizontalScrollBarVisibility="Disabled">
+
+                        <DataGrid.Columns>
+
+                            <!-- Delivery ID column -->
+                            <DataGridTextColumn Header="🆔 ID"
+                                                Binding="{Binding DeliveryId}"
+                                                Width="0.7*"/>
+
+                            <!-- Related order ID column -->
+                            <DataGridTextColumn Header="📦 Order #"
+                                                Binding="{Binding OrderId}"
+                                                Width="0.8*"/>
+
+                            <!-- Delivery address column -->
+                            <DataGridTextColumn Header="📍 Address"
+                                                Binding="{Binding Address}"
+                                                Width="2.5*"/>
+
+                            <!-- Delivery distance column -->
+                            <DataGridTextColumn Header="📏 Dist."
+                                                Binding="{Binding Distance, StringFormat={}{0:N1} km}"
+                                                Width="0.8*"/>
+
+                            <!-- Delivery completion status column -->
+                            <DataGridTemplateColumn Header="🔔 Status"
+                                                    Width="1.3*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="10"
+                                                Padding="8,3"
+                                                HorizontalAlignment="Center"
+                                                Background="{Binding CompletionType, Converter={StaticResource CompletionToBrush}}">
+                                            <TextBlock Text="{Binding CompletionType}"
+                                                       FontWeight="Bold"
+                                                       FontSize="11"
+                                                       Foreground="White"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+
+                <!-- Footer summary: total deliveries count -->
+                <StackPanel Grid.Row="2"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            Margin="0,10,10,0">
+
+                    <TextBlock Text="Total Deliveries: "
+                               Foreground="{StaticResource CoffeeCream}"
+                               FontSize="14"/>
+
+                    <TextBlock Text="{Binding ClosedDeliveryList.Count, FallbackValue=0}"
+                               Foreground="White"
+                               FontWeight="Bold"
+                               FontSize="14"/>
+                </StackPanel>
+
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

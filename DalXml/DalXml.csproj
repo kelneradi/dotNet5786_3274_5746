@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+	 <BaseOutputPath>$(SolutionDir)\bin\</BaseOutputPath>
+	 <OutputPath>$(SolutionDir)\bin\</OutputPath>
+	 <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+	 <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+	 <UseCommonOutputDirectory>true</UseCommonOutputDirectory>
+	 <RootNamespace>Dal</RootNamespace>
+    <OutputType>Library</OutputType>
+
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DalFacad\DalFacad.csproj" />
+  </ItemGroup>
+
+</Project>

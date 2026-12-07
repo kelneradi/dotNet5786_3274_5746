@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfCourier xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Courier>
+    <Id>123456782</Id>
+    <FullName>System Manager</FullName>
+    <Phone>0500000000</Phone>
+    <Mail>manager@system.com</Mail>
+    <Password>12345</Password>
+    <Active>false</Active>
+    <ShippingType>Car</ShippingType>
+    <MaximumPersonalDistanceForDelivery xsi:nil="true" />
+    <StartWork>2026-01-25T11:06:16</StartWork>
+    <Role>Manager</Role>
+    <IsAdmin>true</IsAdmin>
+    <Latitude>32.0688</Latitude>
+    <Longitude>34.7865</Longitude>
+    <Address>מתחם שרונה, תל אביב-יפו</Address>
+  </Courier>
+  <Courier>
+    <Id>356995894</Id>
+    <FullName>Amiad Cohen</FullName>
+    <Phone>0553651487</Phone>
+    <Mail>amiadcohen1@gmail.com</Mail>
+    <Password>356995894</Password>
+    <Active>true</Active>
+    <ShippingType>Car</ShippingType>
+    <MaximumPersonalDistanceForDelivery>38</MaximumPersonalDistanceForDelivery>
+    <StartWork>2025-07-09T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>712086172</Id>
+    <FullName>Barak Giladi</FullName>
+    <Phone>0523386088</Phone>
+    <Mail>barakgilad2@gmail.com</Mail>
+    <Password>712086172</Password>
+    <Active>true</Active>
+    <ShippingType>Motorcycle</ShippingType>
+    <MaximumPersonalDistanceForDelivery>32</MaximumPersonalDistanceForDelivery>
+    <StartWork>2024-02-27T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>424383289</Id>
+    <FullName>Carmel Tzarfati</FullName>
+    <Phone>0535185550</Phone>
+    <Mail>carmeltzar3@gmail.com</Mail>
+    <Password>424383289</Password>
+    <Active>true</Active>
+    <ShippingType>Bike</ShippingType>
+    <MaximumPersonalDistanceForDelivery>18</MaximumPersonalDistanceForDelivery>
+    <StartWork>2024-10-01T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>935820761</Id>
+    <FullName>Daniel Shahar</FullName>
+    <Phone>0522386346</Phone>
+    <Mail>danielsha4@gmail.com</Mail>
+    <Password>935820761</Password>
+    <Active>true</Active>
+    <ShippingType>Foot</ShippingType>
+    <MaximumPersonalDistanceForDelivery>5</MaximumPersonalDistanceForDelivery>
+    <StartWork>2025-04-17T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>823356225</Id>
+    <FullName>Efrat Maimon</FullName>
+    <Phone>0573889491</Phone>
+    <Mail>efratmaim5@gmail.com</Mail>
+    <Password>823356225</Password>
+    <Active>true</Active>
+    <ShippingType>Car</ShippingType>
+    <MaximumPersonalDistanceForDelivery>41</MaximumPersonalDistanceForDelivery>
+    <StartWork>2024-10-17T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>122569056</Id>
+    <FullName>Galia Ben-David</FullName>
+    <Phone>0575630375</Phone>
+    <Mail>galiaben6@gmail.com</Mail>
+    <Password>122569056</Password>
+    <Active>true</Active>
+    <ShippingType>Motorcycle</ShippingType>
+    <MaximumPersonalDistanceForDelivery>35</MaximumPersonalDistanceForDelivery>
+    <StartWork>2024-11-27T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>499507838</Id>
+    <FullName>Haim Revivo</FullName>
+    <Phone>0560118025</Phone>
+    <Mail>haimreviv7@gmail.com</Mail>
+    <Password>499507838</Password>
+    <Active>true</Active>
+    <ShippingType>Bike</ShippingType>
+    <MaximumPersonalDistanceForDelivery>18</MaximumPersonalDistanceForDelivery>
+    <StartWork>2024-04-20T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>568099311</Id>
+    <FullName>Inbal Shmueli</FullName>
+    <Phone>0577175987</Phone>
+    <Mail>inbalshmu8@gmail.com</Mail>
+    <Password>568099311</Password>
+    <Active>true</Active>
+    <ShippingType>Foot</ShippingType>
+    <MaximumPersonalDistanceForDelivery>4</MaximumPersonalDistanceForDelivery>
+    <StartWork>2025-05-13T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>566881777</Id>
+    <FullName>Kobi Amar</FullName>
+    <Phone>0538656701</Phone>
+    <Mail>kobiamar_9@gmail.com</Mail>
+    <Password>566881777</Password>
+    <Active>true</Active>
+    <ShippingType>Car</ShippingType>
+    <MaximumPersonalDistanceForDelivery>38</MaximumPersonalDistanceForDelivery>
+    <StartWork>2025-10-24T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>603320862</Id>
+    <FullName>Liron Peretz</FullName>
+    <Phone>0578400060</Phone>
+    <Mail>lironperez0@gmail.com</Mail>
+    <Password>603320862</Password>
+    <Active>true</Active>
+    <ShippingType>Motorcycle</ShippingType>
+    <MaximumPersonalDistanceForDelivery>32</MaximumPersonalDistanceForDelivery>
+    <StartWork>2025-09-01T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>895061711</Id>
+    <FullName>Maayan Alon</FullName>
+    <Phone>0584383511</Phone>
+    <Mail>maayanalon1@gmail.com</Mail>
+    <Password>895061711</Password>
+    <Active>true</Active>
+    <ShippingType>Bike</ShippingType>
+    <MaximumPersonalDistanceForDelivery>17</MaximumPersonalDistanceForDelivery>
+    <StartWork>2025-09-14T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>828202028</Id>
+    <FullName>Netanel Vardi</FullName>
+    <Phone>0518284340</Phone>
+    <Mail>netanelvar2@gmail.com</Mail>
+    <Password>828202028</Password>
+    <Active>true</Active>
+    <ShippingType>Foot</ShippingType>
+    <MaximumPersonalDistanceForDelivery>2</MaximumPersonalDistanceForDelivery>
+    <StartWork>2025-05-08T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>590261079</Id>
+    <FullName>Ofri Cohen</FullName>
+    <Phone>0599002515</Phone>
+    <Mail>ofricohen3@gmail.com</Mail>
+    <Password>590261079</Password>
+    <Active>true</Active>
+    <ShippingType>Car</ShippingType>
+    <MaximumPersonalDistanceForDelivery>39</MaximumPersonalDistanceForDelivery>
+    <StartWork>2025-08-14T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>907316723</Id>
+    <FullName>Paz Levin</FullName>
+    <Phone>0587989215</Phone>
+    <Mail>pazlevin_4@gmail.com</Mail>
+    <Password>907316723</Password>
+    <Active>true</Active>
+    <ShippingType>Motorcycle</ShippingType>
+    <MaximumPersonalDistanceForDelivery>30</MaximumPersonalDistanceForDelivery>
+    <StartWork>2024-09-28T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>504712449</Id>
+    <FullName>Rina Barak</FullName>
+    <Phone>0560230080</Phone>
+    <Mail>rinabarak_5@gmail.com</Mail>
+    <Password>504712449</Password>
+    <Active>true</Active>
+    <ShippingType>Bike</ShippingType>
+    <MaximumPersonalDistanceForDelivery>11</MaximumPersonalDistanceForDelivery>
+    <StartWork>2024-10-15T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>861962108</Id>
+    <FullName>Shai Turgeman</FullName>
+    <Phone>0547464965</Phone>
+    <Mail>shaiturge6@gmail.com</Mail>
+    <Password>861962108</Password>
+    <Active>true</Active>
+    <ShippingType>Foot</ShippingType>
+    <MaximumPersonalDistanceForDelivery>2</MaximumPersonalDistanceForDelivery>
+    <StartWork>2024-05-01T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>475650339</Id>
+    <FullName>Tamar Keren</FullName>
+    <Phone>0555183860</Phone>
+    <Mail>tamarkere7@gmail.com</Mail>
+    <Password>475650339</Password>
+    <Active>false</Active>
+    <ShippingType>Car</ShippingType>
+    <MaximumPersonalDistanceForDelivery>44</MaximumPersonalDistanceForDelivery>
+    <StartWork>2025-08-26T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>345782577</Id>
+    <FullName>Uriel Gal</FullName>
+    <Phone>0586673929</Phone>
+    <Mail>urielgal_8@gmail.com</Mail>
+    <Password>345782577</Password>
+    <Active>true</Active>
+    <ShippingType>Motorcycle</ShippingType>
+    <MaximumPersonalDistanceForDelivery>39</MaximumPersonalDistanceForDelivery>
+    <StartWork>2024-08-07T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>896281342</Id>
+    <FullName>Yael Harpaz</FullName>
+    <Phone>0521711301</Phone>
+    <Mail>yaelharpa9@gmail.com</Mail>
+    <Password>896281342</Password>
+    <Active>true</Active>
+    <ShippingType>Bike</ShippingType>
+    <MaximumPersonalDistanceForDelivery>13</MaximumPersonalDistanceForDelivery>
+    <StartWork>2025-07-19T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+  <Courier>
+    <Id>328203815</Id>
+    <FullName>Zeev Kaduri</FullName>
+    <Phone>0572822194</Phone>
+    <Mail>zeevkadu20@gmail.com</Mail>
+    <Password>328203815</Password>
+    <Active>true</Active>
+    <ShippingType>Foot</ShippingType>
+    <MaximumPersonalDistanceForDelivery>5</MaximumPersonalDistanceForDelivery>
+    <StartWork>2024-10-02T11:06:16</StartWork>
+    <Role>Courier</Role>
+    <IsAdmin>false</IsAdmin>
+    <Latitude xsi:nil="true" />
+    <Longitude xsi:nil="true" />
+  </Courier>
+</ArrayOfCourier>

@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<config>
+	<NextCourierId>1008</NextCourierId>
+	<NextDeliveryId>2000</NextDeliveryId>
+	<Clock>2026-01-01T22:30:00</Clock>
+	<NextOrderId>1000</NextOrderId>
+	<ManagerId>123456782</ManagerId>
+	<ManagerPassword>12345</ManagerPassword>
+	<MaxCompanyDeliveryDistance>50</MaxCompanyDeliveryDistance>
+</config>
